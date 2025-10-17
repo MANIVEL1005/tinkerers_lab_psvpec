@@ -44,7 +44,7 @@ export function Timeline({ events }: TimelineProps) {
     <div className="max-w-3xl mx-auto">
       {upcomingEvents.length > 0 && (
         <>
-          <h2 className="text-2xl font-bold mt-12 mb-4 text-glow">Upcoming Events</h2>
+          <h2 className="text-2xl font-bold mt-12 mb-4">Upcoming Events</h2>
           <div>
             {upcomingEvents.map(renderEvent)}
           </div>
@@ -52,7 +52,7 @@ export function Timeline({ events }: TimelineProps) {
       )}
       {pastEvents.length > 0 && (
         <>
-          <h2 className="text-2xl font-bold mt-16 mb-4 text-glow">Past Events</h2>
+          <h2 className="text-2xl font-bold mt-16 mb-4">Past Events</h2>
           <div>
             {pastEvents.map(renderEvent)}
           </div>

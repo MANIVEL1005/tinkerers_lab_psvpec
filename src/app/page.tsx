@@ -68,8 +68,8 @@ export default function Home() {
         </Carousel>
         <div className="absolute inset-0 flex items-center justify-center text-center">
             <div className="container mx-auto px-4">
-                <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-foreground">
-                    PSVPEC Tinkerers Hub
+                <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-foreground bg-clip-text text-transparent bg-gradient-to-br from-white to-neutral-300">
+                    Tinkerers Hub
                 </h1>
                 <p className="mt-4 max-w-2xl mx-auto text-lg md:text-xl text-muted-foreground">
                     Where Curiosity Meets Creation. A hub for innovation, collaboration, and hands-on learning.
@@ -81,7 +81,7 @@ export default function Home() {
       {/* Capabilities Section */}
       <section className="py-16 md:py-24 bg-background">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-glow">
+          <h2 className="text-3xl md:text-4xl font-bold text-center mb-12">
             Our Capabilities
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -110,7 +110,7 @@ export default function Home() {
           <div className="container mx-auto px-4">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
               <div>
-                <h2 className="text-3xl md:text-4xl font-bold mb-6 text-glow">
+                <h2 className="text-3xl md:text-4xl font-bold mb-6">
                   About the Lab
                 </h2>
                 <p className="text-muted-foreground text-lg mb-4">
@@ -138,7 +138,7 @@ export default function Home() {
       {respirexImage && (
         <section className="py-16 md:py-24 bg-card/30">
           <div className="container mx-auto px-4">
-            <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-glow">
+            <h2 className="text-3xl md:text-4xl font-bold text-center mb-12">
               Project Spotlight
             </h2>
             <Card className="grid grid-cols-1 md:grid-cols-5 gap-0 overflow-hidden border-border/50">
@@ -176,7 +176,7 @@ export default function Home() {
       {/* Video Section */}
       <section className="py-16 md:py-24">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-glow">
+          <h2 className="text-3xl md:text-4xl font-bold text-center mb-12">
             Take a Tour
           </h2>
           <div className="aspect-video max-w-4xl mx-auto rounded-lg overflow-hidden border-2 border-primary/50 shadow-2xl shadow-primary/20">

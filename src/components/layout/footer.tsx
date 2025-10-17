@@ -55,7 +55,7 @@ const Footer = () => {
       <div className="container mx-auto px-4 py-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
           <div className="flex flex-col gap-4">
-            <h3 className="text-xl font-bold text-glow">Tinkerers Hub</h3>
+            <h3 className="text-xl font-bold">Tinkerers Hub</h3>
             <p className="text-muted-foreground">
               A student-run technology and innovation lab at PSVPEC, fostered by
               MBF.

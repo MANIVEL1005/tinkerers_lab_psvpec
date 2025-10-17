@@ -1,144 +1,108 @@
-"use client";
+'use client';
 
-import React, { useRef, useEffect } from 'react';
-import { useTheme } from 'next-themes';
+import { useRef, useEffect, useCallback } from 'react';
 
-const ParticleBackground: React.FC = () => {
+function ParticleBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { resolvedTheme } = useTheme();
+  const mousePos = useRef({ x: -9999, y: -9999 });
+
+  const animationFrameId = useRef<number>();
+
+  const draw = useCallback((ctx: CanvasRenderingContext2D, frameCount: number) => {
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+
+    const time = frameCount * 0.002;
+    const numLines = 30;
+    
+    const primaryColorHsl = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
+
+    for (let i = 0; i < numLines; i++) {
+        const x_start = (Math.sin(time + i * 0.1) * 0.5 + 0.5) * ctx.canvas.width;
+        const y_start = (Math.cos(time + i * 0.15) * 0.5 + 0.5) * ctx.canvas.height;
+        const length = ctx.canvas.width * 0.15;
+        const angle = Math.sin(time + i * 0.2) * Math.PI * 2;
+        const x_end = x_start + Math.cos(angle) * length;
+        const y_end = y_start + Math.sin(angle) * length;
+        
+        const distToMouse = Math.hypot(x_start - mousePos.current.x, y_start - mousePos.current.y);
+        const intensity = Math.max(0, 1 - distToMouse / 300);
+
+        // Main line
+        ctx.beginPath();
+        ctx.moveTo(x_start, y_start);
+        ctx.lineTo(x_end, y_end);
+        ctx.strokeStyle = `hsla(${primaryColorHsl}, ${0.1 + intensity * 0.3})`;
+        ctx.lineWidth = 1 + intensity * 2;
+        ctx.stroke();
+
+        // Sparks
+        if (intensity > 0.2) {
+            for (let j = 0; j < Math.floor(intensity * 5); j++) {
+                const spark_x = x_start + (Math.random() - 0.5) * 50 * intensity;
+                const spark_y = y_start + (Math.random() - 0.5) * 50 * intensity;
+                ctx.beginPath();
+                ctx.arc(spark_x, spark_y, Math.random() * (1 + intensity), 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(60, 100%, 50%, ${Math.random() * 0.5 + intensity * 0.5})`;
+                ctx.fill();
+            }
+        }
+
+        // Mouse interaction glow
+        if (distToMouse < 150) {
+            const grad = ctx.createRadialGradient(mousePos.current.x, mousePos.current.y, 0, mousePos.current.x, mousePos.current.y, 150);
+            grad.addColorStop(0, `hsla(${primaryColorHsl}, ${0.15 * (1 - distToMouse/150)})`);
+            grad.addColorStop(1, 'transparent');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0,0, ctx.canvas.width, ctx.canvas.height);
+        }
+    }
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let animationFrameId: number;
-    let particles: Particle[] = [];
-    const mouse = { x: -200, y: -200 };
-
-    const resizeCanvas = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      initParticles();
-    };
-
-    class Particle {
-      x: number;
-      y: number;
-      size: number;
-      speedX: number;
-      speedY: number;
-      color: string;
-
-      constructor(x: number, y: number, color: string) {
-        this.x = x;
-        this.y = y;
-        this.size = Math.random() * 2 + 0.5;
-        this.speedX = Math.random() * 2 - 1;
-        this.speedY = Math.random() * 2 - 1;
-        this.color = color;
-      }
-
-      update() {
-        if (this.x > canvas.width || this.x < 0) this.speedX *= -1;
-        if (this.y > canvas.height || this.y < 0) this.speedY *= -1;
-
-        this.x += this.speedX;
-        this.y += this.speedY;
-
-        // Mouse interaction
-        const dx = this.x - mouse.x;
-        const dy = this.y - mouse.y;
-        const distance = Math.sqrt(dx * dx + dy * dy);
-
-        if (distance < 100) {
-          const forceDirectionX = dx / distance;
-          const forceDirectionY = dy / distance;
-          const force = (100 - distance) / 100;
-          this.x += forceDirectionX * force * 2;
-          this.y += forceDirectionY * force * 2;
-        }
-      }
-
-      draw() {
-        ctx!.fillStyle = this.color;
-        ctx!.beginPath();
-        ctx!.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        ctx!.fill();
-      }
-    }
-
-    const initParticles = () => {
-      particles = [];
-      const numberOfParticles = (canvas.width * canvas.height) / 9000;
-      const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary');
-      const particleColor = `hsl(${primaryColor.trim()})`;
-      
-      for (let i = 0; i < numberOfParticles; i++) {
-        const x = Math.random() * canvas.width;
-        const y = Math.random() * canvas.height;
-        particles.push(new Particle(x, y, particleColor));
-      }
-    };
-
-    const animate = () => {
-      ctx!.clearRect(0, 0, canvas.width, canvas.height);
-      particles.forEach(p => {
-        p.update();
-        p.draw();
-      });
-      connect();
-      animationFrameId = requestAnimationFrame(animate);
-    };
-
-    const connect = () => {
-        let opacityValue = 1;
-        for (let a = 0; a < particles.length; a++) {
-            for (let b = a; b < particles.length; b++) {
-                const dx = particles[a].x - particles[b].x;
-                const dy = particles[a].y - particles[b].y;
-                const distance = Math.sqrt(dx*dx + dy*dy);
-
-                if (distance < 100) {
-                    opacityValue = 1 - (distance / 100);
-                    ctx!.strokeStyle = `hsla(${getComputedStyle(document.documentElement).getPropertyValue('--primary').trim()}, ${opacityValue})`;
-                    ctx!.lineWidth = 0.5;
-                    ctx!.beginPath();
-                    ctx!.moveTo(particles[a].x, particles[a].y);
-                    ctx!.lineTo(particles[b].x, particles[b].y);
-                    ctx!.stroke();
-                }
-            }
-        }
-    }
     
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    
+    let frameCount = 0;
+    
+    const setCanvasSize = () => {
+        const { devicePixelRatio: ratio = 1 } = window;
+        canvas.width = window.innerWidth * ratio;
+        canvas.height = window.innerHeight * ratio;
+        canvas.style.width = `${window.innerWidth}px`;
+        canvas.style.height = `${window.innerHeight}px`;
+        context.scale(ratio, ratio);
+    };
+    
+    setCanvasSize();
+
     const handleMouseMove = (event: MouseEvent) => {
-        mouse.x = event.clientX;
-        mouse.y = event.clientY;
+        mousePos.current = { x: event.clientX, y: event.clientY };
+    };
+
+    const render = () => {
+      frameCount++;
+      draw(context, frameCount);
+      animationFrameId.current = window.requestAnimationFrame(render);
     };
     
-    window.addEventListener('resize', resizeCanvas);
+    render();
+
+    window.addEventListener('resize', setCanvasSize);
     window.addEventListener('mousemove', handleMouseMove);
-    
-    resizeCanvas();
-    animate();
 
     return () => {
-      window.removeEventListener('resize', resizeCanvas);
+      window.removeEventListener('resize', setCanvasSize);
       window.removeEventListener('mousemove', handleMouseMove);
-      cancelAnimationFrame(animationFrameId);
+      if (animationFrameId.current) {
+        window.cancelAnimationFrame(animationFrameId.current);
+      }
     };
-  }, [resolvedTheme]);
+  }, [draw]);
 
-  return (
-    <canvas
-      ref={canvasRef}
-      className="fixed top-0 left-0 w-full h-full -z-10"
-      aria-hidden="true"
-    />
-  );
-};
+  return <canvas ref={canvasRef} className="fixed top-0 left-0 w-full h-full -z-10" />;
+}
 
 export default ParticleBackground;

@@ -39,7 +39,7 @@ const Header = () => {
     >
       <div className="container mx-auto flex h-20 items-center justify-between">
         <Link href="/" className="flex items-center gap-4">
-          <span className="text-xl font-bold text-glow">Tinkerers Hub</span>
+          <span className="text-xl font-bold">Tinkerers Hub</span>
         </Link>
         <nav className="hidden md:flex items-center gap-2">
           {navLinks.map((link) => (
@@ -72,7 +72,7 @@ const Header = () => {
             <SheetContent side="left" className="w-[300px] sm:w-[400px]">
               <div className="p-4">
                 <Link href="/" className="flex items-center gap-2 mb-8">
-                  <span className="text-xl font-bold text-glow">Tinkerers Hub</span>
+                  <span className="text-xl font-bold">Tinkerers Hub</span>
                 </Link>
                 <nav className="flex flex-col gap-4">
                   {navLinks.map((link) => (

@@ -80,7 +80,7 @@ export function ChatView({ user }: ChatViewProps) {
   return (
     <div className="flex flex-col h-full bg-card/50 rounded-lg border border-border/50">
       <div className="p-4 border-b border-border/50">
-        <h2 className="text-xl font-bold text-glow">Community Chat</h2>
+        <h2 className="text-xl font-bold">Community Chat</h2>
       </div>
       <ScrollArea className="flex-grow p-4" ref={scrollAreaRef}>
         <div className="space-y-6">

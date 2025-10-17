@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 export default function TeamPage() {
   return (
     <div className="container mx-auto px-4 py-12">
-      <h1 className="text-4xl md:text-5xl font-bold text-center mb-4 text-glow">
+      <h1 className="text-4xl md:text-5xl font-bold text-center mb-4">
         Meet the Team
       </h1>
       <p className="text-xl text-muted-foreground text-center mb-16 max-w-3xl mx-auto">
@@ -14,7 +14,7 @@ export default function TeamPage() {
 
       {/* Faculty Mentors */}
       <section className="mb-16">
-        <h2 className="text-3xl font-bold mb-8 text-center text-glow">Faculty Mentors</h2>
+        <h2 className="text-3xl font-bold mb-8 text-center">Faculty Mentors</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-4xl mx-auto">
           {facultyMentors.map((member) => (
             <TeamMemberCard key={member.id} member={member} />
@@ -24,7 +24,7 @@ export default function TeamPage() {
 
       {/* Student Leads */}
       <section className="mb-16">
-        <h2 className="text-3xl font-bold mb-8 text-center text-glow">Student Leads</h2>
+        <h2 className="text-3xl font-bold mb-8 text-center">Student Leads</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-4xl mx-auto">
           {studentLeads.map((member) => (
             <TeamMemberCard key={member.id} member={member} />
@@ -34,7 +34,7 @@ export default function TeamPage() {
 
       {/* Team Members */}
       <section>
-        <h2 className="text-3xl font-bold mb-8 text-center text-glow">Core Team Members</h2>
+        <h2 className="text-3xl font-bold mb-8 text-center">Core Team Members</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {Object.entries(teamMembers).map(([teamName, members]) => (
             <Card key={teamName} className="bg-card/50">

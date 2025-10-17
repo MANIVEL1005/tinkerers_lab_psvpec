@@ -25,7 +25,7 @@ export function NamePrompt({ onNameSubmit, loading }: NamePromptProps) {
     <div className="flex items-center justify-center h-full">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle className="text-2xl text-glow">Join the Chat</CardTitle>
+          <CardTitle className="text-2xl">Join the Chat</CardTitle>
           <CardDescription>Enter your name to start messaging.</CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>

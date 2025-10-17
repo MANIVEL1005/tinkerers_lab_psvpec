@@ -20,7 +20,7 @@ export default function ProjectDetailsPage({ params }: { params: { id: string } 
   return (
     <div className="container mx-auto px-4 py-12">
       <div className="max-w-4xl mx-auto">
-        <h1 className="text-4xl md:text-5xl font-bold mb-4 text-glow">{project.title}</h1>
+        <h1 className="text-4xl md:text-5xl font-bold mb-4">{project.title}</h1>
 
         <div className="flex items-center gap-4 mb-8">
           <Avatar>

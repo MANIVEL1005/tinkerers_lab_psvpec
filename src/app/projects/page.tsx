@@ -28,7 +28,7 @@ export default function ProjectsPage() {
 
   return (
     <div className="container mx-auto px-4 py-12">
-      <h1 className="text-4xl md:text-5xl font-bold text-center mb-4 text-glow">
+      <h1 className="text-4xl md:text-5xl font-bold text-center mb-4">
         Our Projects
       </h1>
       <p className="text-xl text-muted-foreground text-center mb-12 max-w-3xl mx-auto">
