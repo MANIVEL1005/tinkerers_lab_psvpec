@@ -121,7 +121,7 @@ export default function RegisterPage() {
       let description = 'An unexpected error occurred. Please try again.';
       if (error.code === 'auth/email-already-in-use') {
         description = 'This email is already registered. Please login instead.';
-        console.error('Registration error: Attempted to register with an email that is already in use.', error);
+        console.error('Registration failed: The email address is already in use by another account.', error.message);
       } else {
         console.error('Registration error:', error);
       }
