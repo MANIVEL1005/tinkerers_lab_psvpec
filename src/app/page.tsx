@@ -100,9 +100,11 @@ export default function Home() {
       {/* Capabilities Section */}
       <section className="py-16 md:py-24 bg-transparent">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl md:text-4xl font-bold text-center mb-4">
-            Our Capabilities
-          </h2>
+          <div className="inline-block p-2 border-4 rounded-xl animate-border-cycle mb-4">
+            <h2 className="text-3xl md:text-4xl font-bold text-center">
+              Our Capabilities
+            </h2>
+          </div>
           <p className="text-xl text-muted-foreground text-center mb-12 max-w-3xl mx-auto">
             We provide the tools, space, and mentorship to innovate in various high-tech domains.
           </p>
@@ -135,9 +137,11 @@ export default function Home() {
           <div className="container mx-auto px-4">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
               <div>
-                <h2 className="text-3xl md:text-4xl font-bold mb-6">
-                  About the Lab
-                </h2>
+                <div className="inline-block p-2 border-4 rounded-xl animate-border-cycle mb-6">
+                  <h2 className="text-3xl md:text-4xl font-bold">
+                    About the Lab
+                  </h2>
+                </div>
                 <p className="text-muted-foreground text-lg mb-4">
                   Spanning 2200 sq. ft., the Tinkering Lab at PSVPEC is a dedicated innovation space designed to promote hands-on learning, creativity, and interdisciplinary collaboration. Equipped with tools for embedded IoT, robotics, EVs, and 3D modelling, the lab empowers students to turn ideas into real-world solutions. 
                 </p>
@@ -162,11 +166,13 @@ export default function Home() {
       {/* Project Spotlight */}
       {respirexImage && (
         <section className="py-16 md:py-24 bg-card/30">
-          <div className="container mx-auto px-4">
-            <h2 className="text-3xl md:text-4xl font-bold text-center mb-12">
-              Project Spotlight
-            </h2>
-            <Card className="grid grid-cols-1 md:grid-cols-5 gap-0 overflow-hidden border-border/50">
+          <div className="container mx-auto px-4 text-center">
+            <div className="inline-block p-2 border-4 rounded-xl animate-border-cycle mb-12">
+                <h2 className="text-3xl md:text-4xl font-bold">
+                Project Spotlight
+                </h2>
+            </div>
+            <Card className="grid grid-cols-1 md:grid-cols-5 gap-0 overflow-hidden border-border/50 text-left">
               <div className="md:col-span-2 relative min-h-[300px]">
                 <Image
                   src={respirexImage.imageUrl}
@@ -200,20 +206,24 @@ export default function Home() {
 
       {/* Image Gallery Section */}
       <section className="py-16 md:py-24">
-          <div className="container mx-auto px-4">
-              <h2 className="text-3xl md:text-4xl font-bold text-center mb-12">
-                  Lab Moments
-              </h2>
+          <div className="container mx-auto px-4 text-center">
+              <div className="inline-block p-2 border-4 rounded-xl animate-border-cycle mb-12">
+                <h2 className="text-3xl md:text-4xl font-bold">
+                    Lab Moments
+                </h2>
+              </div>
               <ImageGallery images={galleryImages} />
           </div>
       </section>
 
       {/* Video Section */}
       <section className="py-16 md:py-24">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl md:text-4xl font-bold text-center mb-12">
-            Take a Tour
-          </h2>
+        <div className="container mx-auto px-4 text-center">
+            <div className="inline-block p-2 border-4 rounded-xl animate-border-cycle mb-12">
+                <h2 className="text-3xl md:text-4xl font-bold">
+                    Take a Tour
+                </h2>
+            </div>
           <div className="aspect-video max-w-4xl mx-auto rounded-lg overflow-hidden border-2 border-primary/50 shadow-2xl shadow-primary/20">
             <iframe
               width="100%"
