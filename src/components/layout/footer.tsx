@@ -44,7 +44,7 @@ const socialLinks = [
   },
   {
     icon: <Mail size={20} />,
-    href: "mailto:tinkerershub@psvpec.in",
+    href: "mailto:prince@psvpec.in",
     name: "Gmail",
   },
 ];
@@ -70,19 +70,19 @@ const Footer = () => {
           <div>
             <h4 className="font-semibold text-lg mb-4">Contact Us</h4>
             <div className="flex flex-col gap-3 text-muted-foreground">
-              <div className="flex items-center gap-3">
-                <MapPin size={16} className="text-primary" />
-                <span>PSVPEC, Krishnagiri, Tamil Nadu</span>
+              <div className="flex items-start gap-3">
+                <MapPin size={16} className="text-primary mt-1 flex-shrink-0" />
+                <span>Mambakkam - Medavakkam Main Rd, Ponmar, Chennai, Tamil Nadu 600127</span>
               </div>
               <div className="flex items-center gap-3">
                 <Mail size={16} className="text-primary" />
-                <a href="mailto:tinkerershub@psvpec.in" className="hover:text-primary">
-                  tinkerershub@psvpec.in
+                <a href="mailto:prince@psvpec.in" className="hover:text-primary">
+                  prince@psvpec.in
                 </a>
               </div>
                <div className="flex items-center gap-3">
                 <Phone size={16} className="text-primary" />
-                <span>+91 12345 67890</span>
+                <span>9047040413, 9677029234</span>
               </div>
             </div>
           </div>
