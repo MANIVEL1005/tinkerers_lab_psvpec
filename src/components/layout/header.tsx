@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -24,10 +25,21 @@ const navLinks = [
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const router = useRouter();
   const { toast } = useToast();
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      user.getIdTokenResult().then(idTokenResult => {
+        setIsAdmin(!!idTokenResult.claims.admin);
+      });
+    } else {
+      setIsAdmin(false);
+    }
+  }, [user]);
 
   const mousePos = useRef({ x: -9999, y: -9999 });
   const navRefs = useRef<(HTMLAnchorElement | null)[]>([]);
@@ -35,12 +47,14 @@ const Header = () => {
 
   const handleLogout = async () => {
     try {
-      await signOut(auth);
-      toast({
-        title: "Logged Out",
-        description: "You have been successfully logged out.",
-      });
-      router.push('/');
+      if(auth) {
+        await signOut(auth);
+        toast({
+          title: "Logged Out",
+          description: "You have been successfully logged out.",
+        });
+        router.push('/');
+      }
     } catch (error) {
       console.error("Logout error:", error);
       toast({
@@ -94,6 +108,12 @@ const Header = () => {
 
   const hubTitle = "Tinkerers Hub";
 
+  const allNavLinks = [...navLinks];
+  if (isAdmin) {
+    allNavLinks.push({ href: "/admin", label: "Admin" });
+  }
+
+
   return (
     <header
       className={cn(
@@ -120,7 +140,7 @@ const Header = () => {
             </Link>
         </div>
         <nav className="hidden md:flex items-center gap-1">
-          {navLinks.map((link, i) => (
+          {allNavLinks.map((link, i) => (
             <Button
               key={link.href}
               asChild
@@ -134,7 +154,12 @@ const Header = () => {
             </Button>
           ))}
            {user ? (
-             <Button variant="ghost" onClick={handleLogout}>Logout</Button>
+            <>
+              <Button asChild variant="ghost" className={cn(pathname === "/dashboard" ? "text-primary font-semibold" : "")}>
+                <Link href="/dashboard">Dashboard</Link>
+              </Button>
+              <Button variant="ghost" onClick={handleLogout}>Logout</Button>
+            </>
            ) : (
             <>
               <Button asChild variant="ghost" className={cn(pathname === "/login" ? "text-primary font-semibold" : "")}>
@@ -165,7 +190,7 @@ const Header = () => {
                   <span className="text-xl font-bold">Tinkerers Hub</span>
                 </Link>
                 <nav className="flex flex-col gap-4">
-                  {navLinks.map((link) => (
+                  {allNavLinks.map((link) => (
                     <Button
                       key={link.href}
                       asChild
@@ -180,7 +205,12 @@ const Header = () => {
                     </Button>
                   ))}
                    {user ? (
-                     <Button variant="ghost" className="text-lg justify-start" onClick={() => { handleLogout(); setMobileMenuOpen(false); }}>Logout</Button>
+                    <>
+                      <Button asChild variant="ghost" className="text-lg justify-start" onClick={() => setMobileMenuOpen(false)}>
+                        <Link href="/dashboard">Dashboard</Link>
+                      </Button>
+                      <Button variant="ghost" className="text-lg justify-start" onClick={() => { handleLogout(); setMobileMenuOpen(false); }}>Logout</Button>
+                    </>
                    ) : (
                     <>
                       <Button asChild variant="ghost" className="text-lg justify-start" onClick={() => setMobileMenuOpen(false)}>

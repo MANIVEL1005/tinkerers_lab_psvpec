@@ -264,7 +264,7 @@ export default function RegisterPage() {
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select your college" />
-                          </Trigger>
+                          </SelectTrigger>
                         </FormControl>
                         <SelectContent>
                           <SelectItem value="PSVPEC">PSVPEC</SelectItem>
