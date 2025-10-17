@@ -66,17 +66,4 @@
   .text-glow {
     text-shadow: 0 0 10px hsl(var(--primary) / 0.8), 0 0 25px hsl(var(--primary) / 0.5);
   }
-  .animate-color-change {
-    animation: color-change 10s infinite linear;
-  }
-
-  @keyframes color-change {
-    0% { color: #ff0000; text-shadow: 0 0 10px #ff0000, 0 0 25px #ff0000; } /* red */
-    16.6% { color: #0000ff; text-shadow: 0 0 10px #0000ff, 0 0 25px #0000ff; } /* blue */
-    33.3% { color: #00ff00; text-shadow: 0 0 10px #00ff00, 0 0 25px #00ff00; } /* green */
-    50% { color: #ffff00; text-shadow: 0 0 10px #ffff00, 0 0 25px #ffff00; } /* yellow */
-    66.6% { color: #87ceeb; text-shadow: 0 0 10px #87ceeb, 0 0 25px #87ceeb; } /* sky blue */
-    83.3% { color: #ffc0cb; text-shadow: 0 0 10px #ffc0cb, 0 O 25px #ffc0cb; } /* pink */
-    100% { color: #ff0000; text-shadow: 0 0 10px #ff0000, 0 0 25px #ff0000; } /* red */
-  }
 }
