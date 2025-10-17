@@ -121,19 +121,12 @@
     animation-fill-mode: both;
   }
 
-  @keyframes scroll-up {
-    0% { transform: translateY(0); }
-    15% { transform: translateY(0); }
-    25% { transform: translateY(-100%); }
-    40% { transform: translateY(-100%); }
-    50% { transform: translateY(-200%); }
-    65% { transform: translateY(-200%); }
-    75% { transform: translateY(-300%); }
-    90% { transform: translateY(-300%); }
-    100% { transform: translateY(-400%); }
+  @keyframes scroll-left {
+    from { transform: translateX(0%); }
+    to { transform: translateX(-50%); }
   }
 
-  .animate-scroll-up {
-    animation: scroll-up 12s ease-in-out infinite;
+  .animate-scroll-left {
+    animation: scroll-left 40s linear infinite;
   }
 }

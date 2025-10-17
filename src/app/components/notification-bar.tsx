@@ -16,18 +16,13 @@ export function NotificationBar() {
             Recent Activities
           </div>
           <div className="flex-grow h-full relative">
-            <div className="absolute inset-0 animate-scroll-up">
-              {notifications.map((notification, index) => (
-                <div key={index} className="h-full flex items-center">
+            <div className="absolute inset-y-0 left-0 flex items-center animate-scroll-left">
+              {notifications.concat(notifications).map((notification, index) => (
+                <div key={index} className="flex-shrink-0 flex items-center mx-4">
                   <Badge variant="destructive" className="mr-3 animate-pulse">NEW</Badge>
-                  <p className="text-sm text-foreground/80">{notification}</p>
+                  <p className="text-sm text-foreground/80 whitespace-nowrap">{notification}</p>
                 </div>
               ))}
-               {/* Duplicate the first notification to create a seamless loop */}
-               <div className="h-full flex items-center">
-                  <Badge variant="destructive" className="mr-3 animate-pulse">NEW</Badge>
-                  <p className="text-sm text-foreground/80">{notifications[0]}</p>
-                </div>
             </div>
           </div>
         </div>
