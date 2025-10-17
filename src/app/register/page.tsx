@@ -24,9 +24,8 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { createUserWithEmailAndPassword, sendEmailVerification, type Auth } from 'firebase/auth';
-import { doc, type Firestore } from 'firebase/firestore';
+import { doc, setDoc, type Firestore } from 'firebase/firestore';
 import { useAuth, useFirestore } from '@/firebase';
-import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -85,6 +84,8 @@ export default function RegisterPage() {
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
       const user = userCredential.user;
+      
+      const isAdmin = data.email.toLowerCase() === 'manivel.n.bme26@princedrkvadudevan.com';
 
       const userData = {
         name: data.name,
@@ -95,7 +96,7 @@ export default function RegisterPage() {
         phoneNumber: data.phoneNumber,
         registrationNumber: data.registrationNumber,
         isVerified: false,
-        role: 'user', // Default role for new users
+        role: isAdmin ? 'admin' : 'user',
       };
       
       const userDocRef = doc(firestore, 'users', user.uid);
