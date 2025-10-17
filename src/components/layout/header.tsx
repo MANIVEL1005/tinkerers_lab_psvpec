@@ -76,7 +76,7 @@ const Header = () => {
       )}
     >
       <div className="container mx-auto flex h-20 items-center justify-between">
-        <div className="flex items-center gap-4">
+        <div className="flex flex-shrink-0 items-center gap-4">
             <Link href="https://makerbhavanfoundation.org/" target="_blank" rel="noopener noreferrer" className="block transition-transform hover:scale-110">
                 <Image src="https://makerbhavanfoundation.org/andromeda/wp-content/uploads/2020/04/MBF_Logo_2020_2x.png" alt="MBF Logo" width={50} height={50} />
             </Link>
@@ -109,7 +109,7 @@ const Header = () => {
             </Button>
           ))}
         </nav>
-        <div className="flex items-center gap-4 text-sm font-medium">
+        <div className="flex flex-shrink-0 items-center justify-end">
             <Link href="https://psvpec.in/" target="_blank" rel="noopener noreferrer" className="block transition-transform hover:scale-110">
                  <Image src="https://psvpec.in/wp-content/uploads/2025/04/Logo-Prince-Header-2048x300.png" alt="PSVPEC Logo" width={120} height={30} className="w-auto h-8"/>
             </Link>
