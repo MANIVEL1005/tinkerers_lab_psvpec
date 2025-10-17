@@ -23,8 +23,8 @@ import {
 } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { createUserWithEmailAndPassword, sendEmailVerification, type Auth } from 'firebase/auth';
-import { doc, setDoc, type Firestore } from 'firebase/firestore';
+import { createUserWithEmailAndPassword, sendEmailVerification } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
 import { useAuth, useFirestore } from '@/firebase';
 import { Loader2 } from 'lucide-react';
 import Link from 'next/link';
@@ -49,14 +49,10 @@ export default function RegisterPage() {
   const [isSuccess, setIsSuccess] = useState(false);
   const [isClient, setIsClient] = useState(false);
   const { toast } = useToast();
-  
-  // These hooks are now called unconditionally.
   const auth = useAuth();
   const firestore = useFirestore();
 
   useEffect(() => {
-    // This effect runs once on the client after the component mounts,
-    // ensuring that the rest of the component logic runs only client-side.
     setIsClient(true);
   }, []);
 
@@ -101,7 +97,7 @@ export default function RegisterPage() {
       
       const userDocRef = doc(firestore, 'users', user.uid);
       
-      setDoc(userDocRef, userData, { merge: false }).catch(serverError => {
+      setDoc(userDocRef, userData).catch(serverError => {
         const permissionError = new FirestorePermissionError({
           path: userDocRef.path,
           operation: 'create',

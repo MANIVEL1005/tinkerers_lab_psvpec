@@ -16,7 +16,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { signInWithEmailAndPassword, type Auth } from 'firebase/auth';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 import { useAuth } from '@/firebase';
 import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -34,13 +34,9 @@ export default function LoginPage() {
   const [isClient, setIsClient] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
-  
-  // These hooks are now called unconditionally.
   const auth = useAuth();
 
   useEffect(() => {
-    // This effect runs once on the client after the component mounts,
-    // ensuring that the rest of the component logic runs only client-side.
     setIsClient(true);
   }, []);
 
