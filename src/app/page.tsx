@@ -71,13 +71,13 @@ export default function Home() {
             ))}
           </CarouselContent>
         </Carousel>
-        <div className="absolute inset-0 flex items-center justify-center text-center">
+        <div className="absolute inset-0 flex items-center justify-start text-left">
             <div className="container mx-auto px-4">
                 <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold animate-color-cycle-glow">
                     PSVPEC Tinkerers Hub
                 </h1>
-                <p className="mt-4 max-w-2xl mx-auto text-lg md:text-xl text-muted-foreground">
-                    Where Curiosity Meets Creation. A hub for innovation, collaboration, and hands-on learning.
+                <p className="mt-4 max-w-2xl text-lg md:text-xl text-muted-foreground">
+                    Where curiosity meets creation. We are a student-run community dedicated to exploring technology, building innovative projects, and fostering a culture of learning by doing.
                 </p>
             </div>
         </div>
