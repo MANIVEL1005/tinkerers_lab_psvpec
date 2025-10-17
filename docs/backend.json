@@ -26,6 +26,63 @@
         "timestamp"
       ]
     },
+    "User": {
+      "title": "User",
+      "description": "Represents a user of the application.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The user's full name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The user's email address."
+        },
+        "department": {
+          "type": "string",
+          "description": "The user's academic department."
+        },
+        "year": {
+          "type": "number",
+          "description": "The user's year of study."
+        },
+        "college": {
+          "type": "string",
+          "description": "The user's college."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "The user's phone number."
+        },
+        "registrationNumber": {
+          "type": "string",
+          "description": "The user's college registration number."
+        },
+        "isVerified": {
+          "type": "boolean",
+          "description": "Whether the user has verified their email address."
+        },
+        "role": {
+          "type": "string",
+          "description": "The role of the user, which determines their permissions.",
+          "enum": [
+            "user",
+            "admin"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "department",
+        "year",
+        "college",
+        "isVerified",
+        "role"
+      ]
+    },
     "Project": {
       "title": "Project",
       "description": "Represents a project submission by a user.",
@@ -131,6 +188,12 @@
         "$ref": "#/entities/message"
       },
       "description": "Stores chat messages."
+    },
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/User"
+      },
+      "description": "Stores user profile information."
     },
     "/projects/{projectId}": {
       "schema": {
