@@ -1,55 +1,123 @@
 /**
- * @description This ruleset enforces a strict user-ownership model for user profiles and allows public read access to chat messages.
- * @dataStructure
- *   - /users/{userId}: Stores individual user profiles. Access is restricted to the owning user.
- *   - /messages/{messageId}: Stores chat messages. Public read access is allowed.
- * @keySecurityDecisions
- *   - User profiles are only accessible and modifiable by the authenticated user with a matching UID.
- *   - Listing of all users is explicitly denied for privacy.
- *   - Chat messages are publicly readable, but creation, updates, and deletion are not allowed in this prototype.
+ * @file Firebase Security Rules for Tinkerers Hub.
+ *
+ * @core_philosophy This ruleset enforces a role-based access control model,
+ * where 'admin' users have broad access and standard 'user' roles have
+ * restricted access to their own data. Data validation is relaxed for prototyping.
+ *
+ * @data_structure
+ * - `/users/{userId}`: Stores user profiles. Accessible only by the user and admins.
+ * - `/messages/{messageId}`: Stores chat messages. Publicly readable, but creation is not restricted.
+ * - `/projects/{projectId}`: Stores project submissions. Publicly readable, write access restricted to admins.
+ * - `/labAccessRequests/{requestId}`: Stores lab access requests. Publicly readable, write access restricted to admins.
+ * - `/tasks/{taskId}`: Stores tasks assigned to users. Publicly readable, write access restricted to admins.
+ *
+ * @key_security_decisions
+ * - Users can only read and write their own profile data.
+ * - Admins have full read and write access to all data, excluding `/users/{userId}` document creation, which is limited to self-creation.
+ * - Listing of users is not permitted except for admins.
+ * - Data validation is minimal during the prototyping phase.
+ *
+ * @denormalization_for_authorization
+ *  - The `User` entity includes a `role` field, which is used in the rules to grant or deny access based on the user's role.
+ *  - The `Project`, `LabAccessRequest`, and `Task` entities include fields like `submittedBy`, `userId`, and `assignedTo` which are used for authorization.
+ * @structural_segregation N/A
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Controls access to user profile documents.
-     * @path /databases/{database}/documents/users/{userId}
-     * @allow (create) Authenticated user can create their own profile if the userId matches their auth UID.
-     * @allow (get, update, delete) Authenticated user can get, update, or delete their own profile if the userId matches their auth UID and the document exists.
-     * @deny (create, get, update, delete) Any other user cannot access another user's profile.
-     * @principle Enforces document ownership; users can only manage their own data.
+     * @description Manages access to user profile data.
+     * @path /users/{userId}
+     * @allow (create) User with UID 'user123' can create their profile.
+     * @allow (get, update, delete) User with UID 'user123' can read/update/delete their own profile.
+     * @allow (get, list) Admin can read any user profile.
+     * @deny (create) User with UID 'user123' cannot create a profile for 'user456'.
+     * @deny (update, delete) User with UID 'user123' cannot update/delete profile of 'user456'.
+     * @deny (list) Non-admin users cannot list all user profiles.
+     * @principle Enforces user ownership and admin override for user data.
      */
     match /users/{userId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
-        return isSignedIn() && request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && exists(resource);
-      }
-
-      allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isSignedIn() && request.auth.uid == userId;
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      // Allow a user to create their own profile if the UID matches.
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.email == request.auth.token.email;
+      // Allow read access to the user's own profile and allow admins to get any profile.
+      allow get: if isSignedIn() && (isOwner(userId) || isAdmin());
+      // Allow a user to update/delete their own profile and allow admins to update/delete any profile.
+      allow update, delete: if isSignedIn() && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
     }
 
     /**
-     * @description Controls access to chat messages.
-     * @path /databases/{database}/documents/messages/{messageId}
-     * @allow (get, list) All users can read chat messages.
-     * @deny (create, update, delete) No users can create, update, or delete messages in this prototype.
-     * @principle Allows public read access for messages.
+     * @description Manages access to chat messages.
+     * @path /messages/{messageId}
+     * @allow (get, list) Any user can read messages.
+     * @allow (create) Any authenticated user can create messages.
+     * @deny (update,delete) No one can update or delete messages.
+     * @principle Allows public read access to messages, but protects against modification.
      */
     match /messages/{messageId} {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create: if isSignedIn();
+      allow update, delete: if false;
     }
+
+    /**
+     * @description Manages access to project submissions.
+     * @path /projects/{projectId}
+     * @allow (get, list) Any user can read project submissions.
+     * @allow (create) Admins can create project submissions.
+     * @allow (update,delete) Admins can update or delete any project submission.
+     * @deny (create,update,delete) Non-admin users cannot create or modify project submissions.
+     * @principle Allows public read access, but restricts modifications to admins.
+     */
+    match /projects/{projectId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && isAdmin();
+      allow update, delete: if isSignedIn() && isAdmin();
+    }
+
+    /**
+     * @description Manages access to lab access requests.
+     * @path /labAccessRequests/{requestId}
+     * @allow (get, list) Any user can read lab access requests.
+     * @allow (create) Admins can create lab access requests.
+     * @allow (update,delete) Admins can update or delete lab access requests.
+     * @deny (create,update,delete) Non-admin users cannot create or modify lab access requests.
+     * @principle Allows public read access, but restricts modifications to admins.
+     */
+    match /labAccessRequests/{requestId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && isAdmin();
+      allow update, delete: if isSignedIn() && isAdmin();
+    }
+
+    /**
+     * @description Manages access to tasks assigned to users.
+     * @path /tasks/{taskId}
+     * @allow (get, list) Any user can read tasks.
+     * @allow (create) Admins can create tasks.
+     * @allow (update,delete) Admins can update or delete any task.
+     * @deny (create,update,delete) Non-admin users cannot create or modify tasks.
+     * @principle Allows public read access, but restricts modifications to admins.
+     */
+    match /tasks/{taskId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && isAdmin();
+      allow update, delete: if isSignedIn() && isAdmin();
+    }
+  }
+
+  // Helper functions
+  function isSignedIn() {
+    return request.auth != null;
+  }
+
+  function isOwner(userId) {
+    return request.auth.uid == userId;
+  }
+
+  function isAdmin() {
+    return isSignedIn() && request.auth.token.role == 'admin';
   }
 }
