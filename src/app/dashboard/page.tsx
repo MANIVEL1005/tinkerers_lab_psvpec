@@ -4,8 +4,9 @@
 import { useUser } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2 } from 'lucide-react';
+import { DashboardTabs } from './components/DashboardTabs';
+
 
 export default function DashboardPage() {
   const { user, isUserLoading } = useUser();
@@ -27,17 +28,12 @@ export default function DashboardPage() {
 
   return (
     <div className="container mx-auto px-4 py-12">
-      <h1 className="text-4xl font-bold mb-8">Welcome to your Dashboard</h1>
-      <Card>
-        <CardHeader>
-          <CardTitle>Your Profile</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p>
-            <strong>Email:</strong> {user.email}
-          </p>
-        </CardContent>
-      </Card>
+      <div className="mb-8">
+        <h1 className="text-4xl font-bold">Welcome, {user.displayName || user.email}</h1>
+        <p className="text-muted-foreground">Here's your personal hub. Manage your projects, requests, and tasks.</p>
+      </div>
+
+      <DashboardTabs userId={user.uid} />
     </div>
   );
 }
