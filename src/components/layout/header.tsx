@@ -2,13 +2,15 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-import { useUser } from "@/firebase";
+import { useUser, useAuth } from "@/firebase";
+import { signOut } from "firebase/auth";
+import { useToast } from "@/hooks/use-toast";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -23,10 +25,31 @@ const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
   const { user } = useUser();
+  const auth = useAuth();
+  const router = useRouter();
+  const { toast } = useToast();
 
   const mousePos = useRef({ x: -9999, y: -9999 });
   const navRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const animationFrameId = useRef<number>();
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      toast({
+        title: "Logged Out",
+        description: "You have been successfully logged out.",
+      });
+      router.push('/');
+    } catch (error) {
+      console.error("Logout error:", error);
+      toast({
+        title: "Logout Failed",
+        description: "An error occurred while logging out. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
 
   useEffect(() => {
     const handleMouseMove = (event: MouseEvent) => {
@@ -110,7 +133,9 @@ const Header = () => {
               <Link href={link.href} ref={el => navRefs.current[i] = el}>{link.label}</Link>
             </Button>
           ))}
-           {user ? null : (
+           {user ? (
+             <Button variant="ghost" onClick={handleLogout}>Logout</Button>
+           ) : (
             <>
               <Button asChild variant="ghost" className={cn(pathname === "/login" ? "text-primary font-semibold" : "")}>
                 <Link href="/login">Login</Link>
@@ -154,7 +179,9 @@ const Header = () => {
                       <Link href={link.href}>{link.label}</Link>
                     </Button>
                   ))}
-                   {user ? null : (
+                   {user ? (
+                     <Button variant="ghost" className="text-lg justify-start" onClick={() => { handleLogout(); setMobileMenuOpen(false); }}>Logout</Button>
+                   ) : (
                     <>
                       <Button asChild variant="ghost" className="text-lg justify-start" onClick={() => setMobileMenuOpen(false)}>
                         <Link href="/login">Login</Link>
