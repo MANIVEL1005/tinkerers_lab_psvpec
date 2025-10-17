@@ -1,63 +1,5 @@
 {
   "entities": {
-    "User": {
-      "title": "User",
-      "description": "Represents a user of the Tinkerers Hub website.",
-      "type": "object",
-      "properties": {
-        "name": {
-          "type": "string",
-          "description": "The user's full name."
-        },
-        "department": {
-          "type": "string",
-          "description": "The user's department or field of study."
-        },
-        "year": {
-          "type": "number",
-          "description": "The user's academic year (1, 2, 3, or 4)."
-        },
-        "college": {
-          "type": "string",
-          "description": "The user's college (PSVPEC, PDKVCET, PSBASC, PSVASC)."
-        },
-        "email": {
-          "type": "string",
-          "description": "The user's email address.",
-          "format": "email"
-        },
-        "phoneNumber": {
-          "type": "string",
-          "description": "The user's phone number."
-        },
-        "registrationNumber": {
-          "type": "string",
-          "description": "The user's college registration number."
-        },
-        "isVerified": {
-          "type": "boolean",
-          "description": "Indicates if the user has verified their email address."
-        },
-        "role": {
-          "type": "string",
-          "description": "The user's role.",
-          "enum": [
-            "user",
-            "admin"
-          ]
-        }
-      },
-      "required": [
-        "name",
-        "department",
-        "year",
-        "college",
-        "email",
-        "phoneNumber",
-        "registrationNumber",
-        "role"
-      ]
-    },
     "message": {
       "title": "Message",
       "description": "Represents a chat message.",
@@ -184,12 +126,6 @@
     ]
   },
   "firestore": {
-    "/users/{userId}": {
-      "schema": {
-        "$ref": "#/entities/User"
-      },
-      "description": "Stores user profile information."
-    },
     "/messages/{messageId}": {
       "schema": {
         "$ref": "#/entities/message"
