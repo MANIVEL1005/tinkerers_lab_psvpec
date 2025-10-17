@@ -12,7 +12,7 @@ export default function ParticleBackground() {
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 
     const time = frameCount * 0.002;
-    const numLines = 30;
+    const numLines = 80;
 
     for (let i = 0; i < numLines; i++) {
         const x_start = (Math.sin(time + i * 0.1) * 0.5 + 0.5) * ctx.canvas.width;

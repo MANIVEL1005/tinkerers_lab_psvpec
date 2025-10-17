@@ -18,21 +18,12 @@ const navLinks = [
 ];
 
 const Header = () => {
-  const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
 
   const mousePos = useRef({ x: -9999, y: -9999 });
   const navRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const animationFrameId = useRef<number>();
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 10);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   useEffect(() => {
     const handleMouseMove = (event: MouseEvent) => {
@@ -78,8 +69,7 @@ const Header = () => {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 w-full transition-all duration-300",
-        scrolled ? "bg-background/80 backdrop-blur-sm" : "bg-transparent"
+        "sticky top-0 z-50 w-full transition-all duration-300 bg-transparent"
       )}
     >
       <div className="container mx-auto flex h-20 items-center justify-between">

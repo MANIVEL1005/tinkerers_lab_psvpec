@@ -5,6 +5,7 @@ import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import ParticleBackground from "@/components/ui/particle-background";
 import { Toaster } from "@/components/ui/toaster";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 export const metadata: Metadata = {
   title: "Tinkerers Hub",
@@ -25,11 +26,13 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
           <ParticleBackground />
-          <div className="relative z-10 flex min-h-screen flex-col">
-            <Header />
-            <main className="flex-grow">{children}</main>
-            <Footer />
-          </div>
+          <ScrollArea className="h-screen w-screen">
+            <div className="relative z-10 flex min-h-screen flex-col">
+              <Header />
+              <main className="flex-grow">{children}</main>
+              <Footer />
+            </div>
+          </ScrollArea>
           <Toaster />
       </body>
     </html>
