@@ -7,6 +7,7 @@ import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import Image from "next/image";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -75,19 +76,24 @@ const Header = () => {
       )}
     >
       <div className="container mx-auto flex h-20 items-center justify-between">
-        <Link href="/" className="flex items-center gap-4">
-          <span className="text-xl font-bold">
-             {hubTitle.split("").map((char, index) => (
-              <span
-                key={index}
-                className="animate-jump-and-color"
-                style={{ animationDelay: `${index * 0.05}s` }}
-              >
-                {char === " " ? "\u00A0" : char}
-              </span>
-            ))}
-          </span>
-        </Link>
+        <div className="flex items-center gap-4">
+            <Link href="https://makerbhavanfoundation.org/" target="_blank" rel="noopener noreferrer" className="block transition-transform hover:scale-110">
+                <Image src="https://makerbhavanfoundation.org/andromeda/wp-content/uploads/2020/04/MBF_Logo_2020_2x.png" alt="MBF Logo" width={50} height={50} />
+            </Link>
+            <Link href="/" className="hidden sm:flex items-center gap-4">
+            <span className="text-xl font-bold">
+                {hubTitle.split("").map((char, index) => (
+                <span
+                    key={index}
+                    className="animate-jump-and-color"
+                    style={{ animationDelay: `${index * 0.05}s` }}
+                >
+                    {char === " " ? "\u00A0" : char}
+                </span>
+                ))}
+            </span>
+            </Link>
+        </div>
         <nav className="hidden md:flex items-center gap-2">
           {navLinks.map((link, i) => (
             <Button
@@ -103,10 +109,10 @@ const Header = () => {
             </Button>
           ))}
         </nav>
-        <div className="hidden md:flex items-center gap-4 text-sm font-medium">
-          <span>PSVPEC</span>
-          <div className="h-6 w-px bg-border" />
-          <span>MBF</span>
+        <div className="flex items-center gap-4 text-sm font-medium">
+            <Link href="https://psvpec.in/" target="_blank" rel="noopener noreferrer" className="block transition-transform hover:scale-110">
+                 <Image src="https://psvpec.in/wp-content/uploads/2025/04/Logo-Prince-Header-2048x300.png" alt="PSVPEC Logo" width={120} height={30} className="w-auto h-8"/>
+            </Link>
         </div>
         <div className="md:hidden">
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
@@ -137,11 +143,6 @@ const Header = () => {
                     </Button>
                   ))}
                 </nav>
-                 <div className="flex items-center gap-4 text-sm font-medium mt-8">
-                    <span>PSVPEC</span>
-                    <div className="h-6 w-px bg-border" />
-                    <span>MBF</span>
-                </div>
               </div>
             </SheetContent>
           </Sheet>
