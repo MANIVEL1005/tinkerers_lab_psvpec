@@ -49,9 +49,9 @@ export default function RegisterPage() {
   const [isClient, setIsClient] = useState(false);
   const { toast } = useToast();
   
-  // These hooks will only be called on the client after hydration.
-  const auth = isClient ? useAuth() : null;
-  const firestore = isClient ? useFirestore() : null;
+  // These hooks are now called unconditionally.
+  const auth = useAuth();
+  const firestore = useFirestore();
 
   useEffect(() => {
     // This effect runs once on the client after the component mounts,
@@ -127,6 +127,7 @@ export default function RegisterPage() {
 
   if (!isClient) {
     // Render a loading state or null on the server to avoid hydration mismatch
+    // and prevent using hooks before client-side mount.
     return null;
   }
 
