@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { db } from "@/lib/firebase";
 import {
   collection,
   addDoc,
@@ -17,6 +16,7 @@ import { Send, Loader2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AnimatePresence, motion } from "framer-motion";
+import { useFirestore } from "@/firebase";
 
 interface ChatViewProps {
   user: {
@@ -38,9 +38,10 @@ export function ChatView({ user }: ChatViewProps) {
   const [newMessage, setNewMessage] = useState("");
   const [sending, setSending] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const firestore = useFirestore();
 
   useEffect(() => {
-    const q = query(collection(db, "messages"), orderBy("timestamp", "asc"));
+    const q = query(collection(firestore, "messages"), orderBy("timestamp", "asc"));
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
       const msgs: Message[] = [];
       querySnapshot.forEach((doc) => {
@@ -50,7 +51,7 @@ export function ChatView({ user }: ChatViewProps) {
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [firestore]);
 
   useEffect(() => {
     if (scrollAreaRef.current) {
@@ -67,7 +68,7 @@ export function ChatView({ user }: ChatViewProps) {
     if (newMessage.trim() === "") return;
 
     setSending(true);
-    await addDoc(collection(db, "messages"), {
+    await addDoc(collection(firestore, "messages"), {
       name: user.name,
       text: newMessage,
       avatarUrl: user.avatarUrl,
