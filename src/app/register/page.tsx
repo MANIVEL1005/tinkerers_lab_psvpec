@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -117,11 +118,14 @@ export default function RegisterPage() {
       setIsSuccess(true);
 
     } catch (error: any) {
-      console.error('Registration error:', error);
       let description = 'An unexpected error occurred. Please try again.';
       if (error.code === 'auth/email-already-in-use') {
         description = 'This email is already registered. Please login instead.';
+        console.error('Registration error: Attempted to register with an email that is already in use.', error);
+      } else {
+        console.error('Registration error:', error);
       }
+
       toast({
         title: 'Registration Failed',
         description,
@@ -260,7 +264,7 @@ export default function RegisterPage() {
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select your college" />
-                          </SelectTrigger>
+                          </Trigger>
                         </FormControl>
                         <SelectContent>
                           <SelectItem value="PSVPEC">PSVPEC</SelectItem>
