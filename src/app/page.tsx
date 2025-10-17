@@ -73,7 +73,7 @@ export default function Home() {
         </Carousel>
         <div className="absolute inset-0 flex items-center justify-center text-center">
             <div className="container mx-auto px-4">
-                <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-foreground bg-clip-text text-transparent bg-gradient-to-br from-white to-neutral-300">
+                <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold animate-color-cycle-glow">
                     PSVPEC Tinkerers Hub
                 </h1>
                 <p className="mt-4 max-w-2xl mx-auto text-lg md:text-xl text-muted-foreground">
