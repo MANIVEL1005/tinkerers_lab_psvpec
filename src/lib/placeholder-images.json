@@ -3,20 +3,38 @@
     {
       "id": "hero-1",
       "description": "Students working in the lab",
-      "imageUrl": "https://media.licdn.com/dms/image/v2/D5622AQFUM1YkR4BoGg/feedshare-shrink_2048_1536/B56ZnmzCcJI8Aw-/0/1760513768122?e=1763596800&v=beta&t=kwAY0E2kgQj2evIABekDqE5_LQn6hkzbNnMph-CDD-4",
+      "imageUrl": "https://media.licdn.com/dms/image/v2/D5622AQFUM1YkR4BoGg/feedshare-shrink_2048_1536/B56ZnmzCcJI8Aw-/0/1760513768122?e=1762387200&v=beta&t=9F42kpVrxiq0vkaVx1VxmFGGbwztYDY5wIgCPh8QlCc",
       "imageHint": "students lab"
     },
     {
       "id": "hero-2",
       "description": "Lab equipment and projects",
-      "imageUrl": "https://media.licdn.com/dms/image/v2/D5622AQFYTEpdvv6Eww/feedshare-shrink_2048_1536/B56ZnmzCaXJsAw-/0/1760513765859?e=1763596800&v=beta&t=KbT2hfa9PgGVSQwBv7wGMuZOYxFuoyJD67nnGvn_CH8",
+      "imageUrl": "https://media.licdn.com/dms/image/v2/D5622AQFYTEpdvv6Eww/feedshare-shrink_2048_1536/B56ZnmzCaXJsAw-/0/1760513765859?e=1762387200&v=beta&t=7jcl96wZdQW7P4XIBU4O82C6teQUEVM8YVBnmy8wXfQ",
       "imageHint": "lab equipment"
     },
     {
       "id": "hero-3",
       "description": "Close-up of a student project",
-      "imageUrl": "https://media.licdn.com/dms/image/v2/D5622AQFccTMiS51xPg/feedshare-shrink_2048_1536/B56ZnmzCbcJYAw-/0/1760513766999?e=1763596800&v=beta&t=ID13V1ex2DORV1WcOgMfCOtbyia1FXN_QFnJEbl1aT4",
+      "imageUrl": "https://media.licdn.com/dms/image/v2/D5622AQFccTMiS51xPg/feedshare-shrink_2048_1536/B56ZnmzCbcJYAw-/0/1760513766999?e=1762387200&v=beta&t=fu6MRV07pfVhfbjvLnZJ8hgZb09bC_RtUBw6HFDVG9Y",
       "imageHint": "student project"
+    },
+    {
+      "id": "hero-4",
+      "description": "Team working on a project",
+      "imageUrl": "https://media.licdn.com/dms/image/v2/D5622AQHD434nLk1d7w/feedshare-shrink_2048_1536/B56ZnmzCckH8AA-/0/1760513767693?e=1762387200&v=beta&t=Uq21xW6Y09Sxpj2SXQKD9ygTPPun-yIbPDQgzaswLXE",
+      "imageHint": "team project"
+    },
+    {
+      "id": "hero-5",
+      "description": "Soldering a circuit board",
+      "imageUrl": "https://media.licdn.com/dms/image/v2/D5622AQHrHGIToPsvuA/feedshare-shrink_2048_1536/B56ZnmzCbGHAAw-/0/1760513765860?e=1762387200&v=beta&t=8AJsdXJIOhkffTDac4UonjluNs7ZcaUlJL3AVLqI9nE",
+      "imageHint": "soldering circuit"
+    },
+    {
+      "id": "hero-6",
+      "description": "A group of students in the lab",
+      "imageUrl": "https://media.licdn.com/dms/image/v2/D5622AQF1zTrvV3NJTQ/feedshare-shrink_2048_1536/B56ZnmzCchJQAw-/0/1760513768603?e=1762387200&v=beta&t=aXar9BggxqZCd7lTMfPXxaJkFJvkhKsWf3cPZjX8qZA",
+      "imageHint": "students collaboration"
     },
     {
       "id": "about-lab",
