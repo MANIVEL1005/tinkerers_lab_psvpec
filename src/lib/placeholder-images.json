@@ -49,6 +49,42 @@
       "imageHint": "DIY ventilator"
     },
     {
+      "id": "gallery-1",
+      "description": "A student presenting a project.",
+      "imageUrl": "https://picsum.photos/seed/gallery1/600/400",
+      "imageHint": "student presentation"
+    },
+    {
+      "id": "gallery-2",
+      "description": "Close up of a robotic arm.",
+      "imageUrl": "https://picsum.photos/seed/gallery2/600/400",
+      "imageHint": "robotic arm"
+    },
+    {
+      "id": "gallery-3",
+      "description": "Students collaborating around a table.",
+      "imageUrl": "https://picsum.photos/seed/gallery3/600/400",
+      "imageHint": "students collaborating"
+    },
+    {
+      "id": "gallery-4",
+      "description": "A 3D printer in action.",
+      "imageUrl": "https://picsum.photos/seed/gallery4/600/400",
+      "imageHint": "3d printer"
+    },
+    {
+      "id": "gallery-5",
+      "description": "An electric bike prototype.",
+      "imageUrl": "https://picsum.photos/seed/gallery5/600/400",
+      "imageHint": "electric bike"
+    },
+    {
+      "id": "gallery-6",
+      "description": "A circuit board with many components.",
+      "imageUrl": "https://picsum.photos/seed/gallery6/600/400",
+      "imageHint": "circuit board"
+    },
+    {
       "id": "project-placeholder-1",
       "description": "A placeholder image for a project.",
       "imageUrl": "https://picsum.photos/seed/proj1/600/400",

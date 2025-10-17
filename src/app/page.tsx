@@ -13,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Cpu, Bot, BatteryCharging, Printer, ArrowRight } from "lucide-react";
+import { ImageGallery } from "./components/image-gallery";
 
 const capabilities = [
   {
@@ -22,7 +23,7 @@ const capabilities = [
   },
   {
     title: "Robotics & Automation",
-    description: "Design, build, and program robots for tasks, from simple movements to complex operations and automation.",
+    description: "Design, build, and program robots for various tasks, from simple movements to complex operations.",
     icon: <Bot className="h-8 w-8 text-primary" />,
   },
   {
@@ -42,6 +43,7 @@ const heroImages = PlaceHolderImages.filter((img) =>
 );
 const aboutImage = PlaceHolderImages.find((img) => img.id === "about-lab");
 const respirexImage = PlaceHolderImages.find((img) => img.id === "respirex-project");
+const galleryImages = PlaceHolderImages.filter((img) => img.id.startsWith("gallery-"));
 
 export default function Home() {
     const plugin = useRef(
@@ -195,6 +197,16 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      {/* Image Gallery Section */}
+      <section className="py-16 md:py-24">
+          <div className="container mx-auto px-4">
+              <h2 className="text-3xl md:text-4xl font-bold text-center mb-12">
+                  Lab Moments
+              </h2>
+              <ImageGallery images={galleryImages} />
+          </div>
+      </section>
 
       {/* Video Section */}
       <section className="py-16 md:py-24">
