@@ -82,7 +82,11 @@ export default function RegisterPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
       const user = userCredential.user;
       
-      const isAdmin = data.email.toLowerCase() === 'manivel.n.bme26@princedrkvasudevan.com';
+      const adminEmails = [
+        'manivel.n.bme26@princedrkvasudevan.com',
+        'abnamani123@gmail.com'
+      ];
+      const isAdmin = adminEmails.includes(data.email.toLowerCase());
 
       const userData = {
         name: data.name,
