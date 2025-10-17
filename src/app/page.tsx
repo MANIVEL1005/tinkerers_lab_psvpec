@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Cpu, Bot, BatteryCharging, Printer, ArrowRight } from "lucide-react";
 import { ImageGallery } from "./components/image-gallery";
+import { NotificationBar } from "./components/notification-bar";
 
 const capabilities = [
   {
@@ -96,6 +97,8 @@ export default function Home() {
             </div>
         </div>
       </section>
+
+      <NotificationBar />
 
       {/* Capabilities Section */}
       <section className="py-16 md:py-24 bg-transparent">
