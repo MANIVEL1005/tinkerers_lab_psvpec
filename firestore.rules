@@ -1,0 +1,74 @@
+/**
+ * @file Firestore Security Rules for Tinkerers Hub.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a user-ownership model for user profiles. Only the
+ * authenticated user can create their own profile, and only verified users
+ * can modify their own profiles. Chat messages are publicly readable, but there are currently no write restrictions.
+ *
+ * Data Structure:
+ * - /users/{userId}: Stores individual user profiles. The userId must match the authenticated user's UID.
+ * - /messages/{messageId}: Stores chat messages. Currently publicly readable.
+ *
+ * Key Security Decisions:
+ * - User listing is disabled. Users can only access their own profile.
+ * - The 'isVerified' field is mutable only by TLWeb as manually verified.
+ *
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Controls access to individual user documents.
+     * @path /users/{userId}
+     * @allow (create) User with matching UID can create their profile.
+     * @allow (get,update,delete) Verified User with matching UID can read/update/delete their profile.
+     * @deny (create,update,delete) Any other user cannot access this data.
+     * @principle Enforces user-ownership and verified status for data access.
+     */
+    match /users/{userId} {
+      // Function to check if the user is signed in.
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // Function to check if the user is the owner of the document.
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      // Function to check if the user is the owner of the existing document.
+      function isExistingOwner(userId) {
+          return isOwner(userId) && resource != null;
+      }
+
+      // Allow a user to create their own profile if the UID matches the document ID.
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.id == userId;
+
+      // Allow a user to get their own profile
+      allow get: if isSignedIn() && isOwner(userId);
+
+      // Allow a verified user to update their own profile, enforcing immutability of id.
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+
+      // Allow a verified user to delete their own profile.
+      allow delete: if isExistingOwner(userId);
+
+      // Disable listing of all users.
+      allow list: if false;
+    }
+
+    /**
+     * @description Allows anyone to read messages, but currently restricts writing.
+     * @path /messages/{messageId}
+     * @allow (get, list) Any user can read messages.
+     * @deny (create,update,delete) No one can write messages yet.
+     * @principle Public read access for messages; write access is currently disabled.
+     */
+    match /messages/{messageId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+  }
+}

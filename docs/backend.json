@@ -1,0 +1,103 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the Tinkerers Hub website.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The user's full name."
+        },
+        "department": {
+          "type": "string",
+          "description": "The user's department or field of study."
+        },
+        "year": {
+          "type": "number",
+          "description": "The user's academic year (1, 2, 3, or 4)."
+        },
+        "college": {
+          "type": "string",
+          "description": "The user's college (PSVPEC, PDKVCET, PSBASC, PSVASC)."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "The user's phone number."
+        },
+        "registrationNumber": {
+          "type": "string",
+          "description": "The user's college registration number."
+        },
+        "isVerified": {
+          "type": "boolean",
+          "description": "Indicates whether the user's email address has been verified."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "department",
+        "year",
+        "college",
+        "email",
+        "phoneNumber",
+        "registrationNumber",
+        "isVerified"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user data including name, department, college, email, and verification status. The 'userId' is the document ID. Verification status (isVerified) is stored directly in the user document. Includes the 'id' field, which mirrors the document ID, facilitating easier client-side data handling.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/messages/{messageId}",
+        "definition": {
+          "entityName": "message",
+          "schema": {
+            "$ref": "#/backend/entities/message"
+          },
+          "description": "Stores chat messages with a timestamp, sender name, and message content.  Allows anonymous users to send messages.",
+          "params": [
+            {
+              "name": "messageId",
+              "description": "The unique identifier for the message."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "Given the requirement to store user data upon registration, but without a dedicated authentication system beyond email verification, and considering the need for a real-time chat feature, the following structure is proposed. User data is stored in a dedicated collection, but there is no active authentication system. Instead, a flag indicates whether a user has been verified. The chat messages are stored separately to support real-time updates. No user roles or specific access control lists are required due to the nature of the application being public-facing with optional anonymous chat. Authorization Independence is achieved by not relying on any parent document data for access control; each collection's access is determined by its own document's attributes or the existence of a document in the case of admin roles. The QAPs are supported because the structure is segregated based on the purpose of the data, enabling secure list operations without mixing data with different access needs."
+  }
+}
