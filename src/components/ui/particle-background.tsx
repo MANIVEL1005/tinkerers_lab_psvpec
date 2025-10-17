@@ -2,7 +2,7 @@
 
 import { useRef, useEffect, useCallback } from 'react';
 
-function ParticleBackground() {
+export default function ParticleBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mousePos = useRef({ x: -9999, y: -9999 });
 
@@ -13,8 +13,6 @@ function ParticleBackground() {
 
     const time = frameCount * 0.002;
     const numLines = 30;
-    
-    const primaryColorHsl = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
 
     for (let i = 0; i < numLines; i++) {
         const x_start = (Math.sin(time + i * 0.1) * 0.5 + 0.5) * ctx.canvas.width;
@@ -31,7 +29,7 @@ function ParticleBackground() {
         ctx.beginPath();
         ctx.moveTo(x_start, y_start);
         ctx.lineTo(x_end, y_end);
-        ctx.strokeStyle = `hsla(${primaryColorHsl}, ${0.1 + intensity * 0.3})`;
+        ctx.strokeStyle = `hsla(217, 91%, 60%, ${0.1 + intensity * 0.3})`;
         ctx.lineWidth = 1 + intensity * 2;
         ctx.stroke();
 
@@ -50,7 +48,7 @@ function ParticleBackground() {
         // Mouse interaction glow
         if (distToMouse < 150) {
             const grad = ctx.createRadialGradient(mousePos.current.x, mousePos.current.y, 0, mousePos.current.x, mousePos.current.y, 150);
-            grad.addColorStop(0, `hsla(${primaryColorHsl}, ${0.15 * (1 - distToMouse/150)})`);
+            grad.addColorStop(0, `hsla(217, 91%, 70%, ${0.15 * (1 - distToMouse/150)})`);
             grad.addColorStop(1, 'transparent');
             ctx.fillStyle = grad;
             ctx.fillRect(0,0, ctx.canvas.width, ctx.canvas.height);
@@ -104,5 +102,3 @@ function ParticleBackground() {
 
   return <canvas ref={canvasRef} className="fixed top-0 left-0 w-full h-full -z-10" />;
 }
-
-export default ParticleBackground;
