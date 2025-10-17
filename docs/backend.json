@@ -34,6 +34,10 @@
           "type": "string",
           "description": "The user's college registration number."
         },
+        "isVerified": {
+          "type": "boolean",
+          "description": "Indicates if the user has verified their email address."
+        },
         "role": {
           "type": "string",
           "description": "The user's role.",
@@ -79,6 +83,97 @@
         "avatarUrl",
         "timestamp"
       ]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Represents a project submission by a user.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the project."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the project."
+        },
+        "submittedBy": {
+          "type": "string",
+          "description": "The UID of the user who submitted the project."
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the submission.",
+          "enum": [
+            "pending",
+            "approved",
+            "rejected"
+          ]
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "submittedBy",
+        "status"
+      ]
+    },
+    "LabAccessRequest": {
+      "title": "Lab Access Request",
+      "description": "Represents a request for lab access from a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The UID of the user making the request."
+        },
+        "reason": {
+          "type": "string",
+          "description": "The reason for the lab access request."
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the request.",
+          "enum": [
+            "pending",
+            "approved",
+            "rejected"
+          ]
+        }
+      },
+      "required": [
+        "userId",
+        "reason",
+        "status"
+      ]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Represents a task assigned by an admin to a user.",
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "description": "The description of the task."
+        },
+        "assignedTo": {
+          "type": "string",
+          "description": "The UID of the user the task is assigned to."
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the task.",
+          "enum": [
+            "pending",
+            "completed"
+          ]
+        }
+      },
+      "required": [
+        "description",
+        "assignedTo",
+        "status"
+      ]
     }
   },
   "auth": {
@@ -100,6 +195,24 @@
         "$ref": "#/entities/message"
       },
       "description": "Stores chat messages."
+    },
+    "/projects/{projectId}": {
+      "schema": {
+        "$ref": "#/entities/Project"
+      },
+      "description": "Stores project submissions from users."
+    },
+    "/labAccessRequests/{requestId}": {
+      "schema": {
+        "$ref": "#/entities/LabAccessRequest"
+      },
+      "description": "Stores requests for lab access."
+    },
+    "/tasks/{taskId}": {
+      "schema": {
+        "$ref": "#/entities/Task"
+      },
+      "description": "Stores tasks assigned to users."
     }
   }
 }
