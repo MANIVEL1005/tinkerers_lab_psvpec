@@ -1,3 +1,106 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-1",
+      "description": "Students working in the lab",
+      "imageUrl": "https://media.licdn.com/dms/image/v2/D5622AQFUM1YkR4BoGg/feedshare-shrink_2048_1536/B56ZnmzCcJI8Aw-/0/1760513768122?e=1763596800&v=beta&t=kwAY0E2kgQj2evIABekDqE5_LQn6hkzbNnMph-CDD-4",
+      "imageHint": "students lab"
+    },
+    {
+      "id": "hero-2",
+      "description": "Lab equipment and projects",
+      "imageUrl": "https://media.licdn.com/dms/image/v2/D5622AQFYTEpdvv6Eww/feedshare-shrink_2048_1536/B56ZnmzCaXJsAw-/0/1760513765859?e=1763596800&v=beta&t=KbT2hfa9PgGVSQwBv7wGMuZOYxFuoyJD67nnGvn_CH8",
+      "imageHint": "lab equipment"
+    },
+    {
+      "id": "hero-3",
+      "description": "Close-up of a student project",
+      "imageUrl": "https://media.licdn.com/dms/image/v2/D5622AQFccTMiS51xPg/feedshare-shrink_2048_1536/B56ZnmzCbcJYAw-/0/1760513766999?e=1763596800&v=beta&t=ID13V1ex2DORV1WcOgMfCOtbyia1FXN_QFnJEbl1aT4",
+      "imageHint": "student project"
+    },
+    {
+      "id": "about-lab",
+      "description": "A wide shot of the Tinkerers Hub lab.",
+      "imageUrl": "https://picsum.photos/seed/lab1/1200/600",
+      "imageHint": "innovation lab"
+    },
+    {
+      "id": "respirex-project",
+      "description": "The RESPIREX DIY ventilator project.",
+      "imageUrl": "https://nevonprojects.com/wp-content/uploads/2020/12/nevon-diy-ventilator.jpg",
+      "imageHint": "DIY ventilator"
+    },
+    {
+      "id": "project-placeholder-1",
+      "description": "A placeholder image for a project.",
+      "imageUrl": "https://picsum.photos/seed/proj1/600/400",
+      "imageHint": "tech project"
+    },
+    {
+      "id": "project-placeholder-2",
+      "description": "A placeholder image for a project.",
+      "imageUrl": "https://picsum.photos/seed/proj2/600/400",
+      "imageHint": "robotics project"
+    },
+    {
+      "id": "project-placeholder-3",
+      "description": "A placeholder image for a project.",
+      "imageUrl": "https://picsum.photos/seed/proj3/600/400",
+      "imageHint": "iot device"
+    },
+    {
+      "id": "project-placeholder-4",
+      "description": "A placeholder image for a project.",
+      "imageUrl": "https://picsum.photos/seed/proj4/600/400",
+      "imageHint": "drone technology"
+    },
+    {
+      "id": "project-placeholder-5",
+      "description": "A placeholder image for a project.",
+      "imageUrl": "https://picsum.photos/seed/proj5/600/400",
+      "imageHint": "3d printing"
+    },
+    {
+      "id": "project-placeholder-6",
+      "description": "A placeholder image for a project.",
+      "imageUrl": "https://picsum.photos/seed/proj6/600/400",
+      "imageHint": "electric vehicle"
+    },
+    {
+      "id": "team-faculty-1",
+      "description": "Placeholder image for a faculty member.",
+      "imageUrl": "https://picsum.photos/seed/faculty1/300/300",
+      "imageHint": "male professor"
+    },
+    {
+      "id": "team-faculty-2",
+      "description": "Placeholder image for a faculty member.",
+      "imageUrl": "https://picsum.photos/seed/faculty2/300/300",
+      "imageHint": "female professor"
+    },
+    {
+      "id": "team-lead-1",
+      "description": "Placeholder image for a student lead.",
+      "imageUrl": "https://picsum.photos/seed/lead1/300/300",
+      "imageHint": "male student"
+    },
+    {
+      "id": "team-lead-2",
+      "description": "Placeholder image for a student lead.",
+      "imageUrl": "https://picsum.photos/seed/lead2/300/300",
+      "imageHint": "female student"
+    },
+    {
+      "id": "author-avatar-1",
+      "description": "Placeholder avatar for a project author.",
+      "imageUrl": "https://picsum.photos/seed/author1/40/40",
+      "imageHint": "person avatar"
+    },
+    {
+      "id": "author-avatar-2",
+      "description": "Placeholder avatar for a project author.",
+      "imageUrl": "https://picsum.photos/seed/author2/40/40",
+      "imageHint": "person avatar"
+    }
+  ]
 }
