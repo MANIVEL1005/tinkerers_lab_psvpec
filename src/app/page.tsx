@@ -22,7 +22,7 @@ const capabilities = [
   },
   {
     title: "Robotics & Automation",
-    description: "Design, build, and program robots to perform tasks, from simple movements to complex operations.",
+    description: "Design, build, and program robots for tasks, from simple movements to complex operations and automation.",
     icon: <Bot className="h-8 w-8 text-primary" />,
   },
   {
@@ -32,7 +32,7 @@ const capabilities = [
   },
   {
     title: "3D Printing",
-    description: "Bring your digital designs to life with our 3D printers, perfect for prototyping and custom parts.",
+    description: "Bring your digital designs to life with our 3D printers, perfect for rapid prototyping and custom parts.",
     icon: <Printer className="h-8 w-8 text-primary" />,
   },
 ];
