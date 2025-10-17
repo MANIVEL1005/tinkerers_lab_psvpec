@@ -59,6 +59,9 @@
   h1, h2, h3, h4, h5, h6 {
     @apply font-headline;
   }
+  h2 {
+    @apply animate-subtle-glow;
+  }
 }
 
 @layer utilities {
@@ -74,5 +77,14 @@
 
   .animate-color-cycle-glow {
     animation: color-cycle-glow 12s linear infinite;
+  }
+  
+  @keyframes subtle-glow {
+    0%, 100% { text-shadow: 0 0 4px hsl(var(--primary) / 0.5); }
+    50% { text-shadow: 0 0 8px hsl(var(--primary) / 0.7); }
+  }
+
+  .animate-subtle-glow {
+    animation: subtle-glow 4s ease-in-out infinite;
   }
 }
