@@ -66,6 +66,8 @@ const Header = () => {
     };
   }, []);
 
+  const hubTitle = "Tinkerers Hub";
+
   return (
     <header
       className={cn(
@@ -74,7 +76,17 @@ const Header = () => {
     >
       <div className="container mx-auto flex h-20 items-center justify-between">
         <Link href="/" className="flex items-center gap-4">
-          <span className="text-xl font-bold">Tinkerers Hub</span>
+          <span className="text-xl font-bold">
+             {hubTitle.split("").map((char, index) => (
+              <span
+                key={index}
+                className="animate-jump-and-color"
+                style={{ animationDelay: `${index * 0.05}s` }}
+              >
+                {char === " " ? "\u00A0" : char}
+              </span>
+            ))}
+          </span>
         </Link>
         <nav className="hidden md:flex items-center gap-2">
           {navLinks.map((link, i) => (
@@ -106,7 +118,7 @@ const Header = () => {
             </SheetTrigger>
             <SheetContent side="left" className="w-[300px] sm:w-[400px]">
               <div className="p-4">
-                <Link href="/" className="flex items-center gap-2 mb-8">
+                <Link href="/" className="flex items-center gap-2 mb-8" onClick={() => setMobileMenuOpen(false)}>
                   <span className="text-xl font-bold">Tinkerers Hub</span>
                 </Link>
                 <nav className="flex flex-col gap-4">

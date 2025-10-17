@@ -100,4 +100,24 @@
   .animate-border-cycle {
     animation: border-color-cycle 8s linear infinite;
   }
+
+  @keyframes jump {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  @keyframes color-cycle-text {
+    0% { color: hsl(var(--primary)); }
+    20% { color: #00ff00; }
+    40% { color: #0000ff; }
+    60% { color: #ffff00; }
+    80% { color: #00ffff; }
+    100% { color: hsl(var(--primary)); }
+  }
+
+  .animate-jump-and-color {
+    display: inline-block;
+    animation: jump 1.5s ease-in-out infinite, color-cycle-text 6s linear infinite;
+    animation-fill-mode: both;
+  }
 }
