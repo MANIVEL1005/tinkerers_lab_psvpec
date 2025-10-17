@@ -69,7 +69,7 @@ const Header = () => {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 w-full transition-all duration-300 bg-transparent"
+        "sticky top-0 z-50 w-full border-b border-border/50 bg-background/80 backdrop-blur-lg transition-all duration-300"
       )}
     >
       <div className="container mx-auto flex h-20 items-center justify-between">
