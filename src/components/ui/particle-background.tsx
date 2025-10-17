@@ -2,7 +2,7 @@
 
 import { useRef, useEffect, useCallback } from 'react';
 
-export default function ParticleBackground() {
+export function InteractiveBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mousePos = useRef({ x: -9999, y: -9999 });
 
@@ -67,10 +67,12 @@ export default function ParticleBackground() {
     
     const setCanvasSize = () => {
         const { devicePixelRatio: ratio = 1 } = window;
-        canvas.width = window.innerWidth * ratio;
-        canvas.height = window.innerHeight * ratio;
-        canvas.style.width = `${window.innerWidth}px`;
-        canvas.style.height = `${window.innerHeight}px`;
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        canvas.width = width * ratio;
+        canvas.height = height * ratio;
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
         context.scale(ratio, ratio);
     };
     
