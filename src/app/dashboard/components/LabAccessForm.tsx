@@ -11,6 +11,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Textarea } from '@/components/ui/textarea';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useFirestore } from '@/firebase';
+import { addDoc, collection } from 'firebase/firestore';
 
 const formSchema = z.object({
   reason: z.string().min(20, 'Please provide a detailed reason (at least 20 characters)'),
@@ -21,6 +23,7 @@ type LabAccessFormValue = z.infer<typeof formSchema>;
 export function LabAccessForm({ userId }: { userId: string }) {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const firestore = useFirestore();
 
   const form = useForm<LabAccessFormValue>({
     resolver: zodResolver(formSchema),
@@ -28,19 +31,31 @@ export function LabAccessForm({ userId }: { userId: string }) {
   });
 
   const onSubmit = async (data: LabAccessFormValue) => {
+    if (!firestore) return;
     setIsLoading(true);
-    // TODO: Implement lab access request logic
-    console.log({ ...data, userId, status: 'pending' });
-
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
     
-    toast({
-      title: 'Request Sent!',
-      description: 'Your request for lab access has been submitted.',
-    });
-    form.reset();
-    setIsLoading(false);
+    try {
+      await addDoc(collection(firestore, 'labAccessRequests'), {
+        ...data,
+        userId,
+        status: 'pending',
+      });
+      
+      toast({
+        title: 'Request Sent!',
+        description: 'Your request for lab access has been submitted.',
+      });
+      form.reset();
+    } catch (error) {
+      console.error("Error submitting lab access request: ", error);
+      toast({
+        title: 'Submission Failed',
+        description: 'An error occurred while submitting your request. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (

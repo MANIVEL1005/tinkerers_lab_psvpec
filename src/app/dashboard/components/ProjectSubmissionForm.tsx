@@ -12,6 +12,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useFirestore } from '@/firebase';
+import { addDoc, collection } from 'firebase/firestore';
 
 
 const formSchema = z.object({
@@ -24,6 +26,7 @@ type ProjectFormValue = z.infer<typeof formSchema>;
 export function ProjectSubmissionForm({ userId }: { userId: string }) {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const firestore = useFirestore();
 
   const form = useForm<ProjectFormValue>({
     resolver: zodResolver(formSchema),
@@ -31,19 +34,31 @@ export function ProjectSubmissionForm({ userId }: { userId: string }) {
   });
 
   const onSubmit = async (data: ProjectFormValue) => {
+    if (!firestore) return;
     setIsLoading(true);
-    // TODO: Implement project submission logic
-    console.log({ ...data, submittedBy: userId, status: 'pending' });
-    
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    toast({
-      title: 'Submission Received!',
-      description: 'Your project has been submitted for review.',
-    });
-    form.reset();
-    setIsLoading(false);
+
+    try {
+      await addDoc(collection(firestore, 'projects'), {
+        ...data,
+        submittedBy: userId,
+        status: 'pending',
+      });
+      
+      toast({
+        title: 'Submission Received!',
+        description: 'Your project has been submitted for review.',
+      });
+      form.reset();
+    } catch (error) {
+      console.error("Error submitting project: ", error);
+      toast({
+        title: 'Submission Failed',
+        description: 'An error occurred while submitting your project. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
