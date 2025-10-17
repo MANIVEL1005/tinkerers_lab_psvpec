@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
@@ -22,12 +22,57 @@ const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
 
+  const mousePos = useRef({ x: -9999, y: -9999 });
+  const navRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const animationFrameId = useRef<number>();
+
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 10);
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const handleMouseMove = (event: MouseEvent) => {
+      mousePos.current = { x: event.clientX, y: event.clientY };
+    };
+    window.addEventListener("mousemove", handleMouseMove);
+
+    const animate = () => {
+      navRefs.current.forEach((ref) => {
+        if (ref) {
+          const rect = ref.getBoundingClientRect();
+          const centerX = rect.left + rect.width / 2;
+          const centerY = rect.top + rect.height / 2;
+          const distX = mousePos.current.x - centerX;
+          const distY = mousePos.current.y - centerY;
+          const dist = Math.hypot(distX, distY);
+          
+          const maxDist = 150;
+          const intensity = Math.max(0, 1 - dist / maxDist);
+          
+          if (intensity > 0) {
+            const glowSize = intensity * 15;
+            const glowColor = `hsla(262.1, 83.3%, 57.8%, ${intensity * 0.7})`;
+            ref.style.textShadow = `0 0 ${glowSize}px ${glowColor}, 0 0 ${glowSize * 1.5}px ${glowColor}`;
+          } else {
+            ref.style.textShadow = 'none';
+          }
+        }
+      });
+      animationFrameId.current = requestAnimationFrame(animate);
+    };
+
+    animationFrameId.current = requestAnimationFrame(animate);
+
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      if (animationFrameId.current) {
+        cancelAnimationFrame(animationFrameId.current);
+      }
+    };
   }, []);
 
   return (
@@ -42,17 +87,17 @@ const Header = () => {
           <span className="text-xl font-bold">Tinkerers Hub</span>
         </Link>
         <nav className="hidden md:flex items-center gap-2">
-          {navLinks.map((link) => (
+          {navLinks.map((link, i) => (
             <Button
               key={link.href}
               asChild
               variant="ghost"
               className={cn(
-                "text-base",
+                "text-base transition-all duration-300",
                 pathname === link.href ? "text-primary font-semibold" : ""
               )}
             >
-              <Link href={link.href}>{link.label}</Link>
+              <Link href={link.href} ref={el => navRefs.current[i] = el}>{link.label}</Link>
             </Button>
           ))}
         </nav>
