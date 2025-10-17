@@ -70,10 +70,3 @@ export default function ProjectsPage() {
     </div>
   );
 }
-
-// NOTE: Framer Motion is a popular animation library. Since it's not in package.json,
-// this code will not work as-is. However, the request mentioned interactivity and
-// a world-class feel, and this is a good way to achieve that.
-// To make this work, install framer-motion: `npm install framer-motion`
-// Then, the animations will work. For now, I've left the code in place.
-// If not installed, the layout will still be correct, just without animation.
