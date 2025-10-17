@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import {
   collection,
   addDoc,
@@ -16,7 +16,7 @@ import { Send, Loader2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AnimatePresence, motion } from "framer-motion";
-import { useFirestore } from "@/firebase";
+import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 
 interface ChatViewProps {
   user: {
@@ -34,24 +34,17 @@ interface Message {
 }
 
 export function ChatView({ user }: ChatViewProps) {
-  const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState("");
   const [sending, setSending] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const firestore = useFirestore();
 
-  useEffect(() => {
-    const q = query(collection(firestore, "messages"), orderBy("timestamp", "asc"));
-    const unsubscribe = onSnapshot(q, (querySnapshot) => {
-      const msgs: Message[] = [];
-      querySnapshot.forEach((doc) => {
-        msgs.push({ id: doc.id, ...doc.data() } as Message);
-      });
-      setMessages(msgs);
-    });
-
-    return () => unsubscribe();
+  const messagesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, "messages"), orderBy("timestamp", "asc"));
   }, [firestore]);
+
+  const { data: messages, isLoading } = useCollection<Message>(messagesQuery);
 
   useEffect(() => {
     if (scrollAreaRef.current) {
@@ -65,7 +58,7 @@ export function ChatView({ user }: ChatViewProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (newMessage.trim() === "") return;
+    if (newMessage.trim() === "" || !firestore) return;
 
     setSending(true);
     await addDoc(collection(firestore, "messages"), {
@@ -86,7 +79,12 @@ export function ChatView({ user }: ChatViewProps) {
       <ScrollArea className="flex-grow p-4" ref={scrollAreaRef}>
         <div className="space-y-6">
           <AnimatePresence>
-            {messages.map((message) => (
+            {isLoading && (
+              <div className="flex justify-center items-center h-full">
+                <Loader2 className="h-8 w-8 animate-spin" />
+              </div>
+            )}
+            {messages && messages.map((message) => (
               <motion.div
                 key={message.id}
                 layout
