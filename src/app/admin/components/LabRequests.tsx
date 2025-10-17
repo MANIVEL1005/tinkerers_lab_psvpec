@@ -8,6 +8,8 @@ import { Check, X, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useFirestore } from '@/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 interface Request {
     id: string;
@@ -25,28 +27,36 @@ export function LabRequests({ requests }: LabRequestsProps) {
   const { toast } = useToast();
   const firestore = useFirestore();
 
-  const handleUpdateStatus = async (id: string, status: 'approved' | 'rejected') => {
+  const handleUpdateStatus = (id: string, status: 'approved' | 'rejected') => {
     if (!firestore) return;
 
     setLoading(prev => ({...prev, [id]: true}));
+    const requestDocRef = doc(firestore, 'labAccessRequests', id);
+    const updateData = { status };
     
-    try {
-        const requestDocRef = doc(firestore, 'labAccessRequests', id);
-        await updateDoc(requestDocRef, { status });
-        toast({
-            title: `Request ${status}`,
-            description: `The lab access request has been ${status}.`
+    updateDoc(requestDocRef, updateData)
+        .then(() => {
+            toast({
+                title: `Request ${status}`,
+                description: `The lab access request has been ${status}.`
+            });
+        })
+        .catch(serverError => {
+            const permissionError = new FirestorePermissionError({
+                path: requestDocRef.path,
+                operation: 'update',
+                requestResourceData: updateData,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+            toast({
+                title: 'Update Failed',
+                description: 'Could not update the request status. Please try again.',
+                variant: 'destructive',
+            });
+        })
+        .finally(() => {
+            setLoading(prev => ({...prev, [id]: false}));
         });
-    } catch(error) {
-        console.error("Error updating lab request status: ", error);
-        toast({
-            title: 'Update Failed',
-            description: 'Could not update the request status. Please try again.',
-            variant: 'destructive',
-        });
-    } finally {
-        setLoading(prev => ({...prev, [id]: false}));
-    }
   };
 
   return (

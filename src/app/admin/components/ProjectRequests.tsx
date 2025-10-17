@@ -8,6 +8,8 @@ import { Check, X, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useFirestore } from '@/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 interface Project {
     id: string;
@@ -26,28 +28,36 @@ export function ProjectRequests({ projects }: ProjectRequestsProps) {
   const { toast } = useToast();
   const firestore = useFirestore();
 
-  const handleUpdateStatus = async (id: string, status: 'approved' | 'rejected') => {
+  const handleUpdateStatus = (id: string, status: 'approved' | 'rejected') => {
     if (!firestore) return;
 
     setLoading(prev => ({ ...prev, [id]: true }));
+    const projectDocRef = doc(firestore, 'projects', id);
+    const updateData = { status };
 
-    try {
-        const projectDocRef = doc(firestore, 'projects', id);
-        await updateDoc(projectDocRef, { status });
+    updateDoc(projectDocRef, updateData)
+      .then(() => {
         toast({
             title: `Project ${status}`,
             description: `The project has been ${status}.`
         });
-    } catch (error) {
-        console.error("Error updating project status: ", error);
+      })
+      .catch((serverError) => {
+        const permissionError = new FirestorePermissionError({
+          path: projectDocRef.path,
+          operation: 'update',
+          requestResourceData: updateData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
         toast({
             title: 'Update Failed',
             description: 'Could not update the project status. Please try again.',
             variant: 'destructive',
         });
-    } finally {
+      })
+      .finally(() => {
         setLoading(prev => ({ ...prev, [id]: false }));
-    }
+      });
   };
 
   return (
