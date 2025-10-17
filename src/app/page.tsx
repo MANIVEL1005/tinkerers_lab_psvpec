@@ -137,10 +137,10 @@ export default function Home() {
                   About the Lab
                 </h2>
                 <p className="text-muted-foreground text-lg mb-4">
-                  The PSVPEC Tinkerers Hub is a multidisciplinary innovation space for students to bring their ideas to life. We provide access to state-of-the-art equipment and mentorship to foster a culture of hands-on learning and problem-solving.
+                  Spanning 2200 sq. ft., the Tinkering Lab at PSVPEC is a dedicated innovation space designed to promote hands-on learning, creativity, and interdisciplinary collaboration. Equipped with tools for embedded IoT, robotics, EVs, and 3D modelling, the lab empowers students to turn ideas into real-world solutions. 
                 </p>
                 <p className="text-muted-foreground text-lg">
-                  Our mission is to empower the next generation of engineers, designers, and entrepreneurs by providing a platform for experimentation, collaboration, and skill development.
+                  Managed by student teams and faculty, it enables advanced projects and prototype development, fostering a strong culture of innovation and entrepreneurship on campus.
                 </p>
               </div>
               <div className="relative w-full h-80 lg:h-96 rounded-lg overflow-hidden shadow-2xl shadow-primary/20">
