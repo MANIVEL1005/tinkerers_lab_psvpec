@@ -29,6 +29,8 @@ import { useAuth, useFirestore } from '@/firebase';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Loader2 } from 'lucide-react';
 import Link from 'next/link';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 const formSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -93,11 +95,19 @@ export default function RegisterPage() {
         phoneNumber: data.phoneNumber,
         registrationNumber: data.registrationNumber,
         isVerified: false,
+        role: 'user', // Default role for new users
       };
       
       const userDocRef = doc(firestore, 'users', user.uid);
       
-      setDocumentNonBlocking(userDocRef, userData, { merge: false });
+      setDoc(userDocRef, userData, { merge: false }).catch(serverError => {
+        const permissionError = new FirestorePermissionError({
+          path: userDocRef.path,
+          operation: 'create',
+          requestResourceData: userData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      });
 
       await sendEmailVerification(user, {
         url: `${window.location.origin}/login`,
@@ -126,8 +136,6 @@ export default function RegisterPage() {
   };
 
   if (!isClient) {
-    // Render a loading state or null on the server to avoid hydration mismatch
-    // and prevent using hooks before client-side mount.
     return null;
   }
 

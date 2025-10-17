@@ -33,6 +33,14 @@
         "registrationNumber": {
           "type": "string",
           "description": "The user's college registration number."
+        },
+        "role": {
+          "type": "string",
+          "description": "The user's role.",
+          "enum": [
+            "user",
+            "admin"
+          ]
         }
       },
       "required": [
@@ -42,7 +50,8 @@
         "college",
         "email",
         "phoneNumber",
-        "registrationNumber"
+        "registrationNumber",
+        "role"
       ]
     },
     "message": {
@@ -64,13 +73,19 @@
           "format": "date-time"
         }
       },
-      "required": ["name", "text", "avatarUrl", "timestamp"]
+      "required": [
+        "name",
+        "text",
+        "avatarUrl",
+        "timestamp"
+      ]
     }
   },
   "auth": {
     "providers": [
       "password",
-      "anonymous"
+      "anonymous",
+      "admin"
     ]
   },
   "firestore": {
