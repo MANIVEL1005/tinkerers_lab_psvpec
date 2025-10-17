@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -39,13 +40,17 @@ const aboutImage = PlaceHolderImages.find((img) => img.id === "about-lab");
 const respirexImage = PlaceHolderImages.find((img) => img.id === "respirex-project");
 
 export default function Home() {
+    const plugin = useRef(
+        Autoplay({ delay: 5000, stopOnInteraction: false })
+    );
+
   return (
     <div className="flex flex-col">
       {/* Hero Section */}
       <section className="relative h-[60vh] md:h-[80vh] w-full">
         <Carousel
           className="w-full h-full"
-          plugins={[Autoplay({ delay: 5000, stopOnInteraction: false })]}
+          plugins={[plugin.current]}
           opts={{ loop: true }}
         >
           <CarouselContent>
@@ -69,7 +74,7 @@ export default function Home() {
         <div className="absolute inset-0 flex items-center justify-center text-center">
             <div className="container mx-auto px-4">
                 <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-foreground bg-clip-text text-transparent bg-gradient-to-br from-white to-neutral-300">
-                    Tinkerers Hub
+                    PSVPEC Tinkerers Hub
                 </h1>
                 <p className="mt-4 max-w-2xl mx-auto text-lg md:text-xl text-muted-foreground">
                     Where Curiosity Meets Creation. A hub for innovation, collaboration, and hands-on learning.
