@@ -99,9 +99,9 @@ export default function Home() {
 
       {/* Capabilities Section */}
       <section className="py-16 md:py-24 bg-transparent">
-        <div className="container mx-auto px-4">
-          <div className="inline-block p-2 border-4 rounded-xl animate-border-cycle mb-4">
-            <h2 className="text-3xl md:text-4xl font-bold text-center">
+        <div className="container mx-auto px-4 text-center">
+          <div className="inline-block p-2 border-4 rounded-xl animate-border-cycle mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold">
               Our Capabilities
             </h2>
           </div>
