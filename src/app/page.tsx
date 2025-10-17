@@ -9,7 +9,7 @@ import {
   CarouselItem,
 } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Cpu, Bot, BatteryCharging, Printer, ArrowRight } from "lucide-react";
@@ -17,18 +17,22 @@ import { Cpu, Bot, BatteryCharging, Printer, ArrowRight } from "lucide-react";
 const capabilities = [
   {
     title: "Internet of Things",
+    description: "Develop connected devices that interact with the physical world, from smart sensors to automated systems.",
     icon: <Cpu className="h-8 w-8 text-primary" />,
   },
   {
     title: "Robotics & Automation",
+    description: "Design, build, and program robots to perform tasks, from simple movements to complex operations.",
     icon: <Bot className="h-8 w-8 text-primary" />,
   },
   {
     title: "Electric Vehicles",
+    description: "Explore the future of mobility by working on electric bike conversions and battery management systems.",
     icon: <BatteryCharging className="h-8 w-8 text-primary" />,
   },
   {
     title: "3D Printing",
+    description: "Bring your digital designs to life with our 3D printers, perfect for prototyping and custom parts.",
     icon: <Printer className="h-8 w-8 text-primary" />,
   },
 ];
@@ -79,6 +83,14 @@ export default function Home() {
                 <p className="mt-4 max-w-2xl text-lg md:text-xl text-muted-foreground">
                     Where curiosity meets creation. We are a student-run community dedicated to exploring technology, building innovative projects, and fostering a culture of learning by doing.
                 </p>
+                <div className="mt-8 flex gap-4">
+                    <Button asChild size="lg">
+                        <Link href="/projects">Explore Projects</Link>
+                    </Button>
+                    <Button asChild size="lg" variant="outline">
+                        <Link href="/workshops">Join a Workshop</Link>
+                    </Button>
+                </div>
             </div>
         </div>
       </section>
@@ -96,15 +108,18 @@ export default function Home() {
             {capabilities.map((capability) => (
               <Card
                 key={capability.title}
-                className="bg-card/50 backdrop-blur-sm border-border/50 text-center flex flex-col items-center"
+                className="bg-card/50 backdrop-blur-sm border-border/50 text-center flex flex-col items-center p-4"
               >
                 <CardHeader>
                   <div className="mx-auto bg-muted rounded-full p-4">
                     {capability.icon}
                   </div>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="flex flex-col flex-grow">
                   <CardTitle className="text-xl">{capability.title}</CardTitle>
+                  <CardDescription className="mt-2 text-muted-foreground flex-grow">
+                    {capability.description}
+                  </CardDescription>
                 </CardContent>
               </Card>
             ))}
