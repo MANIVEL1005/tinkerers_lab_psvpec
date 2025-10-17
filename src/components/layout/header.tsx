@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
+import { useUser } from "@/firebase";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -21,6 +22,7 @@ const navLinks = [
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
+  const { user } = useUser();
 
   const mousePos = useRef({ x: -9999, y: -9999 });
   const navRefs = useRef<(HTMLAnchorElement | null)[]>([]);
@@ -94,7 +96,7 @@ const Header = () => {
             </span>
             </Link>
         </div>
-        <nav className="hidden md:flex items-center gap-2">
+        <nav className="hidden md:flex items-center gap-1">
           {navLinks.map((link, i) => (
             <Button
               key={link.href}
@@ -108,6 +110,16 @@ const Header = () => {
               <Link href={link.href} ref={el => navRefs.current[i] = el}>{link.label}</Link>
             </Button>
           ))}
+           {user ? null : (
+            <>
+              <Button asChild variant="ghost" className={cn(pathname === "/login" ? "text-primary font-semibold" : "")}>
+                <Link href="/login">Login</Link>
+              </Button>
+              <Button asChild className={cn(pathname === "/register" ? "bg-primary/80" : "")}>
+                <Link href="/register">Register</Link>
+              </Button>
+            </>
+          )}
         </nav>
         <div className="flex flex-shrink-0 items-center justify-end">
             <Link href="https://psvpec.in/" target="_blank" rel="noopener noreferrer" className="block transition-transform hover:scale-110">
@@ -142,6 +154,16 @@ const Header = () => {
                       <Link href={link.href}>{link.label}</Link>
                     </Button>
                   ))}
+                   {user ? null : (
+                    <>
+                      <Button asChild variant="ghost" className="text-lg justify-start" onClick={() => setMobileMenuOpen(false)}>
+                        <Link href="/login">Login</Link>
+                      </Button>
+                      <Button asChild className="text-lg justify-start" onClick={() => setMobileMenuOpen(false)}>
+                        <Link href="/register">Register</Link>
+                      </Button>
+                    </>
+                   )}
                 </nav>
               </div>
             </SheetContent>

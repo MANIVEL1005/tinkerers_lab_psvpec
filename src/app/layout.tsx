@@ -5,6 +5,7 @@ import Footer from "@/components/layout/footer";
 import { InteractiveBackground } from "@/components/ui/particle-background";
 import { Toaster } from "@/components/ui/toaster";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { FirebaseClientProvider } from "@/firebase";
 
 export const metadata: Metadata = {
   title: "Tinkerers Hub",
@@ -24,6 +25,7 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
+        <FirebaseClientProvider>
           <InteractiveBackground />
           <ScrollArea className="h-screen w-screen">
             <div className="relative z-10 flex min-h-screen flex-col">
@@ -33,6 +35,7 @@ export default function RootLayout({
             </div>
           </ScrollArea>
           <Toaster />
+        </FirebaseClientProvider>
       </body>
     </html>
   );
