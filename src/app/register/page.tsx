@@ -24,8 +24,10 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { createUserWithEmailAndPassword, sendEmailVerification } from 'firebase/auth';
-import { doc, setDoc } from 'firebase/firestore';
-import { useAuth, useFirestore } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import { useAuth, useFirestore, errorEmitter } from '@/firebase';
+import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { FirestorePermissionError } from '@/firebase/errors';
 import { Loader2 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -69,7 +71,7 @@ export default function RegisterPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
       const user = userCredential.user;
 
-      await setDoc(doc(firestore, 'users', user.uid), {
+      const userData = {
         name: data.name,
         department: data.department,
         year: parseInt(data.year),
@@ -78,7 +80,12 @@ export default function RegisterPage() {
         phoneNumber: data.phoneNumber,
         registrationNumber: data.registrationNumber,
         isVerified: false,
-      });
+      };
+      
+      const userDocRef = doc(firestore, 'users', user.uid);
+      
+      // Use the non-blocking firestore update
+      setDocumentNonBlocking(userDocRef, userData, { merge: false });
 
       await sendEmailVerification(user, {
         url: `${window.location.origin}/login`,
@@ -89,6 +96,7 @@ export default function RegisterPage() {
         description: 'A verification email has been sent. Please check your inbox.',
       });
       setIsSuccess(true);
+
     } catch (error: any) {
       console.error('Registration error:', error);
       let description = 'An unexpected error occurred. Please try again.';
