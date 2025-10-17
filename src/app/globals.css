@@ -120,29 +120,4 @@
     animation: jump 1.5s ease-in-out infinite, color-cycle-text 6s linear infinite;
     animation-fill-mode: both;
   }
-
-  @keyframes marquee-infinite {
-    0% {
-      transform: translateX(0%);
-    }
-    100% {
-      transform: translateX(-100%);
-    }
-  }
-
-  @keyframes marquee-infinite2 {
-    0% {
-      transform: translateX(100%);
-    }
-    100% {
-      transform: translateX(0%);
-    }
-  }
-
-  .animate-marquee-infinite {
-    animation: marquee-infinite 40s linear infinite;
-  }
-  .animate-marquee-infinite2 {
-    animation: marquee-infinite2 40s linear infinite;
-  }
 }
