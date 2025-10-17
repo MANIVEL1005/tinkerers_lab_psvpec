@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -23,11 +23,10 @@ import {
 } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { createUserWithEmailAndPassword, sendEmailVerification } from 'firebase/auth';
-import { doc } from 'firebase/firestore';
-import { useAuth, useFirestore, errorEmitter } from '@/firebase';
+import { createUserWithEmailAndPassword, sendEmailVerification, type Auth } from 'firebase/auth';
+import { doc, type Firestore } from 'firebase/firestore';
+import { useAuth, useFirestore } from '@/firebase';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import { FirestorePermissionError } from '@/firebase/errors';
 import { Loader2 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -47,9 +46,18 @@ type UserFormValue = z.infer<typeof formSchema>;
 export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [isClient, setIsClient] = useState(false);
   const { toast } = useToast();
-  const auth = useAuth();
-  const firestore = useFirestore();
+  
+  // These hooks will only be called on the client after hydration.
+  const auth = isClient ? useAuth() : null;
+  const firestore = isClient ? useFirestore() : null;
+
+  useEffect(() => {
+    // This effect runs once on the client after the component mounts,
+    // ensuring that the rest of the component logic runs only client-side.
+    setIsClient(true);
+  }, []);
 
   const form = useForm<UserFormValue>({
     resolver: zodResolver(formSchema),
@@ -66,6 +74,11 @@ export default function RegisterPage() {
   });
 
   const onSubmit = async (data: UserFormValue) => {
+    if (!auth || !firestore) {
+      toast({ title: "Error", description: "Firebase not initialized. Please try again.", variant: "destructive" });
+      return;
+    }
+
     setIsLoading(true);
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
@@ -84,7 +97,6 @@ export default function RegisterPage() {
       
       const userDocRef = doc(firestore, 'users', user.uid);
       
-      // Use the non-blocking firestore update
       setDocumentNonBlocking(userDocRef, userData, { merge: false });
 
       await sendEmailVerification(user, {
@@ -112,6 +124,11 @@ export default function RegisterPage() {
       setIsLoading(false);
     }
   };
+
+  if (!isClient) {
+    // Render a loading state or null on the server to avoid hydration mismatch
+    return null;
+  }
 
   if (isSuccess) {
     return (

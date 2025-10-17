@@ -23,8 +23,6 @@ export default function ChatPage() {
         description: "Could not generate an avatar. Please try again.",
         variant: "destructive",
       });
-      // Fallback to a default state or allow retry without avatar
-      // For now, we'll just stop the process.
     } finally {
       setLoading(false);
     }
