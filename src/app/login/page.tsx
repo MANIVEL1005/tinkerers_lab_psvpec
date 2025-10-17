@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -16,7 +16,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, type Auth } from 'firebase/auth';
 import { useAuth } from '@/firebase';
 import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -31,9 +31,18 @@ type UserFormValue = z.infer<typeof formSchema>;
 
 export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
+  const [isClient, setIsClient] = useState(false);
   const { toast } = useToast();
-  const auth = useAuth();
   const router = useRouter();
+  
+  // These hooks are now called unconditionally.
+  const auth = useAuth();
+
+  useEffect(() => {
+    // This effect runs once on the client after the component mounts,
+    // ensuring that the rest of the component logic runs only client-side.
+    setIsClient(true);
+  }, []);
 
   const form = useForm<UserFormValue>({
     resolver: zodResolver(formSchema),
@@ -44,25 +53,27 @@ export default function LoginPage() {
   });
 
   const onSubmit = async (data: UserFormValue) => {
+    if (!auth) {
+        toast({ title: "Error", description: "Firebase not initialized. Please try again.", variant: "destructive" });
+        return;
+    }
     setIsLoading(true);
     try {
       const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
       
-      if (!userCredential.user.emailVerified) {
+      if (userCredential.user.emailVerified) {
+         toast({
+            title: 'Login Successful!',
+            description: "You've been successfully logged in.",
+         });
+         router.push('/');
+      } else {
         toast({
           title: 'Email Not Verified',
           description: 'Please verify your email before logging in. Check your inbox for a verification link.',
           variant: 'destructive',
         });
-        setIsLoading(false);
-        return;
       }
-      
-      toast({
-        title: 'Login Successful!',
-        description: "You've been successfully logged in.",
-      });
-      router.push('/');
     } catch (error: any) {
       console.error('Login error:', error);
       let description = 'An unexpected error occurred. Please try again.';
@@ -78,6 +89,10 @@ export default function LoginPage() {
       setIsLoading(false);
     }
   };
+  
+  if (!isClient) {
+    return null; // Render nothing on the server
+  }
 
   return (
     <div className="container mx-auto flex h-full items-center justify-center px-4 py-12">
