@@ -5,8 +5,6 @@ import {
   Carousel,
   CarouselContent,
   CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
 } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
 import { useRef } from "react";
@@ -17,22 +15,28 @@ interface ImageGalleryProps {
 }
 
 export function ImageGallery({ images }: ImageGalleryProps) {
-  const plugin = useRef(Autoplay({ delay: 3000, stopOnInteraction: true }));
+  const plugin = useRef(
+    Autoplay({
+      delay: 2000,
+      stopOnInteraction: false,
+      playOnInit: true,
+      direction: 'forward',
+    })
+  );
 
   return (
-    <div className="p-2 border-4 rounded-xl animate-border-cycle">
+    <div className="p-2 border-4 rounded-xl animate-border-cycle overflow-hidden">
       <Carousel
         plugins={[plugin.current]}
         className="w-full"
-        onMouseEnter={plugin.current.stop}
-        onMouseLeave={plugin.current.reset}
         opts={{
           loop: true,
+          align: "start",
         }}
       >
-        <CarouselContent>
+        <CarouselContent className="-ml-4">
           {images.map((image) => (
-            <CarouselItem key={image.id} className="md:basis-1/2 lg:basis-1/3">
+            <CarouselItem key={image.id} className="pl-4 md:basis-1/2 lg:basis-1/3">
               <div className="p-1">
                 <div className="relative aspect-video w-full overflow-hidden rounded-lg">
                   <Image
@@ -47,8 +51,6 @@ export function ImageGallery({ images }: ImageGalleryProps) {
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious className="ml-16" />
-        <CarouselNext className="mr-16" />
       </Carousel>
     </div>
   );
