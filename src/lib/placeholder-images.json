@@ -51,109 +51,145 @@
     {
       "id": "gallery-1",
       "description": "A student presenting a project.",
-      "imageUrl": "https://picsum.photos/seed/gallery1/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1759456629070-8e222ab878ba?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxzdHVkZW50JTIwcHJlc2VudGF0aW9ufGVufDB8fHx8MTc2MDc2ODcxMHww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "student presentation"
     },
     {
       "id": "gallery-2",
       "description": "Close up of a robotic arm.",
-      "imageUrl": "https://picsum.photos/seed/gallery2/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1716191299980-a6e8827ba10b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxyb2JvdGljJTIwYXJtfGVufDB8fHx8MTc2MDczMTE3OHww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "robotic arm"
     },
     {
       "id": "gallery-3",
       "description": "Students collaborating around a table.",
-      "imageUrl": "https://picsum.photos/seed/gallery3/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzdHVkZW50cyUyMGNvbGxhYm9yYXRpbmd8ZW58MHx8fHwxNzYwNzMzNDM1fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "students collaborating"
     },
     {
       "id": "gallery-4",
       "description": "A 3D printer in action.",
-      "imageUrl": "https://picsum.photos/seed/gallery4/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1597765206445-a28d547c86f1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8M2QlMjBwcmludGVyfGVufDB8fHx8MTc2MDczMTMxN3ww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "3d printer"
     },
     {
       "id": "gallery-5",
       "description": "An electric bike prototype.",
-      "imageUrl": "https://picsum.photos/seed/gallery5/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1621394445346-c7b502f07206?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxlbGVjdHJpYyUyMGJpa2V8ZW58MHx8fHwxNzYwNzU0ODk1fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "electric bike"
     },
     {
       "id": "gallery-6",
       "description": "A circuit board with many components.",
-      "imageUrl": "https://picsum.photos/seed/gallery6/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxjaXJjdWl0JTIwYm9hcmR8ZW58MHx8fHwxNzYwNzM3NTUyfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "circuit board"
     },
     {
       "id": "project-placeholder-1",
       "description": "A placeholder image for a project.",
-      "imageUrl": "https://picsum.photos/seed/proj1/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1739300293396-9ad79111c8e4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHx0ZWNoJTIwcHJvamVjdHxlbnwwfHx8fDE3NjA3Njg3MTB8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "tech project"
     },
     {
       "id": "project-placeholder-2",
       "description": "A placeholder image for a project.",
-      "imageUrl": "https://picsum.photos/seed/proj2/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1723730741656-6333f4840ecf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxyb2JvdGljcyUyMHByb2plY3R8ZW58MHx8fHwxNzYwNzY4NzEwfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "robotics project"
     },
     {
       "id": "project-placeholder-3",
       "description": "A placeholder image for a project.",
-      "imageUrl": "https://picsum.photos/seed/proj3/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1615146198235-769c1c3d3ae4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxpb3QlMjBkZXZpY2V8ZW58MHx8fHwxNzYwNzY4NzEwfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "iot device"
     },
     {
       "id": "project-placeholder-4",
       "description": "A placeholder image for a project.",
-      "imageUrl": "https://picsum.photos/seed/proj4/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1738748140319-b07cd28c41d2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxkcm9uZSUyMHRlY2hub2xvZ3l8ZW58MHx8fHwxNzYwNzQxMzM3fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "drone technology"
     },
     {
       "id": "project-placeholder-5",
       "description": "A placeholder image for a project.",
-      "imageUrl": "https://picsum.photos/seed/proj5/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1611505982706-9ebc79e5d3f1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHwzZCUyMHByaW50aW5nfGVufDB8fHx8MTc2MDc2ODcxMHww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "3d printing"
     },
     {
       "id": "project-placeholder-6",
       "description": "A placeholder image for a project.",
-      "imageUrl": "https://picsum.photos/seed/proj6/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1593941707874-ef25b8b4a92b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxlbGVjdHJpYyUyMHZlaGljbGV8ZW58MHx8fHwxNzYwNzY4NzEwfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "electric vehicle"
     },
     {
       "id": "team-faculty-1",
       "description": "Placeholder image for a faculty member.",
-      "imageUrl": "https://picsum.photos/seed/faculty1/300/300",
+      "imageUrl": "https://images.unsplash.com/photo-1621982400152-883d350ac611?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxtYWxlJTIwcHJvZmVzc29yfGVufDB8fHx8MTc2MDc2ODcxMHww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "male professor"
     },
     {
       "id": "team-faculty-2",
       "description": "Placeholder image for a faculty member.",
-      "imageUrl": "https://picsum.photos/seed/faculty2/300/300",
+      "imageUrl": "https://images.unsplash.com/photo-1758685847747-597ce085906e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZmVtYWxlJTIwcHJvZmVzc29yfGVufDB8fHx8MTc2MDc2ODcxMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "female professor"
+    },
+    {
+      "id": "team-faculty-3",
+      "description": "Placeholder image for a faculty member.",
+      "imageUrl": "https://images.unsplash.com/photo-1758270704587-43339a801396?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxtYWxlJTIwcHJvZmVzc29yfGVufDB8fHx8MTc2MDc2ODcxMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "male professor"
+    },
+    {
+      "id": "team-faculty-4",
+      "description": "Placeholder image for a faculty member.",
+      "imageUrl": "https://images.unsplash.com/photo-1758685848602-09e52ef9c7d3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxmZW1hbGUlMjBwcm9mZXNzb3J8ZW58MHx8fHwxNzYwNzY4NzEwfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "female professor"
     },
     {
       "id": "team-lead-1",
       "description": "Placeholder image for a student lead.",
-      "imageUrl": "https://picsum.photos/seed/lead1/300/300",
+      "imageUrl": "https://images.unsplash.com/photo-1624918479892-3e5df2910410?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtYWxlJTIwc3R1ZGVudHxlbnwwfHx8fDE3NjA3NTI3OTN8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "male student"
     },
     {
       "id": "team-lead-2",
       "description": "Placeholder image for a student lead.",
-      "imageUrl": "https://picsum.photos/seed/lead2/300/300",
+      "imageUrl": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxmZW1hbGUlMjBzdHVkZW50fGVufDB8fHx8MTc2MDc1Mjc5M3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "female student"
+    },
+    {
+      "id": "team-lead-3",
+      "description": "Placeholder image for a student lead.",
+      "imageUrl": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxmZW1hbGUlMjBzdHVkZW50fGVufDB8fHx8MTc2MDc1Mjc5M3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "female student"
+    },
+    {
+      "id": "team-lead-4",
+      "description": "Placeholder image for a student lead.",
+      "imageUrl": "https://images.unsplash.com/photo-1522529599102-193c0d76b5b6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxtYWxlJTIwc3R1ZGVudHxlbnwwfHx8fDE3NjA3NTI3OTN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "male student"
+    },
+    {
+      "id": "team-lead-5",
+      "description": "Placeholder image for a student lead.",
+      "imageUrl": "https://images.unsplash.com/photo-1631131426242-0abfa7f209c2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bWFsZSUyMHN0dWRlbnR8ZW58MHx8fHwxNzYwNzUyNzkzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "male student"
+    },
+    {
+      "id": "team-lead-6",
+      "description": "Placeholder image for a student lead.",
+      "imageUrl": "https://images.unsplash.com/photo-1705753449583-90daa4d7ad91?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxmZW1hbGUlMjBzdHVkZW50fGVufDB8fHx8MTc2MDc1Mjc5M3ww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "female student"
     },
     {
       "id": "author-avatar-1",
       "description": "Placeholder avatar for a project author.",
-      "imageUrl": "https://picsum.photos/seed/author1/40/40",
+      "imageUrl": "https://images.unsplash.com/photo-1750535135451-7c20e24b60c1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwZXJzb24lMjBhdmF0YXJ8ZW58MHx8fHwxNzYwNzMxODQ4fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "person avatar"
     },
     {
       "id": "author-avatar-2",
       "description": "Placeholder avatar for a project author.",
-      "imageUrl": "https://picsum.photos/seed/author2/40/40",
+      "imageUrl": "https://images.unsplash.com/photo-1750535135451-7c20e24b60c1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwZXJzb24lMjBhdmF0YXJ8ZW58MHx8fHwxNzYwNzMxODQ4fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "person avatar"
     }
   ]

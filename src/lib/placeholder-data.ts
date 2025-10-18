@@ -144,6 +144,24 @@ export const facultyMentors: TeamMember[] = [
       linkedin: '#',
     },
   },
+  {
+    id: 'f3',
+    name: 'Dr. Suresh Gupta',
+    role: 'Faculty Advisor, CSE Dept.',
+    imageUrl: 'https://picsum.photos/seed/faculty3/300/300',
+    socials: {
+      linkedin: '#',
+    },
+  },
+  {
+    id: 'f4',
+    name: 'Prof. Anitha Rao',
+    role: 'Faculty Advisor, EEE Dept.',
+    imageUrl: 'https://picsum.photos/seed/faculty4/300/300',
+    socials: {
+      linkedin: '#',
+    },
+  },
 ];
 
 export const studentLeads: TeamMember[] = [
@@ -167,10 +185,51 @@ export const studentLeads: TeamMember[] = [
       github: '#',
     },
   },
+  {
+    id: 's3',
+    name: 'Anjali Singh',
+    role: 'Lead, Electric Vehicles',
+    imageUrl: 'https://picsum.photos/seed/lead3/300/300',
+    socials: {
+      linkedin: '#',
+      github: '#',
+    },
+  },
+  {
+    id: 's4',
+    name: 'Vikram Reddy',
+    role: 'Lead, 3D Printing',
+    imageUrl: 'https://picsum.photos/seed/lead4/300/300',
+    socials: {
+      linkedin: '#',
+      github: '#',
+    },
+  },
+   {
+    id: 's5',
+    name: 'Sameer Khan',
+    role: 'Lead, AI & Software',
+    imageUrl: 'https://picsum.photos/seed/lead5/300/300',
+    socials: {
+      linkedin: '#',
+      github: '#',
+    },
+  },
+  {
+    id: 's6',
+    name: 'Neha Desai',
+    role: 'Lead, Outreach & Events',
+    imageUrl: 'https://picsum.photos/seed/lead6/300/300',
+    socials: {
+      linkedin: '#',
+      github: '#',
+    },
+  },
 ];
 
 export const teamMembers = {
-  'IoT & Robotics': ['Aarav Singh', 'Diya Mehta', 'Kabir Joshi', 'Ishaan Patel'],
-  'Electric Vehicles': ['Advait Nair', 'Saanvi Gupta', 'Vivaan Reddy'],
-  '3D Printing & Fabrication': ['Myra Das', 'Arjun Malhotra', 'Zara Baig'],
+  'IoT & Robotics': ['Aarav Singh', 'Diya Mehta', 'Kabir Joshi', 'Ishaan Patel', 'Aditi Rao'],
+  'Electric Vehicles': ['Advait Nair', 'Saanvi Gupta', 'Vivaan Reddy', 'Parth Sharma', 'Kyra Jain'],
+  '3D Printing & Fabrication': ['Myra Das', 'Arjun Malhotra', 'Zara Baig', 'Rhea Chopra', 'Krish Kumar'],
+  'Software & AI': ['Aryan Mehra', 'Kiara Singh', 'Zain Ahmed', 'Anika Reddy', 'Dev Shah'],
 };
