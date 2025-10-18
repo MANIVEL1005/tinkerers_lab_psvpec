@@ -193,7 +193,7 @@ export const studentLeads: TeamMember[] = [
     id: 's5',
     name: 'Farheena',
     role: 'Treasurer (3rd Year EEE)',
-    imageUrl: 'https://media.licdn.com/dms/image/D5603AQFigffZ98HhiA/profile-displayphoto-shrink_800_800/0/1760369518775?e=1763011200&v=beta&t=n2m3l4k5j6h7g8f9e0d1c2b3a4',
+    imageUrl: 'https://media.licdn.com/dms/image/v2/D5603AQFigffZ98HhiA/profile-displayphoto-crop_800_800/B56ZneMvt0I0AI-/0/1760369518775?e=1762387200&v=beta&t=jANz--hk8NX1Avl1LKYSYzykMDomuuwmCn0JgoAXx6Q',
     socials: {},
   },
   {
