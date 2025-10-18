@@ -96,7 +96,7 @@ export default function AdminLoginPage() {
     } catch (error: any) {
       console.error('Admin login error:', error);
       let description = 'An unexpected error occurred. Please try again.';
-      if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+      if (error.code === 'auth/invalid-credential') {
         description = 'Invalid email or password. Please try again.';
       }
       toast({

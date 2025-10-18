@@ -111,7 +111,7 @@ export default function LoginPage() {
 {
       console.error('Login error:', error);
       let description = 'An unexpected error occurred. Please try again.';
-      if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+      if (error.code === 'auth/invalid-credential') {
         description = 'Incorrect credentials. Please try again.';
       } else if (error.code === 'auth/user-disabled') {
         description = 'Your account has been disabled.';
