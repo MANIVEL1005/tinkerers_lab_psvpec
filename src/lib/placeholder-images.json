@@ -51,38 +51,44 @@
     {
       "id": "gallery-1",
       "description": "A student presenting a project.",
-      "imageUrl": "https://images.unsplash.com/photo-1759456629070-8e222ab878ba?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxzdHVkZW50JTIwcHJlc2VudGF0aW9ufGVufDB8fHx8MTc2MDc2ODcxMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://media.licdn.com/dms/image/v2/D5622AQF1uqm2oF8JMQ/feedshare-shrink_2048_1536/B56ZnZhZnNI8Aw-/0/1760291043722?e=1762387200&v=beta&t=Yat995INI_Xx7Xt7GxoV91IZvgUdAYflzGZvlKmgTSI",
       "imageHint": "student presentation"
     },
     {
       "id": "gallery-2",
       "description": "Close up of a robotic arm.",
-      "imageUrl": "https://images.unsplash.com/photo-1716191299980-a6e8827ba10b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxyb2JvdGljJTIwYXJtfGVufDB8fHx8MTc2MDczMTE3OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://media.licdn.com/dms/image/v2/D5622AQFdm3XrKMKXKA/feedshare-shrink_2048_1536/B56ZnZhZn6JoAw-/0/1760291044303?e=1762387200&v=beta&t=WgxoFeCoGOWFx4lNAh0MhpcxqSuhU2Sra5LfbsX3LXg",
       "imageHint": "robotic arm"
     },
     {
       "id": "gallery-3",
       "description": "Students collaborating around a table.",
-      "imageUrl": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzdHVkZW50cyUyMGNvbGxhYm9yYXRpbmd8ZW58MHx8fHwxNzYwNzMzNDM1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://media.licdn.com/dms/image/v2/D5622AQErOZfrM056TQ/feedshare-shrink_2048_1536/B56ZnZhZnBHQAw-/0/1760291038013?e=1762387200&v=beta&t=5F7t6AJEcXk2YT5shD04d01hkui_sIfGcciJREEj32U",
       "imageHint": "students collaborating"
     },
     {
       "id": "gallery-4",
       "description": "A 3D printer in action.",
-      "imageUrl": "https://images.unsplash.com/photo-1597765206445-a28d547c86f1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8M2QlMjBwcmludGVyfGVufDB8fHx8MTc2MDczMTMxN3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://media.licdn.com/dms/image/v2/D5622AQFYBIcBEUalpg/feedshare-shrink_2048_1536/B56ZnZXdnsI8Aw-/0/1760288497606?e=1762387200&v=beta&t=wglYvGDz24devUpGaQSaohOb39t6tl4R6HVgwEUxCL8",
       "imageHint": "3d printer"
     },
     {
       "id": "gallery-5",
       "description": "An electric bike prototype.",
-      "imageUrl": "https://images.unsplash.com/photo-1621394445346-c7b502f07206?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxlbGVjdHJpYyUyMGJpa2V8ZW58MHx8fHwxNzYwNzU0ODk1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://media.licdn.com/dms/image/v2/D5622AQHRYwbanXXMVA/feedshare-shrink_2048_1536/B56ZnZXdpQKEA0-/0/1760288452205?e=1762387200&v=beta&t=2QSS1KIhGXyTeJGWKpoXmafojCSGYZB4C3wpxe8MdXg",
       "imageHint": "electric bike"
     },
     {
       "id": "gallery-6",
       "description": "A circuit board with many components.",
-      "imageUrl": "https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxjaXJjdWl0JTIwYm9hcmR8ZW58MHx8fHwxNzYwNzM3NTUyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://media.licdn.com/dms/image/v2/D5622AQEEtcvuDWGgxQ/feedshare-shrink_2048_1536/B56ZnZXdqqJoAw-/0/1760288526435?e=1762387200&v=beta&t=B4CJiiecxp43zAJ16I02S0xOXOTsbTw4q6FmDqx5mNc",
       "imageHint": "circuit board"
+    },
+    {
+      "id": "gallery-7",
+      "description": "Students looking at a project.",
+      "imageUrl": "https://media.licdn.com/dms/image/v2/D5622AQF8mgqZvYb7iA/feedshare-shrink_2048_1536/B56ZnZXdmxHkAw-/0/1760288489589?e=1762387200&v=beta&t=CXp8Ye-kVWu8F1zJ1RORDJuiX8Uw08qKHLNrbrjbJd4",
+      "imageHint": "students project"
     },
     {
       "id": "project-placeholder-1",
