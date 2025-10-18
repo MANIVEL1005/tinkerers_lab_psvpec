@@ -5,8 +5,6 @@ import { useState, useEffect } from 'react';
 import { useUser } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
-import { generateChatAvatar } from '@/ai/flows/generate-chat-avatar';
 import { ChatView } from './components/chat-view';
 
 export default function ChatPage() {
@@ -14,36 +12,21 @@ export default function ChatPage() {
   const router = useRouter();
   const [chatUser, setChatUser] = useState<{ name: string; avatarUrl: string } | null>(null);
   const [loading, setLoading] = useState(true);
-  const { toast } = useToast();
 
   useEffect(() => {
     if (!isUserLoading) {
       if (!authUser) {
         router.push('/login');
       } else {
-        const prepareChatUser = async () => {
-          setLoading(true);
-          try {
-            const userName = authUser.displayName || authUser.email || 'Anonymous';
-            const result = await generateChatAvatar({ userName });
-            setChatUser({ name: userName, avatarUrl: result.avatarDataUri });
-          } catch (error) {
-            console.error('Failed to generate avatar:', error);
-            toast({
-              title: 'Avatar Error',
-              description: 'Could not generate a custom avatar. Using a default.',
-              variant: 'destructive',
-            });
-            // Fallback to a default state
-             setChatUser({ name: authUser.displayName || 'User', avatarUrl: `https://avatar.vercel.sh/${authUser.uid}` });
-          } finally {
-            setLoading(false);
-          }
-        };
-        prepareChatUser();
+        const userName = authUser.displayName || authUser.email || 'Anonymous';
+        setChatUser({
+          name: userName,
+          avatarUrl: `https://avatar.vercel.sh/${authUser.uid}`,
+        });
+        setLoading(false);
       }
     }
-  }, [authUser, isUserLoading, router, toast]);
+  }, [authUser, isUserLoading, router]);
 
   if (isUserLoading || loading || !chatUser) {
     return (
