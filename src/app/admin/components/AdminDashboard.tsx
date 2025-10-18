@@ -6,15 +6,20 @@ import { StatCard } from './StatCard';
 import { ProjectRequests } from './ProjectRequests';
 import { LabRequests } from './LabRequests';
 import { AssignTask } from './AssignTask';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc } from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
 
-interface AdminDashboardProps {
-  isAdmin: boolean;
-}
-
-export function AdminDashboard({ isAdmin }: AdminDashboardProps) {
+export function AdminDashboard() {
   const firestore = useFirestore();
+  const { user } = useUser();
+
+  const userDocRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [firestore, user]);
+  
+  const { data: userProfile } = useDoc(userDocRef);
+  const isAdmin = userProfile?.role === 'admin';
   
   // Only query for users if the user is confirmed to be an admin
   const usersQuery = useMemoFirebase(() => {

@@ -27,9 +27,15 @@ export default function AdminPage() {
         try {
           const userDocRef = doc(firestore, 'users', user.uid);
           const userDoc = await getDoc(userDocRef);
-          // First check for custom claim, then fall back to database role
-          const idTokenResult = await user.getIdTokenResult();
-          const userIsAdmin = !!idTokenResult.claims.admin || (userDoc.exists() && userDoc.data().role === 'admin');
+          
+          let userIsAdmin = false;
+          if (userDoc.exists() && userDoc.data().role === 'admin') {
+              userIsAdmin = true;
+          } else {
+            // Fallback to check custom claims if they exist
+            const idTokenResult = await user.getIdTokenResult();
+            userIsAdmin = !!idTokenResult.claims.admin;
+          }
           
           if (userIsAdmin) {
               setIsAdmin(true);
@@ -77,7 +83,7 @@ export default function AdminPage() {
 
   return (
     <div className="container mx-auto px-4 py-12">
-      <AdminDashboard isAdmin={isAdmin} />
+      <AdminDashboard />
     </div>
   );
 }
