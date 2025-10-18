@@ -70,7 +70,7 @@ export const projects: Project[] = [
 export const events: Event[] = [
   {
     id: '1',
-    title: 'Hands on Practice',
+    title: 'Hands on practice',
     description: 'A hands-on workshop was conducted for school students to explore 3D printing and laser cutting technologies.',
     date: '2025-11-10',
     type: 'upcoming',
@@ -84,16 +84,16 @@ export const events: Event[] = [
   },
   {
     id: '3',
-    title: 'Robotics Bootcamp',
-    description: 'A week-long intensive training on building and programming autonomous robots.',
-    date: '2024-08-05',
+    title: 'One Day Workshop on 3D Printing for School Students',
+    description: 'An introductory workshop for school students on the basics of 3D printing and design.',
+    date: '2025-10-11',
     type: 'past',
   },
   {
     id: '4',
     title: 'Lab Inauguration Day',
     description: 'The official opening ceremony of the PSVPEC Tinkerers Hub.',
-    date: '2024-03-20',
+    date: '2025-08-31',
     type: 'past',
   },
 ];
@@ -104,28 +104,28 @@ export const workshops: Workshop[] = [
     title: '3D Printing Essentials',
     description: 'Learn the basics of 3D modeling with Fusion 360 and how to operate our 3D printers.',
     category: 'Fabrication',
-    instructor: 'Mr.G.Ramadoss',
+    instructor: 'Dr.X.Mercilin Raajini M.E.,Ph.D.',
   },
   {
     id: '2',
     title: 'Arduino & IoT Fundamentals',
     description: 'Get started with the world of IoT using Arduino boards and various sensors.',
     category: 'Electronics',
-    instructor: 'Dr.X.Mercilin Raajini M.E.,Ph.D.',
+    instructor: 'Dr.T.Surulivel rajan',
   },
   {
     id: '3',
     title: 'Intro to React & Firebase',
     description: 'Build your first web application with React and connect it to a real-time database.',
     category: 'Software',
-    instructor: 'Dr.T.Surulivel rajan',
+    instructor: 'Mr.P.Vijayaraghavan',
   },
   {
     id: '4',
     title: 'PCB Design and Milling',
     description: 'Design your own custom circuit boards using KiCad and mill them in the lab.',
     category: 'Electronics',
-    instructor: 'Mr.P.Vijayaraghavan',
+    instructor: 'Mr.G.Ramadoss',
   },
 ];
 
@@ -230,5 +230,6 @@ export const websiteAdministrator: TeamMember = {
     
 
     
+
 
 
