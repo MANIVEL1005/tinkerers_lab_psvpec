@@ -35,5 +35,9 @@ export type TeamMember = {
   socials: {
     linkedin?: string;
     github?: string;
+    instagram?: string;
+    youtube?: string;
+    email?: string;
+    whatsapp?: string;
   };
 };

@@ -233,3 +233,18 @@ export const teamMembers = {
   '3D Printing & Fabrication': ['Myra Das', 'Arjun Malhotra', 'Zara Baig', 'Rhea Chopra', 'Krish Kumar'],
   'Software & AI': ['Aryan Mehra', 'Kiara Singh', 'Zain Ahmed', 'Anika Reddy', 'Dev Shah'],
 };
+
+export const websiteAdministrator: TeamMember = {
+  id: 'admin-1',
+  name: 'Manivel N',
+  role: 'Website Administrator',
+  imageUrl: 'https://media.licdn.com/dms/image/v2/D5603AQGV-r1ulka_-g/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1721476310355?e=1762387200&v=beta&t=BPy-q6d3Vf5EVkxldrgqjJ-0I3cZf_d1cOLGoPo7Zrg',
+  socials: {
+    linkedin: 'https://www.linkedin.com/in/manivel-n-b36250286/',
+    github: 'https://github.com/manivel-n-bme', // Placeholder, assuming github from previous context
+    instagram: 'https://www.instagram.com/trichy_paiyan__007?utm_source=qr&igsh=c3JqdjdmbWM5ZW5o',
+    youtube: '#',
+    email: 'mailto:abinamani123@gmail.com',
+    whatsapp: 'https://wa.me/7868991550',
+  },
+};

@@ -1,4 +1,4 @@
-import { facultyMentors, studentLeads, teamMembers } from "@/lib/placeholder-data";
+import { facultyMentors, studentLeads, teamMembers, websiteAdministrator } from "@/lib/placeholder-data";
 import { TeamMemberCard } from "./components/team-member-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -15,7 +15,7 @@ export default function TeamPage() {
       {/* Faculty Mentors */}
       <section className="mb-16">
         <h2 className="text-3xl font-bold mb-8 text-center">Faculty Mentors</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-4xl mx-auto">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 max-w-6xl mx-auto">
           {facultyMentors.map((member) => (
             <TeamMemberCard key={member.id} member={member} />
           ))}
@@ -35,7 +35,7 @@ export default function TeamPage() {
       {/* Team Members */}
       <section>
         <h2 className="text-3xl font-bold mb-8 text-center">Core Team Members</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {Object.entries(teamMembers).map(([teamName, members]) => (
             <Card key={teamName} className="bg-card/50">
               <CardHeader>
@@ -50,6 +50,16 @@ export default function TeamPage() {
               </CardContent>
             </Card>
           ))}
+        </div>
+      </section>
+
+      {/* Website Administrator */}
+       <section className="mt-16">
+        <h2 className="text-3xl font-bold mb-8 text-center">Website Administrator</h2>
+        <div className="flex justify-center">
+            <div className="w-full sm:w-1/2 md:w-1/3 lg:w-1/4">
+                <TeamMemberCard member={websiteAdministrator} />
+            </div>
         </div>
       </section>
     </div>
