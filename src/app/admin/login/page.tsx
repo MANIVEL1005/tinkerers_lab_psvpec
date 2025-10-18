@@ -40,15 +40,17 @@ export default function AdminLoginPage() {
 
   useEffect(() => {
     if (user && firestore) {
-      user.getIdTokenResult().then(async (idTokenResult) => {
-        const userDocRef = doc(firestore, 'users', user.uid);
-        const userDoc = await getDoc(userDocRef);
-        const userIsAdmin = !!idTokenResult.claims.admin || (userDoc.exists() && userDoc.data().role === 'admin');
+        const checkAdminAndRedirect = async () => {
+            const userDocRef = doc(firestore, 'users', user.uid);
+            const userDoc = await getDoc(userDocRef);
+            const idTokenResult = await user.getIdTokenResult();
+            const userIsAdmin = !!idTokenResult.claims.admin || (userDoc.exists() && userDoc.data().role === 'admin');
 
-        if (userIsAdmin) {
-            router.push('/admin');
-        }
-      });
+            if (userIsAdmin) {
+                router.push('/admin');
+            }
+        };
+        checkAdminAndRedirect();
     }
   }, [user, firestore, router]);
 
@@ -70,10 +72,9 @@ export default function AdminLoginPage() {
       const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
       const loggedInUser = userCredential.user;
       
-      const idTokenResult = await loggedInUser.getIdTokenResult();
-      
       const userDocRef = doc(firestore, "users", loggedInUser.uid);
       const userDoc = await getDoc(userDocRef);
+      const idTokenResult = await loggedInUser.getIdTokenResult();
       
       const userIsAdmin = !!idTokenResult.claims.admin || (userDoc.exists() && userDoc.data().role === 'admin');
 

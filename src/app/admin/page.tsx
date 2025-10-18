@@ -22,15 +22,20 @@ export default function AdminPage() {
       }
       
       const checkAdminStatus = async () => {
-        const idTokenResult = await user.getIdTokenResult();
         const userDocRef = doc(firestore, 'users', user.uid);
         const userDoc = await getDoc(userDocRef);
-        const userIsAdminInDb = userDoc.exists() && userDoc.data().role === 'admin';
+        const idTokenResult = await user.getIdTokenResult();
+        const userIsAdmin = !!idTokenResult.claims.admin || (userDoc.exists() && userDoc.data().role === 'admin');
         
-        if (!!idTokenResult.claims.admin || userIsAdminInDb) {
+        if (userIsAdmin) {
             setIsAdmin(true);
         } else {
             setIsAdmin(false);
+            toast({
+                title: 'Access Denied',
+                description: 'You do not have permission to view this page.',
+                variant: 'destructive',
+            });
             router.push('/dashboard'); // Redirect non-admins
         }
       };
