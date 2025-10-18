@@ -77,7 +77,7 @@ export const events: Event[] = [
   },
   {
     id: '2',
-    title: 'Tinker Tech Training',
+    title: 'Tinker Tech',
     description: 'Tinker Tech is a hands-on training session on 3D printing technology, explaining the working of 3D machines and guiding students on design-to-print fabrication.',
     date: '2025-11-24',
     type: 'upcoming',
@@ -172,7 +172,7 @@ export const studentLeads: TeamMember[] = [
     id: 's2',
     name: 'Manivel N',
     role: 'Vice President (4th Year BME)',
-    imageUrl: 'https://media.licdn.com/dms/image/D5603AQGV-r1ulka_-g/profile-displayphoto-shrink_800_800/0/1721476310355?e=1763011200&v=beta&t=R9bVzXyW8pZqE7n4m5j6k3h2g1f0e9d8c7b6a5',
+    imageUrl: 'https://storage.googleapis.com/gweb-aip-images/prod/v1/2024-07-29T10_39_57_949Z_31622326/manivel_n.jpg',
     socials: {},
   },
   {
@@ -186,7 +186,7 @@ export const studentLeads: TeamMember[] = [
     id: 's4',
     name: 'Muthu Raj',
     role: 'Lead, Outreach & Public (3rd Year IT)',
-    imageUrl: 'https://media.licdn.com/dms/image/D5603AQGJ7v9-OgBPIw/profile-displayphoto-shrink_800_800/0/1748014486960?e=1763011200&v=beta&t=fl-Ub8iTzzHo6WUYfLTdv7y1hocbUbRgIMfW_MOGDTo',
+    imageUrl: 'https://media.licdn.com/dms/image/v2/D5603AQGJ7v9-OgBPIw/profile-displayphoto-shrink_800_800/B56Zb9yE3tHwAc-/0/1748014486960?e=1762387200&v=beta&t=fl-Ub8iTzzHo6WUYfLTdv7y1hocbUbRgIMfW_MOGDTo',
     socials: {},
   },
    {
@@ -216,7 +216,7 @@ export const websiteAdministrator: TeamMember = {
   id: 'admin-1',
   name: 'Manivel N',
   role: 'Website Administrator',
-  imageUrl: 'https://media.licdn.com/dms/image/D5603AQGV-r1ulka_-g/profile-displayphoto-shrink_800_800/0/1721476310355?e=1763011200&v=beta&t=R9bVzXyW8pZqE7n4m5j6k3h2g1f0e9d8c7b6a5',
+  imageUrl: 'https://storage.googleapis.com/gweb-aip-images/prod/v1/2024-07-29T10_39_57_949Z_31622326/manivel_n.jpg',
   socials: {
     linkedin: 'https://www.linkedin.com/in/manivel-n-b36250286/',
     github: 'https://github.com/manivel-n-bme',
@@ -230,6 +230,7 @@ export const websiteAdministrator: TeamMember = {
     
 
     
+
 
 
 
