@@ -47,7 +47,7 @@ export function TeamMemberCard({ member }: {member: TeamMember}) {
         </CardContent>
         <CardFooter className="pb-6">
             <div className="flex flex-wrap justify-center gap-3">
-            {member.socials.linkedin && (
+            {member.socials?.linkedin && (
                 <Button asChild variant="outline" size="icon">
                 <Link href={member.socials.linkedin} target="_blank" rel="noopener noreferrer">
                     <Linkedin className="h-4 w-4" />
@@ -55,7 +55,7 @@ export function TeamMemberCard({ member }: {member: TeamMember}) {
                 </Link>
                 </Button>
             )}
-            {member.socials.github && (
+            {member.socials?.github && (
                 <Button asChild variant="outline" size="icon">
                 <Link href={member.socials.github} target="_blank" rel="noopener noreferrer">
                     <Github className="h-4 w-4" />
@@ -63,7 +63,7 @@ export function TeamMemberCard({ member }: {member: TeamMember}) {
                 </Link>
                 </Button>
             )}
-            {member.socials.instagram && (
+            {member.socials?.instagram && (
                 <Button asChild variant="outline" size="icon">
                 <Link href={member.socials.instagram} target="_blank" rel="noopener noreferrer">
                     <Instagram className="h-4 w-4" />
@@ -71,7 +71,7 @@ export function TeamMemberCard({ member }: {member: TeamMember}) {
                 </Link>
                 </Button>
             )}
-            {member.socials.youtube && (
+            {member.socials?.youtube && (
                 <Button asChild variant="outline" size="icon">
                 <Link href={member.socials.youtube} target="_blank" rel="noopener noreferrer">
                     <Youtube className="h-4 w-4" />
@@ -79,7 +79,7 @@ export function TeamMemberCard({ member }: {member: TeamMember}) {
                 </Link>
                 </Button>
             )}
-            {member.socials.email && (
+            {member.socials?.email && (
                 <Button asChild variant="outline" size="icon">
                 <Link href={member.socials.email}>
                     <Mail className="h-4 w-4" />
@@ -87,7 +87,7 @@ export function TeamMemberCard({ member }: {member: TeamMember}) {
                 </Link>
                 </Button>
             )}
-            {member.socials.whatsapp && (
+            {member.socials?.whatsapp && (
                 <Button asChild variant="outline" size="icon">
                 <Link href={member.socials.whatsapp} target="_blank" rel="noopener noreferrer">
                     <WhatsAppIcon />
