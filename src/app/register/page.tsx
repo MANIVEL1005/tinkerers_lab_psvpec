@@ -84,7 +84,8 @@ export default function RegisterPage() {
       
       const adminEmails = [
         'manivel.n.bme26@princedrkvasudevan.com',
-        'abnamani123@gmail.com'
+        'abnamani123@gmail.com',
+        'abinamani123@gmail.com'
       ];
       const isAdmin = adminEmails.includes(data.email.toLowerCase());
 
