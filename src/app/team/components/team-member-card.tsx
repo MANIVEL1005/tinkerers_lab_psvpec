@@ -46,56 +46,58 @@ export function TeamMemberCard({ member }: {member: TeamMember}) {
             <p className="text-primary font-medium">{member.role}</p>
         </CardContent>
         <CardFooter className="pb-6">
+          {member.socials && Object.keys(member.socials).length > 0 && (
             <div className="flex flex-wrap justify-center gap-3">
-            {member.socials?.linkedin && (
-                <Button asChild variant="outline" size="icon">
-                <Link href={member.socials.linkedin} target="_blank" rel="noopener noreferrer">
-                    <Linkedin className="h-4 w-4" />
-                    <span className="sr-only">LinkedIn</span>
-                </Link>
-                </Button>
-            )}
-            {member.socials?.github && (
-                <Button asChild variant="outline" size="icon">
-                <Link href={member.socials.github} target="_blank" rel="noopener noreferrer">
-                    <Github className="h-4 w-4" />
-                    <span className="sr-only">GitHub</span>
-                </Link>
-                </Button>
-            )}
-            {member.socials?.instagram && (
-                <Button asChild variant="outline" size="icon">
-                <Link href={member.socials.instagram} target="_blank" rel="noopener noreferrer">
-                    <Instagram className="h-4 w-4" />
-                    <span className="sr-only">Instagram</span>
-                </Link>
-                </Button>
-            )}
-            {member.socials?.youtube && (
-                <Button asChild variant="outline" size="icon">
-                <Link href={member.socials.youtube} target="_blank" rel="noopener noreferrer">
-                    <Youtube className="h-4 w-4" />
-                    <span className="sr-only">YouTube</span>
-                </Link>
-                </Button>
-            )}
-            {member.socials?.email && (
-                <Button asChild variant="outline" size="icon">
-                <Link href={member.socials.email}>
-                    <Mail className="h-4 w-4" />
-                    <span className="sr-only">Email</span>
-                </Link>
-                </Button>
-            )}
-            {member.socials?.whatsapp && (
-                <Button asChild variant="outline" size="icon">
-                <Link href={member.socials.whatsapp} target="_blank" rel="noopener noreferrer">
-                    <WhatsAppIcon />
-                    <span className="sr-only">WhatsApp</span>
-                </Link>
-                </Button>
-            )}
+              {member.socials.linkedin && (
+                  <Button asChild variant="outline" size="icon">
+                  <Link href={member.socials.linkedin} target="_blank" rel="noopener noreferrer">
+                      <Linkedin className="h-4 w-4" />
+                      <span className="sr-only">LinkedIn</span>
+                  </Link>
+                  </Button>
+              )}
+              {member.socials.github && (
+                  <Button asChild variant="outline" size="icon">
+                  <Link href={member.socials.github} target="_blank" rel="noopener noreferrer">
+                      <Github className="h-4 w-4" />
+                      <span className="sr-only">GitHub</span>
+                  </Link>
+                  </Button>
+              )}
+              {member.socials.instagram && (
+                  <Button asChild variant="outline" size="icon">
+                  <Link href={member.socials.instagram} target="_blank" rel="noopener noreferrer">
+                      <Instagram className="h-4 w-4" />
+                      <span className="sr-only">Instagram</span>
+                  </Link>
+                  </Button>
+              )}
+              {member.socials.youtube && (
+                  <Button asChild variant="outline" size="icon">
+                  <Link href={member.socials.youtube} target="_blank" rel="noopener noreferrer">
+                      <Youtube className="h-4 w-4" />
+                      <span className="sr-only">YouTube</span>
+                  </Link>
+                  </Button>
+              )}
+              {member.socials.email && (
+                  <Button asChild variant="outline" size="icon">
+                  <Link href={member.socials.email}>
+                      <Mail className="h-4 w-4" />
+                      <span className="sr-only">Email</span>
+                  </Link>
+                  </Button>
+              )}
+              {member.socials.whatsapp && (
+                  <Button asChild variant="outline" size="icon">
+                  <Link href={member.socials.whatsapp} target="_blank" rel="noopener noreferrer">
+                      <WhatsAppIcon />
+                      <span className="sr-only">WhatsApp</span>
+                  </Link>
+                  </Button>
+              )}
             </div>
+          )}
         </CardFooter>
         </Card>
     </motion.div>
