@@ -70,16 +70,16 @@ export const projects: Project[] = [
 export const events: Event[] = [
   {
     id: '1',
-    title: 'Innovate-a-Thon 2024',
-    description: 'A 24-hour hackathon focused on solving real-world problems with technology. Open to all students.',
-    date: '2024-10-26',
+    title: 'Hands on Practice',
+    description: 'A hands-on workshop was conducted for school students to explore 3D printing and laser cutting technologies.',
+    date: '2025-11-10',
     type: 'upcoming',
   },
   {
     id: '2',
-    title: 'Guest Lecture: Intro to EV Technology',
-    description: 'A talk by an industry expert from Ather Energy on the future of electric vehicles.',
-    date: '2024-11-15',
+    title: 'Tinker Tech Training',
+    description: 'Tinker Tech is a hands-on training session on 3D printing technology, explaining the working of 3D machines and guiding students on design-to-print fabrication.',
+    date: '2025-11-24',
     type: 'upcoming',
   },
   {
@@ -230,4 +230,5 @@ export const websiteAdministrator: TeamMember = {
     
 
     
+
 
