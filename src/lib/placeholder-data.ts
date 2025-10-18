@@ -206,10 +206,10 @@ export const studentLeads: TeamMember[] = [
 ];
 
 export const teamMembers = {
-  'IoT & Robotics': ['Aarav Singh', 'Diya Mehta', 'Kabir Joshi', 'Ishaan Patel', 'Aditi Rao'],
-  'Electric Vehicles': ['Advait Nair', 'Saanvi Gupta', 'Vivaan Reddy', 'Parth Sharma', 'Kyra Jain'],
-  '3D Printing & Fabrication': ['Myra Das', 'Arjun Malhotra', 'Zara Baig', 'Rhea Chopra', 'Krish Kumar'],
-  'Software & AI': ['Aryan Mehra', 'Kiara Singh', 'Zain Ahmed', 'Anika Reddy', 'Dev Shah'],
+  'Maintenance Team': ['Karthick', 'Rebinresh', 'Joshsagaraj', 'Varshan', 'Padmasri'],
+  'Technical Team': ['Srinathsharma', 'Aashika', 'Dinesh', 'Govind', 'Sathiyamoorthi'],
+  'Outreach and Public Relation': ['Sampath', 'Durkeshwaran', 'Rahasandhiya', 'Sara', 'Sudhesimithran'],
+  'Media Team': ['Deepak', 'Sarguru', 'Adithya', 'Dharshinishankar', 'Rebinresh'],
 };
 
 export const websiteAdministrator: TeamMember = {
