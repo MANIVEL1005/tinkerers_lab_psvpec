@@ -128,36 +128,36 @@ export const workshops: Workshop[] = [
 export const facultyMentors: TeamMember[] = [
   {
     id: 'f1',
-    name: 'Dr. Anand Kumar',
-    role: 'Head of Lab, Mechanical Engg.',
-    imageUrl: 'https://picsum.photos/seed/faculty1/300/300',
+    name: 'Dr.X.Mercilin Raajini M.E.,Ph.D.',
+    role: 'Professor/ECE Department',
+    imageUrl: 'https://psvpec.in/wp-content/uploads/2025/06/image-4.png',
     socials: {
       linkedin: '#',
     },
   },
   {
     id: 'f2',
-    name: 'Prof. Meena Patel',
-    role: 'Faculty Advisor, ECE Dept.',
-    imageUrl: 'https://picsum.photos/seed/faculty2/300/300',
+    name: 'Dr.T.Surulivel rajan',
+    role: 'Associate Professor',
+    imageUrl: 'https://psvpec.in/wp-content/uploads/2025/07/image-10.png',
     socials: {
       linkedin: '#',
     },
   },
   {
     id: 'f3',
-    name: 'Dr. Suresh Gupta',
-    role: 'Faculty Advisor, CSE Dept.',
-    imageUrl: 'https://picsum.photos/seed/faculty3/300/300',
+    name: 'Mr.P.Vijayaraghavan',
+    role: 'Assistant Professor',
+    imageUrl: 'https://psvpec.in/wp-content/uploads/2025/07/image-13.png',
     socials: {
       linkedin: '#',
     },
   },
   {
     id: 'f4',
-    name: 'Prof. Anitha Rao',
-    role: 'Faculty Advisor, EEE Dept.',
-    imageUrl: 'https://picsum.photos/seed/faculty4/300/300',
+    name: 'Mr.G.Ramadoss',
+    role: 'Graphic Designer & Video Editor',
+    imageUrl: 'https://psvpec.in/wp-content/uploads/2025/06/image-8.png',
     socials: {
       linkedin: '#',
     },
