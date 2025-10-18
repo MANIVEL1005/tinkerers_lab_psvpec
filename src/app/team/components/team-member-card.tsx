@@ -1,13 +1,14 @@
+
+'use client';
+
 import Image from "next/image";
 import Link from "next/link";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Github, Linkedin, Instagram, Youtube, Mail } from "lucide-react";
 import type { TeamMember } from "@/lib/types";
+import { motion } from "framer-motion";
 
-interface TeamMemberCardProps {
-  member: TeamMember;
-}
 
 const WhatsAppIcon = () => (
     <svg
@@ -23,75 +24,80 @@ const WhatsAppIcon = () => (
 );
 
 
-export function TeamMemberCard({ member }: TeamMemberCardProps) {
+export function TeamMemberCard({ member }: {member: TeamMember}) {
   return (
-    <Card className="text-center flex flex-col items-center bg-card/50">
-      <CardHeader className="p-0 pt-6">
-        <div className="relative w-32 h-32 rounded-full overflow-hidden mx-auto border-4 border-primary/50">
-          <Image
-            src={member.imageUrl}
-            alt={member.name}
-            fill
-            className="object-cover"
-          />
-        </div>
-      </CardHeader>
-      <CardContent className="mt-4">
-        <CardTitle className="text-xl">{member.name}</CardTitle>
-        <p className="text-primary font-medium">{member.role}</p>
-      </CardContent>
-      <CardFooter>
-        <div className="flex flex-wrap justify-center gap-3">
-          {member.socials.linkedin && (
-            <Button asChild variant="outline" size="icon">
-              <Link href={member.socials.linkedin} target="_blank" rel="noopener noreferrer">
-                <Linkedin className="h-4 w-4" />
-                <span className="sr-only">LinkedIn</span>
-              </Link>
-            </Button>
-          )}
-          {member.socials.github && (
-            <Button asChild variant="outline" size="icon">
-              <Link href={member.socials.github} target="_blank" rel="noopener noreferrer">
-                <Github className="h-4 w-4" />
-                <span className="sr-only">GitHub</span>
-              </Link>
-            </Button>
-          )}
-          {member.socials.instagram && (
-            <Button asChild variant="outline" size="icon">
-              <Link href={member.socials.instagram} target="_blank" rel="noopener noreferrer">
-                <Instagram className="h-4 w-4" />
-                <span className="sr-only">Instagram</span>
-              </Link>
-            </Button>
-          )}
-          {member.socials.youtube && (
-            <Button asChild variant="outline" size="icon">
-              <Link href={member.socials.youtube} target="_blank" rel="noopener noreferrer">
-                <Youtube className="h-4 w-4" />
-                <span className="sr-only">YouTube</span>
-              </Link>
-            </Button>
-          )}
-           {member.socials.email && (
-            <Button asChild variant="outline" size="icon">
-              <Link href={member.socials.email}>
-                <Mail className="h-4 w-4" />
-                <span className="sr-only">Email</span>
-              </Link>
-            </Button>
-          )}
-          {member.socials.whatsapp && (
-            <Button asChild variant="outline" size="icon">
-              <Link href={member.socials.whatsapp} target="_blank" rel="noopener noreferrer">
-                <WhatsAppIcon />
-                <span className="sr-only">WhatsApp</span>
-              </Link>
-            </Button>
-          )}
-        </div>
-      </CardFooter>
-    </Card>
+     <motion.div
+      whileHover={{ scale: 1.05, y: -5 }}
+      transition={{ duration: 0.2 }}
+    >
+        <Card className="text-center flex flex-col items-center bg-card/50 h-full overflow-hidden transition-all duration-300 hover:border-primary/80 hover:shadow-xl hover:shadow-primary/20">
+        <CardHeader className="p-0 pt-6">
+            <div className="relative w-32 h-32 rounded-full overflow-hidden mx-auto border-4 border-primary/50">
+            <Image
+                src={member.imageUrl}
+                alt={member.name}
+                fill
+                className="object-cover"
+            />
+            </div>
+        </CardHeader>
+        <CardContent className="mt-4 flex-grow">
+            <CardTitle className="text-xl">{member.name}</CardTitle>
+            <p className="text-primary font-medium">{member.role}</p>
+        </CardContent>
+        <CardFooter className="pb-6">
+            <div className="flex flex-wrap justify-center gap-3">
+            {member.socials.linkedin && (
+                <Button asChild variant="outline" size="icon">
+                <Link href={member.socials.linkedin} target="_blank" rel="noopener noreferrer">
+                    <Linkedin className="h-4 w-4" />
+                    <span className="sr-only">LinkedIn</span>
+                </Link>
+                </Button>
+            )}
+            {member.socials.github && (
+                <Button asChild variant="outline" size="icon">
+                <Link href={member.socials.github} target="_blank" rel="noopener noreferrer">
+                    <Github className="h-4 w-4" />
+                    <span className="sr-only">GitHub</span>
+                </Link>
+                </Button>
+            )}
+            {member.socials.instagram && (
+                <Button asChild variant="outline" size="icon">
+                <Link href={member.socials.instagram} target="_blank" rel="noopener noreferrer">
+                    <Instagram className="h-4 w-4" />
+                    <span className="sr-only">Instagram</span>
+                </Link>
+                </Button>
+            )}
+            {member.socials.youtube && (
+                <Button asChild variant="outline" size="icon">
+                <Link href={member.socials.youtube} target="_blank" rel="noopener noreferrer">
+                    <Youtube className="h-4 w-4" />
+                    <span className="sr-only">YouTube</span>
+                </Link>
+                </Button>
+            )}
+            {member.socials.email && (
+                <Button asChild variant="outline" size="icon">
+                <Link href={member.socials.email}>
+                    <Mail className="h-4 w-4" />
+                    <span className="sr-only">Email</span>
+                </Link>
+                </Button>
+            )}
+            {member.socials.whatsapp && (
+                <Button asChild variant="outline" size="icon">
+                <Link href={member.socials.whatsapp} target="_blank" rel="noopener noreferrer">
+                    <WhatsAppIcon />
+                    <span className="sr-only">WhatsApp</span>
+                </Link>
+                </Button>
+            )}
+            </div>
+        </CardFooter>
+        </Card>
+    </motion.div>
   );
 }
