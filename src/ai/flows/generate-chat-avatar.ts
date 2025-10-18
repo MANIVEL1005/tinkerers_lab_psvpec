@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -42,12 +43,16 @@ const generateChatAvatarFlow = ai.defineFlow(
   },
   async input => {
     const {media} = await ai.generate({
-      prompt: `Generate a simple, colorful avatar image for a chat user with the name '${input.userName}'. The avatar should be abstract and not depict a real person. The background should be a solid color that complements the shapes in the avatar. The avatar must be returned as data URI.`, 
       model: 'googleai/imagen-4.0-fast-generate-001',
+      prompt: `Generate a simple, colorful abstract avatar for a user named "${input.userName}". It should be geometric, modern, and suitable for a tech community chat. Do not include any text or faces.`,
     });
 
+    if (!media) {
+      throw new Error('Image generation failed to return media.');
+    }
+
     return {
-      avatarDataUri: media!.url,
+      avatarDataUri: media.url,
     };
   }
 );

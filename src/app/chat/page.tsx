@@ -30,11 +30,11 @@ export default function ChatPage() {
           } catch (error) {
             console.error('Failed to generate avatar:', error);
             toast({
-              title: 'Error',
-              description: 'Could not prepare the chat. Please try again.',
+              title: 'Avatar Error',
+              description: 'Could not generate a custom avatar. Using a default.',
               variant: 'destructive',
             });
-            // Fallback to a default state or redirect
+            // Fallback to a default state
              setChatUser({ name: authUser.displayName || 'User', avatarUrl: `https://avatar.vercel.sh/${authUser.uid}` });
           } finally {
             setLoading(false);
