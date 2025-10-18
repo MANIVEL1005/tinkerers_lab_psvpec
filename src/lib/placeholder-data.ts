@@ -78,7 +78,7 @@ export const events: Event[] = [
   {
     id: '2',
     title: 'Tinker Tech',
-    description: 'Tinker Tech is a hands-on training session on 3D printing technology, explaining the working of 3D machines and guiding students on design-to-print fabrication.',
+    description: 'Tinker Tech is a hands-on training session on 3D printing technology, explaining the working of 3D machines and guiding students on design-to-print fabrication. Training 24/11/25',
     date: '2025-11-24',
     type: 'upcoming',
   },
@@ -172,7 +172,7 @@ export const studentLeads: TeamMember[] = [
     id: 's2',
     name: 'Manivel N',
     role: 'Vice President (4th Year BME)',
-    imageUrl: 'https://storage.googleapis.com/gweb-aip-images/prod/v1/2024-07-29T10_39_57_949Z_31622326/manivel_n.jpg',
+    imageUrl: 'https://media.licdn.com/dms/image/v2/D5603AQGV-r1ulka_-g/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1721476310355?e=1762387200&v=beta&t=BPy-q6d3Vf5EVkxldrgqjJ-0I3cZf_d1cOLGoPo7Zrg',
     socials: {},
   },
   {
@@ -216,7 +216,7 @@ export const websiteAdministrator: TeamMember = {
   id: 'admin-1',
   name: 'Manivel N',
   role: 'Website Administrator',
-  imageUrl: 'https://storage.googleapis.com/gweb-aip-images/prod/v1/2024-07-29T10_39_57_949Z_31622326/manivel_n.jpg',
+  imageUrl: 'https://media.licdn.com/dms/image/v2/D5603AQGV-r1ulka_-g/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1721476310355?e=1762387200&v=beta&t=BPy-qGv-r1ulka_-g/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1721476310355?e=1762387200&v=beta&t=BPy-q6d3Vf5EVkxldrgqjJ-0I3cZf_d1cOLGoPo7Zrg',
   socials: {
     linkedin: 'https://www.linkedin.com/in/manivel-n-b36250286/',
     github: 'https://github.com/manivel-n-bme',
@@ -228,9 +228,3 @@ export const websiteAdministrator: TeamMember = {
 };
 
     
-
-    
-
-
-
-
