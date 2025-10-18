@@ -179,7 +179,7 @@ export const studentLeads: TeamMember[] = [
     id: 's3',
     name: 'Raghul M',
     role: 'Lead, Maintenance Team (3rd Year AIDS)',
-    imageUrl: 'https://media.licdn.com/dms/image/D5603AQHdpmzm785Y6w/profile-displayphoto-shrink_800_800/0/1760348910438?e=1763011200&v=beta&t=s4f3g2h1j0k9l8m7n6b5v4c3x2z1y0',
+    imageUrl: 'https://media.licdn.com/dms/image/v2/D5603AQHdpmzm785Y6w/profile-displayphoto-crop_800_800/B56Znc.KxRKEAM-/0/1760348910438?e=1762387200&v=beta&t=fSeqNFb2yFNiqZpDThfxoQvfh1gIGgPaz59xenjc5QU',
     socials: {},
   },
   {
