@@ -104,28 +104,28 @@ export const workshops: Workshop[] = [
     title: '3D Printing Essentials',
     description: 'Learn the basics of 3D modeling with Fusion 360 and how to operate our 3D printers.',
     category: 'Fabrication',
-    instructor: 'Dr. Anand Kumar',
+    instructor: 'Mr.G.Ramadoss',
   },
   {
     id: '2',
     title: 'Arduino & IoT Fundamentals',
     description: 'Get started with the world of IoT using Arduino boards and various sensors.',
     category: 'Electronics',
-    instructor: 'Priya Sharma',
+    instructor: 'Dr.X.Mercilin Raajini M.E.,Ph.D.',
   },
   {
     id: '3',
     title: 'Intro to React & Firebase',
     description: 'Build your first web application with React and connect it to a real-time database.',
     category: 'Software',
-    instructor: 'Rohan Verma',
+    instructor: 'Dr.T.Surulivel rajan',
   },
   {
     id: '4',
     title: 'PCB Design and Milling',
     description: 'Design your own custom circuit boards using KiCad and mill them in the lab.',
     category: 'Electronics',
-    instructor: 'Prof. Meena Patel',
+    instructor: 'Mr.P.Vijayaraghavan',
   },
 ];
 
@@ -230,3 +230,4 @@ export const websiteAdministrator: TeamMember = {
     
 
     
+
