@@ -135,28 +135,44 @@ export const facultyMentors: TeamMember[] = [
     name: 'Dr.X.Mercilin Raajini M.E.,Ph.D.',
     role: 'Professor/ECE Department',
     imageUrl: 'https://psvpec.in/wp-content/uploads/2025/06/image-4.png',
-    socials: {},
+    socials: {
+      instagram: '#',
+      youtube: '#',
+      email: '#',
+    },
   },
   {
     id: 'f2',
     name: 'Dr.T.Surulivel rajan',
     role: 'Associate Professor',
     imageUrl: 'https://psvpec.in/wp-content/uploads/2025/07/image-10.png',
-    socials: {},
+    socials: {
+      instagram: '#',
+      youtube: '#',
+      email: '#',
+    },
   },
   {
     id: 'f3',
     name: 'Mr.P.Vijayaraghavan',
     role: 'Assistant Professor',
     imageUrl: 'https://psvpec.in/wp-content/uploads/2025/07/image-13.png',
-    socials: {},
+    socials: {
+      instagram: '#',
+      youtube: '#',
+      email: '#',
+    },
   },
   {
     id: 'f4',
     name: 'Mr.G.Ramadoss',
     role: 'Graphic Designer & Video Editor',
     imageUrl: 'https://psvpec.in/wp-content/uploads/2025/06/image-8.png',
-    socials: {},
+    socials: {
+      instagram: '#',
+      youtube: '#',
+      email: '#',
+    },
   },
 ];
 
@@ -166,42 +182,66 @@ export const studentLeads: TeamMember[] = [
     name: 'Jagathish S',
     role: 'President (3rd Year IT)',
     imageUrl: 'https://media.licdn.com/dms/image/D4E03AQHyXEH0D_lDHA/profile-displayphoto-shrink_800_800/0/1749547447957?e=1763011200&v=beta&t=7l3zXl9uS0KzLz3b8w6k2h3g4j5d6e7f8g9h0i1j',
-    socials: {},
+    socials: {
+      instagram: '#',
+      youtube: '#',
+      email: '#',
+    },
   },
   {
     id: 's2',
     name: 'Manivel N',
     role: 'Vice President (4th Year BME)',
     imageUrl: 'https://media.licdn.com/dms/image/D5603AQGV-r1ulka_-g/profile-displayphoto-shrink_800_800/0/1721476310355?e=1763011200&v=beta&t=R9bVzXyW8pZqE7n4m5j6k3h2g1f0e9d8c7b6a5',
-    socials: {},
+    socials: {
+      instagram: '#',
+      youtube: '#',
+      email: '#',
+    },
   },
   {
     id: 's3',
     name: 'Raghul M',
     role: 'Lead, Maintenance Team (3rd Year AIDS)',
     imageUrl: 'https://media.licdn.com/dms/image/D5603AQHdpmzm785Y6w/profile-displayphoto-shrink_800_800/0/1760348910438?e=1763011200&v=beta&t=s4f3g2h1j0k9l8m7n6b5v4c3x2z1y0',
-    socials: {},
+    socials: {
+      instagram: '#',
+      youtube: '#',
+      email: '#',
+    },
   },
   {
     id: 's4',
     name: 'Muthu Raj',
     role: 'Lead, Outreach & Public (3rd Year IT)',
-    imageUrl: 'https://media.licdn.com/dms/image/D5603AQGJ7v9-OgBPIw/profile-displayphoto-shrink_400_400/0/1748014486960?e=1763011200&v=beta&t=p0o9i8u7y6t5r4e3w2q1a0s9d8f7g6',
-    socials: {},
+    imageUrl: 'https://media.licdn.com/dms/image/D5603AQGJ7v9-OgBPIw/profile-displayphoto-shrink_800_800/0/1748014486960?e=1763011200&v=beta&t=fl-Ub8iTzzHo6WUYfLTdv7y1hocbUbRgIMfW_MOGDTo',
+    socials: {
+      instagram: '#',
+      youtube: '#',
+      email: '#',
+    },
   },
    {
     id: 's5',
     name: 'Farheena',
     role: 'Treasurer (3rd Year EEE)',
     imageUrl: 'https://media.licdn.com/dms/image/D5603AQFigffZ98HhiA/profile-displayphoto-shrink_800_800/0/1760369518775?e=1763011200&v=beta&t=n2m3l4k5j6h7g8f9e0d1c2b3a4',
-    socials: {},
+    socials: {
+      instagram: '#',
+      youtube: '#',
+      email: '#',
+    },
   },
   {
     id: 's6',
     name: 'Allen Samje',
     role: 'Media Team Head (4th Year ECE)',
     imageUrl: allenSamjeImage?.imageUrl || 'https://picsum.photos/seed/lead6/300/300',
-    socials: {},
+    socials: {
+      instagram: '#',
+      youtube: '#',
+      email: '#',
+    },
   },
 ];
 
@@ -216,7 +256,7 @@ export const websiteAdministrator: TeamMember = {
   id: 'admin-1',
   name: 'Manivel N',
   role: 'Website Administrator',
-  imageUrl: 'https://media.licdn.com/dms/image/v2/D5603AQGV-r1ulka_-g/profile-displayphoto-shrink_800_800/0/1721476310355?e=1763011200&v=beta&t=R9bVzXyW8pZqE7n4m5j6k3h2g1f0e9d8c7b6a5',
+  imageUrl: 'https://media.licdn.com/dms/image/D5603AQGV-r1ulka_-g/profile-displayphoto-shrink_800_800/0/1721476310355?e=1763011200&v=beta&t=R9bVzXyW8pZqE7n4m5j6k3h2g1f0e9d8c7b6a5',
   socials: {
     linkedin: 'https://www.linkedin.com/in/manivel-n-b36250286/',
     github: 'https://github.com/manivel-n-bme',
@@ -226,5 +266,7 @@ export const websiteAdministrator: TeamMember = {
     whatsapp: 'https://wa.me/7868991550',
   },
 };
+
+    
 
     
