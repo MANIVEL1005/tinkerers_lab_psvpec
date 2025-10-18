@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -15,8 +16,19 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/auth';
 import { useAuth, useUser } from '@/firebase';
 import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -36,6 +48,9 @@ export default function LoginPage() {
   const router = useRouter();
   const auth = useAuth();
   const { user } = useUser();
+  const [resetEmail, setResetEmail] = useState('');
+  const [isResetting, setIsResetting] = useState(false);
+
 
   useEffect(() => {
     setIsClient(true);
@@ -55,6 +70,28 @@ export default function LoginPage() {
     },
   });
 
+  const handlePasswordReset = async () => {
+    if (!auth) {
+      toast({ title: "Error", description: "Firebase not initialized.", variant: "destructive" });
+      return;
+    }
+    if (!resetEmail) {
+      toast({ title: "Email Required", description: "Please enter your email address.", variant: "destructive" });
+      return;
+    }
+    setIsResetting(true);
+    try {
+      await sendPasswordResetEmail(auth, resetEmail);
+      toast({ title: "Password Reset Email Sent", description: "Check your inbox for a link to reset your password." });
+    } catch (error: any) {
+      console.error("Password reset error:", error);
+      toast({ title: "Error", description: "Could not send password reset email. Please try again.", variant: "destructive" });
+    } finally {
+      setIsResetting(false);
+    }
+  };
+
+
   const onSubmit = async (data: UserFormValue) => {
     if (!auth) {
         toast({ title: "Error", description: "Firebase not initialized. Please try again.", variant: "destructive" });
@@ -70,11 +107,12 @@ export default function LoginPage() {
        });
        router.push('/dashboard');
       
-    } catch (error: any) {
+    } catch (error: any)
+{
       console.error('Login error:', error);
       let description = 'An unexpected error occurred. Please try again.';
       if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-        description = 'Invalid email or password. Please try again.';
+        description = 'Incorrect credentials. Please try again.';
       } else if (error.code === 'auth/user-disabled') {
         description = 'Your account has been disabled.';
       } else if (error.code === 'auth/invalid-email') {
@@ -125,7 +163,37 @@ export default function LoginPage() {
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Password</FormLabel>
+                        <div className="flex items-center justify-between">
+                            <FormLabel>Password</FormLabel>
+                             <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button variant="link" type="button" className="p-0 h-auto text-xs text-primary/80">
+                                  Forgot password?
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Reset Password</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    Enter your email address below and we&apos;ll send you a link to reset your password.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <Input 
+                                  type="email" 
+                                  placeholder="you@example.com" 
+                                  value={resetEmail}
+                                  onChange={(e) => setResetEmail(e.target.value)}
+                                />
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                  <AlertDialogAction onClick={handlePasswordReset} disabled={isResetting}>
+                                    {isResetting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                    Send Reset Link
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                        </div>
                       <FormControl>
                         <Input type="password" placeholder="********" {...field} />
                       </FormControl>
