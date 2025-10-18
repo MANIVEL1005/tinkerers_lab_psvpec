@@ -1,4 +1,8 @@
+
 import type { Project, Event, Workshop, TeamMember } from './types';
+import { PlaceHolderImages } from './placeholder-images';
+
+const allenSamjeImage = PlaceHolderImages.find((img) => img.id === "team-lead-6");
 
 export const projects: Project[] = [
   {
@@ -167,9 +171,9 @@ export const facultyMentors: TeamMember[] = [
 export const studentLeads: TeamMember[] = [
   {
     id: 's1',
-    name: 'Rohan Verma',
-    role: 'President & Lead, Robotics',
-    imageUrl: 'https://picsum.photos/seed/lead1/300/300',
+    name: 'Jagathish S',
+    role: 'President (3rd Year IT)',
+    imageUrl: 'https://media.licdn.com/dms/image/v2/D4E03AQHyXEH0D_lDHA/profile-displayphoto-shrink_800_800/0/1749547447957?e=1762387200&v=beta&t=Xgj_me5a7ml-tkPNU5fNXSbLRN4md8tsiY4Bat43Njk',
     socials: {
       linkedin: '#',
       github: '#',
@@ -177,9 +181,9 @@ export const studentLeads: TeamMember[] = [
   },
   {
     id: 's2',
-    name: 'Priya Sharma',
-    role: 'Vice President & Lead, IoT',
-    imageUrl: 'https://picsum.photos/seed/lead2/300/300',
+    name: 'Manivel N',
+    role: 'Vice President (4th Year BME)',
+    imageUrl: 'https://media.licdn.com/dms/image/v2/D5603AQGV-r1ulka_-g/profile-displayphoto-shrink_800_800/0/1721476310355?e=1762387200&v=beta&t=BPy-q6d3Vf5EVkxldrgqjJ-0I3cZf_d1cOLGoPo7Zrg',
     socials: {
       linkedin: '#',
       github: '#',
@@ -187,9 +191,9 @@ export const studentLeads: TeamMember[] = [
   },
   {
     id: 's3',
-    name: 'Anjali Singh',
-    role: 'Lead, Electric Vehicles',
-    imageUrl: 'https://picsum.photos/seed/lead3/300/300',
+    name: 'Raghul M',
+    role: 'Lead, Maintenance Team (3rd Year AIDS)',
+    imageUrl: 'https://media.licdn.com/dms/image/v2/D5603AQHdpmzm785Y6w/profile-displayphoto-crop_800_800/0/1760348910438?e=1762387200&v=beta&t=fSeqNFb2yFNiqZpDThfxoQvfh1gIGgPaz59xenjc5QU',
     socials: {
       linkedin: '#',
       github: '#',
@@ -197,9 +201,9 @@ export const studentLeads: TeamMember[] = [
   },
   {
     id: 's4',
-    name: 'Vikram Reddy',
-    role: 'Lead, 3D Printing',
-    imageUrl: 'https://picsum.photos/seed/lead4/300/300',
+    name: 'Muthu Raj',
+    role: 'Lead, Outreach & Public (3rd Year IT)',
+    imageUrl: 'https://media.licdn.com/dms/image/v2/D5603AQGJ7v9-OgBPIw/profile-displayphoto-shrink_400_400/0/1748014486960?e=1762387200&v=beta&t=ShscI_up8_BxZ8dGjU7KxJVv3jYw-qSFK9FkJRMaU1I',
     socials: {
       linkedin: '#',
       github: '#',
@@ -207,9 +211,9 @@ export const studentLeads: TeamMember[] = [
   },
    {
     id: 's5',
-    name: 'Sameer Khan',
-    role: 'Lead, AI & Software',
-    imageUrl: 'https://picsum.photos/seed/lead5/300/300',
+    name: 'Farheena',
+    role: 'Treasurer (3rd Year EEE)',
+    imageUrl: 'https://media.licdn.com/dms/image/v2/D5603AQFigffZ98HhiA/profile-displayphoto-crop_800_800/0/1760369518775?e=1762387200&v=beta&t=jANz--hk8NX1Avl1LKYSYzykMDomuuwmCn0JgoAXx6Q',
     socials: {
       linkedin: '#',
       github: '#',
@@ -217,9 +221,9 @@ export const studentLeads: TeamMember[] = [
   },
   {
     id: 's6',
-    name: 'Neha Desai',
-    role: 'Lead, Outreach & Events',
-    imageUrl: 'https://picsum.photos/seed/lead6/300/300',
+    name: 'Allen Samje',
+    role: 'Media Team Head (4th Year ECE)',
+    imageUrl: allenSamjeImage?.imageUrl || 'https://picsum.photos/seed/lead6/300/300',
     socials: {
       linkedin: '#',
       github: '#',
@@ -238,13 +242,15 @@ export const websiteAdministrator: TeamMember = {
   id: 'admin-1',
   name: 'Manivel N',
   role: 'Website Administrator',
-  imageUrl: 'https://media.licdn.com/dms/image/v2/D5603AQGV-r1ulka_-g/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1721476310355?e=1762387200&v=beta&t=BPy-q6d3Vf5EVkxldrgqjJ-0I3cZf_d1cOLGoPo7Zrg',
+  imageUrl: 'https://media.licdn.com/dms/image/v2/D5603AQGV-r1ulka_-g/profile-displayphoto-shrink_800_800/0/1721476310355?e=1762387200&v=beta&t=BPy-q6d3Vf5EVkxldrgqjJ-0I3cZf_d1cOLGoPo7Zrg',
   socials: {
     linkedin: 'https://www.linkedin.com/in/manivel-n-b36250286/',
-    github: 'https://github.com/manivel-n-bme', // Placeholder, assuming github from previous context
+    github: 'https://github.com/manivel-n-bme',
     instagram: 'https://www.instagram.com/trichy_paiyan__007?utm_source=qr&igsh=c3JqdjdmbWM5ZW5o',
     youtube: '#',
     email: 'mailto:abinamani123@gmail.com',
     whatsapp: 'https://wa.me/7868991550',
   },
 };
+
+    
