@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -20,7 +21,6 @@ export function ImageGallery({ images }: ImageGalleryProps) {
       delay: 2000,
       stopOnInteraction: false,
       playOnInit: true,
-      direction: 'forward',
     })
   );
 
