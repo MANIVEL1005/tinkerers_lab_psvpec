@@ -7,12 +7,14 @@ import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { AdminDashboard } from './components/AdminDashboard';
 import { doc, getDoc } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 export default function AdminPage() {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
   const firestore = useFirestore();
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     if (!isUserLoading) {
@@ -22,27 +24,39 @@ export default function AdminPage() {
       }
       
       const checkAdminStatus = async () => {
-        const userDocRef = doc(firestore, 'users', user.uid);
-        const userDoc = await getDoc(userDocRef);
-        const idTokenResult = await user.getIdTokenResult();
-        const userIsAdmin = !!idTokenResult.claims.admin || (userDoc.exists() && userDoc.data().role === 'admin');
-        
-        if (userIsAdmin) {
-            setIsAdmin(true);
-        } else {
+        try {
+          const userDocRef = doc(firestore, 'users', user.uid);
+          const userDoc = await getDoc(userDocRef);
+          // First check for custom claim, then fall back to database role
+          const idTokenResult = await user.getIdTokenResult();
+          const userIsAdmin = !!idTokenResult.claims.admin || (userDoc.exists() && userDoc.data().role === 'admin');
+          
+          if (userIsAdmin) {
+              setIsAdmin(true);
+          } else {
+              setIsAdmin(false);
+              toast({
+                  title: 'Access Denied',
+                  description: 'You do not have permission to view this page.',
+                  variant: 'destructive',
+              });
+              router.push('/dashboard'); // Redirect non-admins
+          }
+        } catch (error) {
+            console.error("Error checking admin status:", error);
             setIsAdmin(false);
             toast({
-                title: 'Access Denied',
-                description: 'You do not have permission to view this page.',
+                title: 'Error',
+                description: 'Could not verify admin status. Please try again.',
                 variant: 'destructive',
             });
-            router.push('/dashboard'); // Redirect non-admins
+            router.push('/dashboard');
         }
       };
 
       checkAdminStatus();
     }
-  }, [user, isUserLoading, firestore, router]);
+  }, [user, isUserLoading, firestore, router, toast]);
 
   if (isUserLoading || isAdmin === null) {
     return (
@@ -63,7 +77,7 @@ export default function AdminPage() {
 
   return (
     <div className="container mx-auto px-4 py-12">
-      <AdminDashboard />
+      <AdminDashboard isAdmin={isAdmin} />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 
 'use client';
 
-import { FileText, FlaskConical, Users, CheckCircle, XCircle, Clock, ListTodo, ThumbsUp } from 'lucide-react';
+import { FileText, FlaskConical, Users, ThumbsUp, CheckCircle, XCircle, ListTodo } from 'lucide-react';
 import { StatCard } from './StatCard';
 import { ProjectRequests } from './ProjectRequests';
 import { LabRequests } from './LabRequests';
@@ -9,15 +9,24 @@ import { AssignTask } from './AssignTask';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 
-export function AdminDashboard() {
+interface AdminDashboardProps {
+  isAdmin: boolean;
+}
+
+export function AdminDashboard({ isAdmin }: AdminDashboardProps) {
   const firestore = useFirestore();
   
-  const usersQuery = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
+  // Only query for users if the user is confirmed to be an admin
+  const usersQuery = useMemoFirebase(() => {
+    if (!firestore || !isAdmin) return null;
+    return collection(firestore, 'users');
+  }, [firestore, isAdmin]);
+
   const projectsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'projects') : null, [firestore]);
   const labRequestsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'labAccessRequests') : null, [firestore]);
   const tasksQuery = useMemoFirebase(() => firestore ? collection(firestore, 'tasks') : null, [firestore]);
 
-  const { data: users } = useCollection(usersQuery);
+  const { data: users, isLoading: usersLoading } = useCollection(usersQuery);
   const { data: projects } = useCollection(projectsQuery);
   const { data: labRequests } = useCollection(labRequestsQuery);
   const { data: tasks } = useCollection(tasksQuery);
@@ -39,6 +48,9 @@ export function AdminDashboard() {
       completed: tasks?.filter(t => t.status === 'completed').length ?? 0,
   }
 
+  const activeUsersCount = users?.filter(u => u.isVerified).length ?? 0;
+  const totalUsersCount = users?.length ?? 0;
+
   return (
     <div className="space-y-8">
       <div>
@@ -47,8 +59,8 @@ export function AdminDashboard() {
       </div>
       
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        <StatCard title="Total Users" value={users?.length ?? 0} icon={<Users />} />
-        <StatCard title="Active Users" value={users?.filter(u => u.isVerified).length ?? 0} icon={<ThumbsUp />} />
+        <StatCard title="Total Users" value={usersLoading ? '...' : totalUsersCount} icon={<Users />} />
+        <StatCard title="Active Users" value={usersLoading ? '...' : activeUsersCount} icon={<ThumbsUp />} />
         <StatCard title="Pending Projects" value={projectCounts.pending} icon={<FileText />} />
         <StatCard title="Pending Lab Access" value={labRequestCounts.pending} icon={<FlaskConical />} />
       </div>
