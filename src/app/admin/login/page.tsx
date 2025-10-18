@@ -18,7 +18,8 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import { useAuth, useUser } from '@/firebase';
+import { doc, getDoc } from 'firebase/firestore';
+import { useAuth, useUser, useFirestore } from '@/firebase';
 import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
@@ -34,17 +35,22 @@ export default function AdminLoginPage() {
   const { toast } = useToast();
   const router = useRouter();
   const auth = useAuth();
+  const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
 
   useEffect(() => {
-    if (user) {
-      user.getIdTokenResult().then(idTokenResult => {
-        if (!!idTokenResult.claims.admin) {
+    if (user && firestore) {
+      user.getIdTokenResult().then(async (idTokenResult) => {
+        const userDocRef = doc(firestore, 'users', user.uid);
+        const userDoc = await getDoc(userDocRef);
+        const userIsAdmin = !!idTokenResult.claims.admin || (userDoc.exists() && userDoc.data().role === 'admin');
+
+        if (userIsAdmin) {
             router.push('/admin');
         }
       });
     }
-  }, [user, router]);
+  }, [user, firestore, router]);
 
   const form = useForm<UserFormValue>({
     resolver: zodResolver(formSchema),
@@ -55,16 +61,23 @@ export default function AdminLoginPage() {
   });
 
   const onSubmit = async (data: UserFormValue) => {
-    if (!auth) {
+    if (!auth || !firestore) {
         toast({ title: "Error", description: "Firebase not initialized. Please try again.", variant: "destructive" });
         return;
     }
     setIsLoading(true);
     try {
       const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
-      const idTokenResult = await userCredential.user.getIdTokenResult();
+      const loggedInUser = userCredential.user;
       
-      if (!!idTokenResult.claims.admin) {
+      const idTokenResult = await loggedInUser.getIdTokenResult();
+      
+      const userDocRef = doc(firestore, "users", loggedInUser.uid);
+      const userDoc = await getDoc(userDocRef);
+      
+      const userIsAdmin = !!idTokenResult.claims.admin || (userDoc.exists() && userDoc.data().role === 'admin');
+
+      if (userIsAdmin) {
         toast({
             title: 'Admin Login Successful!',
             description: "Welcome back, administrator.",
