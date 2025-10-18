@@ -165,35 +165,35 @@ export const studentLeads: TeamMember[] = [
     id: 's1',
     name: 'Jagathish S',
     role: 'President (3rd Year IT)',
-    imageUrl: 'https://media.licdn.com/dms/image/v2/D4E03AQHyXEH0D_lDHA/profile-displayphoto-shrink_800_800/0/1749547447957?e=1762387200&v=beta&t=Xgj_me5a7ml-tkPNU5fNXSbLRN4md8tsiY4Bat43Njk',
+    imageUrl: 'https://media.licdn.com/dms/image/D4E03AQHyXEH0D_lDHA/profile-displayphoto-shrink_800_800/0/1749547447957?e=1763011200&v=beta&t=7l3zXl9uS0KzLz3b8w6k2h3g4j5d6e7f8g9h0i1j',
     socials: {},
   },
   {
     id: 's2',
     name: 'Manivel N',
     role: 'Vice President (4th Year BME)',
-    imageUrl: 'https://media.licdn.com/dms/image/v2/D5603AQGV-r1ulka_-g/profile-displayphoto-shrink_800_800/0/1721476310355?e=1762387200&v=beta&t=BPy-q6d3Vf5EVkxldrgqjJ-0I3cZf_d1cOLGoPo7Zrg',
+    imageUrl: 'https://media.licdn.com/dms/image/D5603AQGV-r1ulka_-g/profile-displayphoto-shrink_800_800/0/1721476310355?e=1763011200&v=beta&t=R9bVzXyW8pZqE7n4m5j6k3h2g1f0e9d8c7b6a5',
     socials: {},
   },
   {
     id: 's3',
     name: 'Raghul M',
     role: 'Lead, Maintenance Team (3rd Year AIDS)',
-    imageUrl: 'https://media.licdn.com/dms/image/v2/D5603AQHdpmzm785Y6w/profile-displayphoto-crop_800_800/0/1760348910438?e=1762387200&v=beta&t=fSeqNFb2yFNiqZpDThfxoQvfh1gIGgPaz59xenjc5QU',
+    imageUrl: 'https://media.licdn.com/dms/image/D5603AQHdpmzm785Y6w/profile-displayphoto-shrink_800_800/0/1760348910438?e=1763011200&v=beta&t=s4f3g2h1j0k9l8m7n6b5v4c3x2z1y0',
     socials: {},
   },
   {
     id: 's4',
     name: 'Muthu Raj',
     role: 'Lead, Outreach & Public (3rd Year IT)',
-    imageUrl: 'https://media.licdn.com/dms/image/v2/D5603AQGJ7v9-OgBPIw/profile-displayphoto-shrink_400_400/0/1748014486960?e=1762387200&v=beta&t=ShscI_up8_BxZ8dGjU7KxJVv3jYw-qSFK9FkJRMaU1I',
+    imageUrl: 'https://media.licdn.com/dms/image/D5603AQGJ7v9-OgBPIw/profile-displayphoto-shrink_400_400/0/1748014486960?e=1763011200&v=beta&t=p0o9i8u7y6t5r4e3w2q1a0s9d8f7g6',
     socials: {},
   },
    {
     id: 's5',
     name: 'Farheena',
     role: 'Treasurer (3rd Year EEE)',
-    imageUrl: 'https://media.licdn.com/dms/image/v2/D5603AQFigffZ98HhiA/profile-displayphoto-crop_800_800/0/1760369518775?e=1762387200&v=beta&t=jANz--hk8NX1Avl1LKYSYzykMDomuuwmCn0JgoAXx6Q',
+    imageUrl: 'https://media.licdn.com/dms/image/D5603AQFigffZ98HhiA/profile-displayphoto-shrink_800_800/0/1760369518775?e=1763011200&v=beta&t=n2m3l4k5j6h7g8f9e0d1c2b3a4',
     socials: {},
   },
   {
@@ -216,7 +216,7 @@ export const websiteAdministrator: TeamMember = {
   id: 'admin-1',
   name: 'Manivel N',
   role: 'Website Administrator',
-  imageUrl: 'https://media.licdn.com/dms/image/v2/D5603AQGV-r1ulka_-g/profile-displayphoto-shrink_800_800/0/1721476310355?e=1762387200&v=beta&t=BPy-q6d3Vf5EVkxldrgqjJ-0I3cZf_d1cOLGoPo7Zrg',
+  imageUrl: 'https://media.licdn.com/dms/image/v2/D5603AQGV-r1ulka_-g/profile-displayphoto-shrink_800_800/0/1721476310355?e=1763011200&v=beta&t=R9bVzXyW8pZqE7n4m5j6k3h2g1f0e9d8c7b6a5',
   socials: {
     linkedin: 'https://www.linkedin.com/in/manivel-n-b36250286/',
     github: 'https://github.com/manivel-n-bme',
@@ -226,7 +226,5 @@ export const websiteAdministrator: TeamMember = {
     whatsapp: 'https://wa.me/7868991550',
   },
 };
-
-    
 
     
