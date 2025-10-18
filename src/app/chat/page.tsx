@@ -19,6 +19,7 @@ export default function ChatPage() {
         router.push('/login');
       } else {
         const userName = authUser.displayName || authUser.email || 'Anonymous';
+        // Use a stable placeholder avatar service instead of the AI one.
         setChatUser({
           name: userName,
           avatarUrl: `https://avatar.vercel.sh/${authUser.uid}`,
