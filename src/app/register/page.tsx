@@ -343,9 +343,9 @@ export default function RegisterPage() {
                           <AlertDialogContent>
                             <AlertDialogHeader>
                               <AlertDialogTitle>Terms and Conditions</AlertDialogTitle>
-                              <AlertDialogDescription>
+                              <AlertDialogDescription asChild>
                                 <div className="text-left text-sm text-muted-foreground">
-                                  By creating an account, you acknowledge and agree to the following:
+                                  <p>By creating an account, you acknowledge and agree to the following:</p>
                                   <ul className="list-disc pl-5 mt-4 space-y-2">
                                     <li>Your personal information, including your name, email, and academic details, will be stored in our database.</li>
                                     <li>All data you submit, such as project proposals and lab access requests, will be viewable and manageable by the website and lab administrators.</li>
