@@ -7,14 +7,40 @@ import { ProjectRequests } from './ProjectRequests';
 import { LabRequests } from './LabRequests';
 import { AssignTask } from './AssignTask';
 import { TaskList } from './TaskList';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
+import { doc, getDoc } from 'firebase/firestore';
 
 export function AdminDashboard() {
   const firestore = useFirestore();
+  const { user } = useUser();
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [isCheckingAdmin, setIsCheckingAdmin] = useState(true);
 
-  const usersQuery = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
+  useEffect(() => {
+    const checkAdmin = async () => {
+      if (user && firestore) {
+        try {
+          const userDocRef = doc(firestore, 'users', user.uid);
+          const userDoc = await getDoc(userDocRef);
+          if (userDoc.exists() && userDoc.data().role === 'admin') {
+            setIsAdmin(true);
+          }
+        } catch (error) {
+          console.error("Error checking admin status:", error);
+        }
+      }
+      setIsCheckingAdmin(false);
+    };
+    checkAdmin();
+  }, [user, firestore]);
+
+  const usersQuery = useMemoFirebase(() => {
+    if (!firestore || !isAdmin) return null;
+    return collection(firestore, 'users');
+  }, [firestore, isAdmin]);
+
   const projectsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'projects') : null, [firestore]);
   const labRequestsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'labAccessRequests') : null, [firestore]);
   const tasksQuery = useMemoFirebase(() => firestore ? collection(firestore, 'tasks') : null, [firestore]);
@@ -37,10 +63,10 @@ export function AdminDashboard() {
   const completedTasksCount = completedTasks?.length ?? 0;
   const totalTasks = tasks?.length ?? 0;
 
-  const activeUsersCount = users?.filter(u => u.isVerified).length ?? 0;
-  const totalUsersCount = users?.length ?? 0;
+  const activeUsersCount = useMemo(() => users?.filter(u => u.isVerified).length ?? 0, [users]);
+  const totalUsersCount = useMemo(() => users?.length ?? 0, [users]);
 
-  const isLoading = !firestore || usersLoading || projectsLoading || labRequestsLoading || tasksLoading;
+  const isLoading = isCheckingAdmin || !firestore || usersLoading || projectsLoading || labRequestsLoading || tasksLoading;
 
   return (
     <div className="space-y-8">
@@ -50,8 +76,8 @@ export function AdminDashboard() {
       </div>
       
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        <StatCard title="Total Users" value={isLoading ? '...' : totalUsersCount} icon={<Users />} />
-        <StatCard title="Active Users" value={isLoading ? '...' : activeUsersCount} icon={<ThumbsUp />} />
+        <StatCard title="Total Users" value={isLoading || !isAdmin ? '...' : totalUsersCount} icon={<Users />} />
+        <StatCard title="Active Users" value={isLoading || !isAdmin ? '...' : activeUsersCount} icon={<ThumbsUp />} />
         <StatCard title="Pending Projects" value={isLoading ? '...' : pendingProjects?.length} icon={<FileText />} />
         <StatCard title="Pending Lab Access" value={isLoading ? '...' : pendingLabRequests?.length} icon={<FlaskConical />} />
       </div>
@@ -75,7 +101,7 @@ export function AdminDashboard() {
         
       <div className="space-y-8">
         <div className="grid gap-4 grid-cols-1 lg:grid-cols-2 items-start">
-          <AssignTask users={users} />
+          <AssignTask users={isAdmin ? users : null} />
           <div className="grid gap-4 grid-cols-2 h-fit">
               <StatCard title="Assigned Tasks" value={isLoading ? '...' : totalTasks} icon={<ListTodo />} />
               <StatCard title="Completed Tasks" value={isLoading ? '...' : completedTasksCount} icon={<CheckCircle className="text-green-500"/>} />
