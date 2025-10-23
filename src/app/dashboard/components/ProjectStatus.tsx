@@ -1,0 +1,66 @@
+
+'use client';
+
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
+import { Badge } from '@/components/ui/badge';
+import { CheckCircle, Clock, XCircle } from 'lucide-react';
+
+interface Project {
+    id: string;
+    title: string;
+    status: 'pending' | 'approved' | 'rejected';
+}
+
+const statusConfig = {
+    pending: { label: 'Pending', icon: <Clock className="h-4 w-4" />, color: 'bg-yellow-500/20 text-yellow-500 border-yellow-500/30' },
+    approved: { label: 'Approved', icon: <CheckCircle className="h-4 w-4" />, color: 'bg-green-500/20 text-green-500 border-green-500/30' },
+    rejected: { label: 'Rejected', icon: <XCircle className="h-4 w-4" />, color: 'bg-red-500/20 text-red-500 border-red-500/30' },
+};
+
+export function ProjectStatus({ userId }: { userId: string }) {
+    const firestore = useFirestore();
+    const projectsQuery = useMemoFirebase(() => {
+        if (!firestore || !userId) return null;
+        return query(collection(firestore, 'projects'), where('submittedBy', '==', userId));
+    }, [firestore, userId]);
+
+    const { data: projects, isLoading } = useCollection<Project>(projectsQuery);
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>My Project Submissions</CardTitle>
+        <CardDescription>Track the status of your submitted projects here.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {isLoading && (
+            <div className="space-y-4">
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-12 w-full" />
+            </div>
+        )}
+        {!isLoading && (!projects || projects.length === 0) && (
+          <div className="text-center py-8 text-muted-foreground">
+            <p>You have not submitted any projects yet.</p>
+          </div>
+        )}
+        {!isLoading && projects && projects.length > 0 && (
+          <ul className="space-y-3">
+            {projects.map((project) => (
+              <li key={project.id} className="flex items-center justify-between rounded-md border p-4">
+                <p className="font-semibold">{project.title}</p>
+                 <Badge className={`flex items-center gap-2 ${statusConfig[project.status].color}`}>
+                    {statusConfig[project.status].icon}
+                    <span>{statusConfig[project.status].label}</span>
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

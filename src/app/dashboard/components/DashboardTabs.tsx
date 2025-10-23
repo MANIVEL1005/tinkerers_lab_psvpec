@@ -7,6 +7,9 @@ import { ProjectSubmissionForm } from './ProjectSubmissionForm';
 import { LabAccessForm } from './LabAccessForm';
 import { AssignedTasks } from './AssignedTasks';
 import { User, FileText, FlaskConical, ClipboardCheck } from 'lucide-react';
+import { ProjectStatus } from './ProjectStatus';
+import { LabAccessStatus } from './LabAccessStatus';
+import { Separator } from '@/components/ui/separator';
 
 interface DashboardTabsProps {
     userId: string;
@@ -22,11 +25,11 @@ export function DashboardTabs({ userId }: DashboardTabsProps) {
         </TabsTrigger>
         <TabsTrigger value="projects" className="py-2">
           <FileText className="mr-2 h-4 w-4" />
-          Submit Project
+          Projects
         </TabsTrigger>
         <TabsTrigger value="lab-access" className="py-2">
           <FlaskConical className="mr-2 h-4 w-4" />
-          Request Lab Access
+          Lab Access
         </TabsTrigger>
         <TabsTrigger value="tasks" className="py-2">
           <ClipboardCheck className="mr-2 h-4 w-4" />
@@ -36,11 +39,15 @@ export function DashboardTabs({ userId }: DashboardTabsProps) {
       <TabsContent value="profile" className="mt-6">
         <ProfileCard userId={userId} />
       </TabsContent>
-      <TabsContent value="projects" className="mt-6">
+      <TabsContent value="projects" className="mt-6 space-y-8">
         <ProjectSubmissionForm userId={userId} />
+        <Separator />
+        <ProjectStatus userId={userId} />
       </TabsContent>
-      <TabsContent value="lab-access" className="mt-6">
+      <TabsContent value="lab-access" className="mt-6 space-y-8">
         <LabAccessForm userId={userId} />
+        <Separator />
+        <LabAccessStatus userId={userId} />
       </TabsContent>
       <TabsContent value="tasks" className="mt-6">
         <AssignedTasks userId={userId} />
