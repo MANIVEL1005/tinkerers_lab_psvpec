@@ -43,10 +43,7 @@ function AdminLoginComponent() {
 
   useEffect(() => {
     const checkAdminAndRedirect = async () => {
-      if (isUserLoading || !firestore) {
-        return;
-      }
-      if (!user) {
+      if (isUserLoading || !firestore || !user) {
         setIsCheckingUser(false);
         return;
       }
@@ -68,14 +65,15 @@ function AdminLoginComponent() {
       }
 
       if (userIsAdmin) {
-        router.push('/admin');
+        const from = searchParams.get('from') || '/admin';
+        router.push(from);
       } else {
         setIsCheckingUser(false);
       }
     };
 
     checkAdminAndRedirect();
-  }, [user, isUserLoading, firestore, router]);
+  }, [user, isUserLoading, firestore, router, searchParams]);
 
 
   const form = useForm<UserFormValue>({

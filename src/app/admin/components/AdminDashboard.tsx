@@ -13,8 +13,6 @@ import { collection } from 'firebase/firestore';
 export function AdminDashboard() {
   const firestore = useFirestore();
 
-  // These queries are now safe because the parent page (`AdminPage`)
-  // guarantees that this component only renders for admins.
   const usersQuery = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
   const projectsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'projects') : null, [firestore]);
   const labRequestsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'labAccessRequests') : null, [firestore]);

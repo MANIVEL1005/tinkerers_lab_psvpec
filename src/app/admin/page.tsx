@@ -8,7 +8,7 @@ import { Loader2 } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 
-// Lazily load the AdminDashboard component
+// Lazily load the AdminDashboard component. It will only be imported by the browser if isAdmin becomes true.
 const AdminDashboard = lazy(() =>
   import('./components/AdminDashboard').then(module => ({ default: module.AdminDashboard }))
 );
@@ -21,52 +21,55 @@ export default function AdminPage() {
   const { toast } = useToast();
 
   useEffect(() => {
+    // Wait until authentication is resolved and firestore is available.
     if (isUserLoading || !firestore) {
-      return; // Wait for user and firestore to be available
+      return;
     }
 
+    // If no user is logged in, redirect to the admin login page.
     if (!user) {
-      router.push('/admin/login');
+      router.push('/admin/login?from=/admin');
       return;
     }
 
     const checkAdminStatus = async () => {
+      let userIsAdmin = false;
       try {
-        // 1. Check custom claims first for efficiency.
+        // 1. Check for custom 'admin' claim for efficiency.
         const idTokenResult = await user.getIdTokenResult();
         if (idTokenResult.claims.admin === true) {
-          setIsAdmin(true);
-          return;
-        }
-
-        // 2. Fallback to checking Firestore document role.
-        const userDocRef = doc(firestore, 'users', user.uid);
-        const userDoc = await getDoc(userDocRef);
-        if (userDoc.exists() && userDoc.data().role === 'admin') {
-          setIsAdmin(true);
+          userIsAdmin = true;
         } else {
-          setIsAdmin(false);
+          // 2. Fallback to checking the user's document in Firestore.
+          const userDocRef = doc(firestore, 'users', user.uid);
+          const userDoc = await getDoc(userDocRef);
+          if (userDoc.exists() && userDoc.data().role === 'admin') {
+            userIsAdmin = true;
+          }
         }
       } catch (error) {
         console.error("Error checking admin status:", error);
-        setIsAdmin(false);
+        userIsAdmin = false;
       }
+
+      // If the user is not an admin, show an error and redirect.
+      if (!userIsAdmin) {
+        toast({
+          title: 'Access Denied',
+          description: 'You do not have permission to view this page.',
+          variant: 'destructive',
+        });
+        router.push('/dashboard');
+      }
+      
+      // Set the final admin status. This will trigger the conditional rendering.
+      setIsAdmin(userIsAdmin);
     };
 
     checkAdminStatus();
-  }, [user, isUserLoading, firestore, router]);
+  }, [user, isUserLoading, firestore, router, toast]);
 
-  useEffect(() => {
-    if (isAdmin === false) {
-      toast({
-        title: 'Access Denied',
-        description: 'You do not have permission to view this page.',
-        variant: 'destructive',
-      });
-      router.push('/dashboard'); // Redirect non-admins
-    }
-  }, [isAdmin, router, toast]);
-
+  // While checking permissions, show a loading indicator.
   if (isAdmin === null || isUserLoading) {
     return (
       <div className="flex h-screen items-center justify-center">
@@ -76,6 +79,7 @@ export default function AdminPage() {
     );
   }
 
+  // Only if the user is confirmed as an admin, render the dashboard.
   if (isAdmin) {
     return (
       <div className="container mx-auto px-4 py-12">
@@ -91,7 +95,7 @@ export default function AdminPage() {
     );
   }
 
-  // Fallback for non-admin users while redirecting
+  // This fallback will be shown briefly while a non-admin is being redirected.
   return (
     <div className="flex h-screen items-center justify-center">
       <p className="text-muted-foreground">Access Denied. Redirecting...</p>
