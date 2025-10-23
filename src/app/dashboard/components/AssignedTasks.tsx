@@ -1,10 +1,9 @@
-
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where, doc, updateDoc } from 'firebase/firestore';
+import { collection, query, where, doc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
@@ -40,7 +39,11 @@ export function AssignedTasks({ userId }: { userId: string }) {
 
         const newStatus = currentStatus === 'pending' ? 'completed' : 'pending';
         const taskDocRef = doc(firestore, 'tasks', taskId);
-        const updateData = { status: newStatus };
+        
+        const updateData: { status: string; completedAt?: any } = { status: newStatus };
+        if (newStatus === 'completed') {
+            updateData.completedAt = serverTimestamp();
+        }
 
         updateDoc(taskDocRef, updateData)
             .then(() => {

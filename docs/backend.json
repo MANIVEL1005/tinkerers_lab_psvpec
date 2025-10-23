@@ -166,6 +166,11 @@
             "pending",
             "completed"
           ]
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the task was marked as completed."
         }
       },
       "required": [

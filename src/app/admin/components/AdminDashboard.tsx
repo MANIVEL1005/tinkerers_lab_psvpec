@@ -7,9 +7,10 @@ import { LabRequests } from './LabRequests';
 import { AssignTask } from './AssignTask';
 import { TaskList } from './TaskList';
 import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
+import { collection, query, where, Timestamp } from 'firebase/firestore';
 import { useMemo, useState, useEffect } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
+import { subDays } from 'date-fns';
 
 export function AdminDashboard() {
   const firestore = useFirestore();
@@ -80,7 +81,16 @@ export function AdminDashboard() {
   const rejectedLabRequestsCount = useMemo(() => labRequests.filter(r => r.status === 'rejected').length, [labRequests]);
   
   const pendingTasks = useMemo(() => tasks.filter(t => t.status === 'pending'), [tasks]);
-  const completedTasks = useMemo(() => tasks.filter(t => t.status === 'completed'), [tasks]);
+  const completedTasks = useMemo(() => {
+    const threeDaysAgo = subDays(new Date(), 3);
+    return tasks.filter(t => {
+        if (t.status !== 'completed') return false;
+        // The completedAt could be a Firestore Timestamp or a server-generated date string
+        const completedDate = t.completedAt instanceof Timestamp ? t.completedAt.toDate() : new Date(t.completedAt);
+        return completedDate >= threeDaysAgo;
+    });
+  }, [tasks]);
+
   const completedTasksCount = completedTasks.length;
   const totalTasks = tasks.length;
 
