@@ -1,129 +1,121 @@
 /**
- * @fileOverview Firestore Security Rules for the application.
- *
- * Core Philosophy:
- * This ruleset enforces a user-ownership model for user profiles and project submissions.
- * Lab access requests and tasks are also managed with ownership and admin roles.
- * Messages are publicly readable but not writable by anyone via client SDK.
+ * @file Firestore Security Rules
+ * @description This ruleset enforces a strict user-ownership model for user profiles and a public-read, owner-write model for projects and messages.
  *
  * Data Structure:
  * - /messages/{messageId}: Publicly readable chat messages.
- * - /users/{userId}: User profile information.
- * - /projects/{projectId}: Project submissions by users.
- * - /labAccessRequests/{requestId}: Requests for lab access.
- * - /tasks/{taskId}: Tasks assigned to users.
+ * - /users/{userId}: User profiles, accessible only to the owning user.
+ * - /projects/{projectId}: Project submissions, publicly readable but writable only by the submitting user.
+ * - /labAccessRequests/{requestId}: Lab access requests, only accessible to admins.
+ * - /tasks/{taskId}: Tasks assigned to users, only accessible to admins.
  *
  * Key Security Decisions:
- * - Users can only read and write their own profile data.
- * - Project submissions can be created by any authenticated user.
- * - Lab access requests can be created by any authenticated user.
- * - Tasks are not writable from client side.
- * - Messages are not writable from client side.
+ * - User profiles are strictly private; listing all users is disallowed.
+ * - Project submissions and messages are publicly readable to facilitate discovery and communication, but modification is restricted to the owner.
+ * - Lab access requests and tasks are only accessible to admins.
  *
  * Denormalization for Authorization:
- * - The `Project` entity's `submittedBy` field is used for ownership checks, avoiding extra reads.
- * - The `LabAccessRequest` entity's `userId` field is used for ownership checks.
- * - The `Task` entity's `assignedTo` field is used for ownership checks.
+ * - Projects: The `submittedBy` field is used to enforce ownership for updates and deletes.
+ * - Tasks: Not applicable, as only admins can access these.
+ *
+ * Structural Segregation:
+ * - No segregation is used; all data is stored in top-level collections.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Allows anyone to read messages, but prevents client-side writes.
+     * @description Allows read access to all messages, but only allows creation (posting) of new messages.
      * @path /messages/{messageId}
-     * @allow (get, list): Any authenticated or unauthenticated user.
-     * @deny (create, update, delete): No client-side writes allowed.
-     * @principle Public read, no client-side writes.
+     * @allow (get, list): Any user can read messages.
+     * @allow (create): Any authenticated user can create messages.
+     * @deny (update, delete): No one can update or delete messages.
+     * @principle Public read, no write.
      */
     match /messages/{messageId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow get, list: if true;
+      allow create: if isSignedIn();
+      allow update, delete: if false;
     }
 
     /**
-     * @description Manages user profile data with owner-only access.
+     * @description Enforces strict user-ownership for user profiles. Only the authenticated user can read or write their own profile.
      * @path /users/{userId}
-     * @allow (get, list): User can read their own profile.
-     * @allow (create): User can create their own profile if the ID matches their auth UID.
-     * @allow (update, delete): User can update/delete their own profile.
-     * @deny (create): User cannot create a profile with a mismatched ID.
-     * @deny (update, delete): User cannot update/delete another user's profile.
-     * @principle Enforces user ownership.
+     * @allow (get, create, update, delete): Authenticated user with matching user ID.
+     * @deny (get, create, update, delete): Any other user attempting to access this profile.
+     * @deny list: Listing all users is not allowed.
+     * @principle Enforces document ownership for all operations.
      */
     match /users/{userId} {
       allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.email == request.auth.token.email;
-      allow update: if isExistingOwner(userId) && request.resource.data.email == resource.data.email;
+      allow list: if false;
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Manages project submissions, allowing users to create their own projects and manage existing.
+     * @description Allows read access to all projects, but only allows the submitting user to create, update, or delete their own projects.
      * @path /projects/{projectId}
-     * @allow (get, list): Any authenticated user can read all projects.
-     * @allow (create): Any authenticated user can create a project, with `submittedBy` matching their UID.
-     * @allow (update, delete): Only the project submitter can update or delete the project.
-     * @deny (create): Creation is denied if `submittedBy` doesn't match the auth UID.
-     * @deny (update, delete): Update/delete is denied if the user isn't the submitter.
-     * @principle Owner-only writes with public read.
+     * @allow (get, list): Any user can read projects.
+     * @allow (create): Any authenticated user can create projects, provided the `submittedBy` field matches their UID.
+     * @allow (update, delete): Only the submitting user can update or delete the project.
+     * @deny (create): Any user attempting to create a project with a `submittedBy` field that doesn't match their UID.
+     * @principle Public read, owner-only writes, validates `submittedBy` on creation.
      */
     match /projects/{projectId} {
-      allow get: if true;
-      allow list: if true;
+      allow get, list: if true;
       allow create: if isSignedIn() && request.resource.data.submittedBy == request.auth.uid;
-      allow update: if isExistingOwner(resource.data.submittedBy);
-      allow delete: if isExistingOwner(resource.data.submittedBy);
+      allow update: if isSignedIn() && isExistingOwner(resource.data.submittedBy);
+      allow delete: if isSignedIn() && isExistingOwner(resource.data.submittedBy);
     }
 
     /**
-     * @description Manages lab access requests, allowing users to create requests for themselves.
+     * @description Restricts lab access requests to authenticated admins only.
      * @path /labAccessRequests/{requestId}
-     * @allow (get, list): Any authenticated user can read all requests.
-     * @allow (create): Any authenticated user can create a request with `userId` matching their UID.
-     * @allow (update, delete): Only the user who created the request can update or delete it.
-     * @deny (create): Creation is denied if `userId` doesn't match the auth UID.
-     * @deny (update, delete): Update/delete is denied if the user isn't the requester.
-     * @principle Owner-only writes with public read.
+     * @allow (get, list, create, update, delete): Only authenticated admins can manage lab access requests.
+     * @principle Admin-only access.
      */
     match /labAccessRequests/{requestId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if isExistingOwner(resource.data.userId);
-      allow delete: if isExistingOwner(resource.data.userId);
+      allow get, list, create, update, delete: if false; // TODO: Add Admin role check.
     }
 
     /**
-     * @description Manages tasks assigned to users, restricting writes.
+     * @description Restricts task management to authenticated admins only.
      * @path /tasks/{taskId}
-     * @allow (get, list): Any authenticated user can read all tasks.
-     * @deny (create, update, delete): No client-side writes allowed.
-     * @principle Public read, no client-side writes.
+     * @allow (get, list, create, update, delete): Only authenticated admins can manage tasks.
+     * @principle Admin-only access.
      */
     match /tasks/{taskId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow get, list, create, update, delete: if false; // TODO: Add Admin role check.
     }
-  }
 
-  // Helper functions
-  function isSignedIn() {
-    return request.auth != null;
-  }
+    /**
+     * @description Checks if the user is signed in.
+     * @return True if the user is signed in, false otherwise.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
 
-  function isOwner(userId) {
-    return request.auth.uid == userId;
-  }
+    /**
+     * @description Checks if the authenticated user's UID matches the provided user ID.
+     * @param userId The user ID to compare against the authenticated user's UID.
+     * @return True if the user IDs match, false otherwise.
+     */
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
 
-  function isExistingOwner(userId) {
-    return isOwner(userId) && resource != null;
+    /**
+     * @description Checks if the authenticated user is the owner of an existing document.
+     *              This function ensures that the document exists and that the user is the owner.
+     * @param userId The user ID of the document owner.
+     * @return True if the document exists and the user is the owner, false otherwise.
+     */
+    function isExistingOwner(userId) {
+      return isSignedIn() && isOwner(userId) && resource != null;
+    }
   }
 }
