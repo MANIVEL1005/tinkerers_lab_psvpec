@@ -23,6 +23,7 @@ const statusConfig = {
 
 export function LabAccessStatus({ userId }: { userId: string }) {
     const firestore = useFirestore();
+    
     const requestsQuery = useMemoFirebase(() => {
         if (!firestore || !userId) return null;
         return query(collection(firestore, 'labAccessRequests'), where('userId', '==', userId));
