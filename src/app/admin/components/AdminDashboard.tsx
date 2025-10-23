@@ -32,17 +32,17 @@ export function AdminDashboard() {
         } catch (error) {
           console.error("Error checking admin status:", error);
           setIsAdmin(false);
+        } finally {
+            setIsCheckingAdmin(false);
         }
-      } else if (!user) {
-        setIsAdmin(false);
+      } else {
+         setIsCheckingAdmin(false);
       }
-      setIsCheckingAdmin(false);
     };
     checkAdmin();
   }, [user, firestore]);
 
   const usersQuery = useMemoFirebase(() => {
-    // CRITICAL: Only fetch users if the current user is an admin.
     if (!firestore || !isAdmin) return null;
     return collection(firestore, 'users');
   }, [firestore, isAdmin]);
