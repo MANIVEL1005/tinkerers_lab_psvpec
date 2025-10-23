@@ -57,31 +57,38 @@ export function AssignTask({ users }: AssignTaskProps) {
         });
 
         // Send email notification
-        await sendTaskEmail({
-            email: selectedUser.email,
-            taskDescription: description,
-        });
+        try {
+          await sendTaskEmail({
+              email: selectedUser.email,
+              taskDescription: description,
+          });
 
-        toast({
-            title: "Email Sent!",
-            description: `An email notification has been sent to ${selectedUser.name}.`
-        });
+          toast({
+              title: "Email Sent!",
+              description: `An email notification has been sent to ${selectedUser.name}.`
+          });
+        } catch (emailError) {
+          console.error("Failed to send email:", emailError);
+          toast({
+            title: "Email Failed",
+            description: "Task was assigned, but the email notification could not be sent.",
+            variant: "destructive",
+          });
+        }
 
         setDescription('');
         setSelectedUserId('');
 
     } catch (serverError: any) {
-        if (serverError instanceof FirestorePermissionError) {
-             const permissionError = new FirestorePermissionError({
-                path: 'tasks',
-                operation: 'create',
-                requestResourceData: taskData,
-            });
-            errorEmitter.emit('permission-error', permissionError);
-        }
+        const permissionError = new FirestorePermissionError({
+            path: 'tasks',
+            operation: 'create',
+            requestResourceData: taskData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
         toast({
             title: "Error",
-            description: serverError.message || "Could not assign task or send email. Please try again.",
+            description: serverError.message || "Could not assign task. Please check permissions and try again.",
             variant: "destructive"
         });
     } finally {

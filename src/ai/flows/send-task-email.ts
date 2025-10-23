@@ -17,7 +17,7 @@ const SendTaskEmailInputSchema = z.object({
   taskDescription: z.string().describe('The description of the assigned task.'),
 });
 
-export type SendTaskEmailInput = z.infer<typeof SendTaskEmailInputSchema>;
+type SendTaskEmailInput = z.infer<typeof SendTaskEmailInputSchema>;
 
 export async function sendTaskEmail(input: SendTaskEmailInput): Promise<void> {
     const sendTaskEmailFlow = ai.defineFlow(
