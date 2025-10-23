@@ -43,8 +43,13 @@ export default function AdminLoginPage() {
         const checkAdminAndRedirect = async () => {
             const userDocRef = doc(firestore, 'users', user.uid);
             const userDoc = await getDoc(userDocRef);
-            const idTokenResult = await user.getIdTokenResult();
-            const userIsAdmin = !!idTokenResult.claims.admin || (userDoc.exists() && userDoc.data().role === 'admin');
+            let userIsAdmin = false;
+            if (userDoc.exists() && userDoc.data().role === 'admin') {
+                userIsAdmin = true;
+            } else {
+              const idTokenResult = await user.getIdTokenResult();
+              userIsAdmin = !!idTokenResult.claims.admin;
+            }
 
             if (userIsAdmin) {
                 router.push('/admin');
@@ -74,9 +79,14 @@ export default function AdminLoginPage() {
       
       const userDocRef = doc(firestore, "users", loggedInUser.uid);
       const userDoc = await getDoc(userDocRef);
-      const idTokenResult = await loggedInUser.getIdTokenResult();
-      
-      const userIsAdmin = !!idTokenResult.claims.admin || (userDoc.exists() && userDoc.data().role === 'admin');
+
+      let userIsAdmin = false;
+      if (userDoc.exists() && userDoc.data().role === 'admin') {
+          userIsAdmin = true;
+      } else {
+        const idTokenResult = await loggedInUser.getIdTokenResult();
+        userIsAdmin = !!idTokenResult.claims.admin;
+      }
 
       if (userIsAdmin) {
         toast({
