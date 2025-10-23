@@ -13,7 +13,8 @@ import { collection } from 'firebase/firestore';
 export function AdminDashboard() {
   const firestore = useFirestore();
 
-  // For admins, we query all data. The parent component (`AdminPage`) ensures this only renders for admins.
+  // These queries will only run because the parent component (`AdminPage`)
+  // has already verified that the user is an admin.
   const usersQuery = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
   const projectsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'projects') : null, [firestore]);
   const labRequestsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'labAccessRequests') : null, [firestore]);

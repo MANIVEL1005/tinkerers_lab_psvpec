@@ -40,26 +40,32 @@ export default function AdminLoginPage() {
 
   useEffect(() => {
     if (user && firestore) {
-        const checkAdminAndRedirect = async () => {
+      const checkAdminAndRedirect = async () => {
+        // 1. Check custom claims first.
+        let userIsAdmin = false;
+        try {
+          const idTokenResult = await user.getIdTokenResult();
+          if (idTokenResult.claims.admin === true) {
+            userIsAdmin = true;
+          }
+        } catch (error) {
+          console.error("Error getting ID token result:", error);
+        }
+        
+        // 2. Fallback to firestore role
+        if (!userIsAdmin) {
             const userDocRef = doc(firestore, 'users', user.uid);
             const userDoc = await getDoc(userDocRef);
-            let userIsAdmin = false;
             if (userDoc.exists() && userDoc.data().role === 'admin') {
                 userIsAdmin = true;
-            } else {
-              try {
-                const idTokenResult = await user.getIdTokenResult();
-                userIsAdmin = !!idTokenResult.claims.admin;
-              } catch (error) {
-                console.error("Error getting ID token result:", error);
-              }
             }
+        }
 
-            if (userIsAdmin) {
-                router.push('/admin');
-            }
-        };
-        checkAdminAndRedirect();
+        if (userIsAdmin) {
+          router.push('/admin');
+        }
+      };
+      checkAdminAndRedirect();
     }
   }, [user, firestore, router]);
 
@@ -73,41 +79,46 @@ export default function AdminLoginPage() {
 
   const onSubmit = async (data: UserFormValue) => {
     if (!auth || !firestore) {
-        toast({ title: "Error", description: "Firebase not initialized. Please try again.", variant: "destructive" });
-        return;
+      toast({ title: "Error", description: "Firebase not initialized. Please try again.", variant: "destructive" });
+      return;
     }
     setIsLoading(true);
     try {
       const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
       const loggedInUser = userCredential.user;
       
-      const userDocRef = doc(firestore, "users", loggedInUser.uid);
-      const userDoc = await getDoc(userDocRef);
-
       let userIsAdmin = false;
-      if (userDoc.exists() && userDoc.data().role === 'admin') {
+       // 1. Check custom claims first.
+      try {
+        const idTokenResult = await loggedInUser.getIdTokenResult();
+        if (idTokenResult.claims.admin === true) {
           userIsAdmin = true;
-      } else {
-        try {
-          const idTokenResult = await loggedInUser.getIdTokenResult();
-          userIsAdmin = !!idTokenResult.claims.admin;
-        } catch (error) {
-           console.error("Error getting ID token result during login:", error);
+        }
+      } catch (error) {
+         console.error("Error getting ID token result during login:", error);
+      }
+
+      // 2. Fallback to firestore role
+      if (!userIsAdmin) {
+        const userDocRef = doc(firestore, "users", loggedInUser.uid);
+        const userDoc = await getDoc(userDocRef);
+        if (userDoc.exists() && userDoc.data().role === 'admin') {
+            userIsAdmin = true;
         }
       }
 
       if (userIsAdmin) {
         toast({
-            title: 'Admin Login Successful!',
-            description: "Welcome back, administrator.",
+          title: 'Admin Login Successful!',
+          description: "Welcome back, administrator.",
         });
         router.push('/admin');
       } else {
         await auth.signOut();
         toast({
-            title: 'Login Failed',
-            description: 'You do not have administrative privileges.',
-            variant: 'destructive',
+          title: 'Login Failed',
+          description: 'You do not have administrative privileges.',
+          variant: 'destructive',
         });
       }
       
@@ -127,7 +138,7 @@ export default function AdminLoginPage() {
     }
   };
 
-  if (isUserLoading) {
+  if (isUserLoading || user) { // Also show loader if user object exists while we check admin status
       return (
          <div className="flex h-screen items-center justify-center">
             <Loader2 className="h-16 w-16 animate-spin text-primary" />
