@@ -32,12 +32,10 @@ export default function AdminPage() {
     const checkAdminStatus = async () => {
       let userIsAdmin = false;
       try {
-        // First, check for custom claim
         const idTokenResult = await user.getIdTokenResult();
         if (idTokenResult.claims.admin === true) {
           userIsAdmin = true;
         } else {
-          // As a fallback, check the user's document in Firestore
           const userDocRef = doc(firestore, 'users', user.uid);
           const userDoc = await getDoc(userDocRef);
           if (userDoc.exists() && userDoc.data().role === 'admin') {
