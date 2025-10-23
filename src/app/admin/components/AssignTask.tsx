@@ -12,10 +12,12 @@ import { useFirestore } from '@/firebase';
 import { addDoc, collection } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { sendTaskEmail } from '@/ai/flows/send-task-email';
 
 interface User {
     id: string;
     name: string;
+    email: string;
 }
 
 interface AssignTaskProps {
@@ -24,12 +26,13 @@ interface AssignTaskProps {
 
 export function AssignTask({ users }: AssignTaskProps) {
   const [description, setDescription] = useState('');
-  const [selectedUser, setSelectedUser] = useState('');
+  const [selectedUserId, setSelectedUserId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const firestore = useFirestore();
 
   const handleSubmit = async () => {
+    const selectedUser = users?.find(u => u.id === selectedUserId);
     if (!firestore || !description || !selectedUser) {
         toast({
             title: "Incomplete Information",
@@ -41,51 +44,65 @@ export function AssignTask({ users }: AssignTaskProps) {
     setIsLoading(true);
     const taskData = {
         description,
-        assignedTo: selectedUser,
+        assignedTo: selectedUser.id,
         status: 'pending'
     };
 
-    addDoc(collection(firestore, 'tasks'), taskData)
-      .then(() => {
+    try {
+        await addDoc(collection(firestore, 'tasks'), taskData);
+
         toast({
             title: "Task Assigned!",
             description: "The task has been assigned to the user."
         });
-        setDescription('');
-        setSelectedUser('');
-      })
-      .catch((serverError) => {
-        const permissionError = new FirestorePermissionError({
-          path: 'tasks',
-          operation: 'create',
-          requestResourceData: taskData,
+
+        // Send email notification
+        await sendTaskEmail({
+            email: selectedUser.email,
+            taskDescription: description,
         });
-        errorEmitter.emit('permission-error', permissionError);
+
+        toast({
+            title: "Email Sent!",
+            description: `An email notification has been sent to ${selectedUser.name}.`
+        });
+
+        setDescription('');
+        setSelectedUserId('');
+
+    } catch (serverError: any) {
+        if (serverError instanceof FirestorePermissionError) {
+             const permissionError = new FirestorePermissionError({
+                path: 'tasks',
+                operation: 'create',
+                requestResourceData: taskData,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        }
         toast({
             title: "Error",
-            description: "Could not assign task. Please try again.",
+            description: serverError.message || "Could not assign task or send email. Please try again.",
             variant: "destructive"
         });
-      })
-      .finally(() => {
+    } finally {
         setIsLoading(false);
-      });
+    }
   };
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Assign a Task</CardTitle>
-        <CardDescription>Assign a new task to a specific user.</CardDescription>
+        <CardDescription>Assign a new task to a specific user. They will be notified via email.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <Select value={selectedUser} onValueChange={setSelectedUser}>
+        <Select value={selectedUserId} onValueChange={setSelectedUserId}>
           <SelectTrigger>
             <SelectValue placeholder="Select a user..." />
           </SelectTrigger>
           <SelectContent>
             {users ? users.map(user => (
-              <SelectItem key={user.id} value={user.id}>{user.name}</SelectItem>
+              <SelectItem key={user.id} value={user.id}>{user.name} ({user.email})</SelectItem>
             )) : <SelectItem value="loading" disabled>Loading users...</SelectItem>}
           </SelectContent>
         </Select>
@@ -97,9 +114,9 @@ export function AssignTask({ users }: AssignTaskProps) {
           className="min-h-[100px]"
         />
 
-        <Button onClick={handleSubmit} disabled={isLoading || !description || !selectedUser}>
+        <Button onClick={handleSubmit} disabled={isLoading || !description || !selectedUserId}>
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Assign Task
+          Assign Task & Notify
         </Button>
       </CardContent>
     </Card>
