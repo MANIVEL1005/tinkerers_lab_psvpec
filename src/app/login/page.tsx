@@ -126,7 +126,6 @@ export default function LoginPage() {
      return (
         <div className="flex h-screen items-center justify-center">
             <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary" />
-            <p className="mt-4 text-muted-foreground">Redirecting to dashboard...</p>
         </div>
       );
   }

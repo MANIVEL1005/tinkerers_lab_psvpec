@@ -43,7 +43,17 @@ function AdminLoginComponent() {
 
   useEffect(() => {
     const checkAdminAndRedirect = async () => {
-      if (isUserLoading || !firestore || !user) {
+      // Don't run this check if auth is still loading or if firestore isn't ready.
+      if (isUserLoading || !firestore) {
+         // If user is not loading but there is no user, we can stop checking.
+        if(!isUserLoading && !user) {
+            setIsCheckingUser(false);
+        }
+        return;
+      }
+
+      // If there is no user, stop checking and let the login form render.
+      if (!user) {
         setIsCheckingUser(false);
         return;
       }
@@ -68,6 +78,8 @@ function AdminLoginComponent() {
         const from = searchParams.get('from') || '/admin';
         router.push(from);
       } else {
+        // If the logged-in user is not an admin, let the login form show.
+        // They can then log in with an admin account.
         setIsCheckingUser(false);
       }
     };
