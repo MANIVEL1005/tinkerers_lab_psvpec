@@ -83,7 +83,7 @@ export function AdminDashboard() {
   const activeUsersCount = useMemo(() => users?.filter(u => u.isVerified).length ?? 0, [users]);
   const totalUsersCount = useMemo(() => users?.length ?? 0, [users]);
 
-  const isLoading = isCheckingAdmin || usersLoading || projectsLoading || labRequestsLoading || tasksLoading;
+  const isLoading = isCheckingAdmin || (isAdmin && (usersLoading || projectsLoading || labRequestsLoading || tasksLoading));
 
   if (isCheckingAdmin) {
      return (
