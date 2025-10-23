@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useFirestore } from '@/firebase';
+import { useFirestore, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { addDoc, collection } from 'firebase/firestore';
 
 
@@ -37,28 +37,36 @@ export function ProjectSubmissionForm({ userId }: { userId: string }) {
     if (!firestore) return;
     setIsLoading(true);
 
-    try {
-      await addDoc(collection(firestore, 'projects'), {
+    const projectData = {
         ...data,
         submittedBy: userId,
         status: 'pending',
+    };
+
+    addDoc(collection(firestore, 'projects'), projectData)
+      .then(() => {
+        toast({
+          title: 'Submission Received!',
+          description: 'Your project has been submitted for review.',
+        });
+        form.reset();
+      })
+      .catch((error) => {
+        const permissionError = new FirestorePermissionError({
+            path: 'projects',
+            operation: 'create',
+            requestResourceData: projectData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+        toast({
+          title: 'Submission Failed',
+          description: 'An error occurred while submitting your project. Please try again.',
+          variant: 'destructive',
+        });
+      })
+      .finally(() => {
+        setIsLoading(false);
       });
-      
-      toast({
-        title: 'Submission Received!',
-        description: 'Your project has been submitted for review.',
-      });
-      form.reset();
-    } catch (error) {
-      console.error("Error submitting project: ", error);
-      toast({
-        title: 'Submission Failed',
-        description: 'An error occurred while submitting your project. Please try again.',
-        variant: 'destructive',
-      });
-    } finally {
-      setIsLoading(false);
-    }
   };
 
   return (

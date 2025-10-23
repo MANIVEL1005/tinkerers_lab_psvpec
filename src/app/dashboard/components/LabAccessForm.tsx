@@ -11,7 +11,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Textarea } from '@/components/ui/textarea';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useFirestore } from '@/firebase';
+import { useFirestore, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { addDoc, collection } from 'firebase/firestore';
 
 const formSchema = z.object({
@@ -33,29 +33,37 @@ export function LabAccessForm({ userId }: { userId: string }) {
   const onSubmit = async (data: LabAccessFormValue) => {
     if (!firestore) return;
     setIsLoading(true);
-    
-    try {
-      await addDoc(collection(firestore, 'labAccessRequests'), {
+
+    const requestData = {
         ...data,
         userId,
         status: 'pending',
+    };
+    
+    addDoc(collection(firestore, 'labAccessRequests'), requestData)
+      .then(() => {
+        toast({
+          title: 'Request Sent!',
+          description: 'Your request for lab access has been submitted.',
+        });
+        form.reset();
+      })
+      .catch((error) => {
+        const permissionError = new FirestorePermissionError({
+          path: 'labAccessRequests',
+          operation: 'create',
+          requestResourceData: requestData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+        toast({
+          title: 'Submission Failed',
+          description: 'An error occurred while submitting your request. Please try again.',
+          variant: 'destructive',
+        });
+      })
+      .finally(() => {
+        setIsLoading(false);
       });
-      
-      toast({
-        title: 'Request Sent!',
-        description: 'Your request for lab access has been submitted.',
-      });
-      form.reset();
-    } catch (error) {
-      console.error("Error submitting lab access request: ", error);
-      toast({
-        title: 'Submission Failed',
-        description: 'An error occurred while submitting your request. Please try again.',
-        variant: 'destructive',
-      });
-    } finally {
-      setIsLoading(false);
-    }
   };
 
   return (

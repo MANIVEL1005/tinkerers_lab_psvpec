@@ -10,6 +10,8 @@ import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useFirestore } from '@/firebase';
 import { addDoc, collection } from 'firebase/firestore';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 interface User {
     id: string;
@@ -37,29 +39,37 @@ export function AssignTask({ users }: AssignTaskProps) {
         return;
     }
     setIsLoading(true);
+    const taskData = {
+        description,
+        assignedTo: selectedUser,
+        status: 'pending'
+    };
 
-    try {
-        await addDoc(collection(firestore, 'tasks'), {
-            description,
-            assignedTo: selectedUser,
-            status: 'pending'
-        });
+    addDoc(collection(firestore, 'tasks'), taskData)
+      .then(() => {
         toast({
             title: "Task Assigned!",
             description: "The task has been assigned to the user."
         });
         setDescription('');
         setSelectedUser('');
-    } catch (error) {
-        console.error("Error assigning task:", error);
+      })
+      .catch((serverError) => {
+        const permissionError = new FirestorePermissionError({
+          path: 'tasks',
+          operation: 'create',
+          requestResourceData: taskData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
         toast({
             title: "Error",
             description: "Could not assign task. Please try again.",
             variant: "destructive"
         });
-    } finally {
+      })
+      .finally(() => {
         setIsLoading(false);
-    }
+      });
   };
 
   return (

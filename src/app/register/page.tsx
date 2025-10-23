@@ -26,11 +26,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { useToast } from '@/hooks/use-toast';
 import { createUserWithEmailAndPassword, sendEmailVerification } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
-import { useAuth, useFirestore } from '@/firebase';
+import { useAuth, useFirestore, setDocumentNonBlocking } from '@/firebase';
 import { Loader2 } from 'lucide-react';
 import Link from 'next/link';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
 
 const formSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -103,14 +101,8 @@ export default function RegisterPage() {
       
       const userDocRef = doc(firestore, 'users', user.uid);
       
-      setDoc(userDocRef, userData).catch(serverError => {
-        const permissionError = new FirestorePermissionError({
-          path: userDocRef.path,
-          operation: 'create',
-          requestResourceData: userData,
-        });
-        errorEmitter.emit('permission-error', permissionError);
-      });
+      // Use non-blocking setDoc
+      setDocumentNonBlocking(userDocRef, userData, { merge: false });
 
       await sendEmailVerification(user, {
         url: `${window.location.origin}/login`,
