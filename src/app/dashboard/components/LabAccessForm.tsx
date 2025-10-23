@@ -11,8 +11,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Textarea } from '@/components/ui/textarea';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useFirestore, errorEmitter, FirestorePermissionError } from '@/firebase';
-import { addDoc, collection } from 'firebase/firestore';
+import { useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 const formSchema = z.object({
   reason: z.string().min(20, 'Please provide a detailed reason (at least 20 characters)'),
@@ -40,30 +40,22 @@ export function LabAccessForm({ userId }: { userId: string }) {
         status: 'pending',
     };
     
-    addDoc(collection(firestore, 'labAccessRequests'), requestData)
-      .then(() => {
+    try {
+        await addDocumentNonBlocking(collection(firestore, 'labAccessRequests'), requestData);
         toast({
-          title: 'Request Sent!',
-          description: 'Your request for lab access has been submitted.',
+            title: 'Request Sent!',
+            description: 'Your request for lab access has been submitted.',
         });
         form.reset();
-      })
-      .catch((error) => {
-        const permissionError = new FirestorePermissionError({
-          path: 'labAccessRequests',
-          operation: 'create',
-          requestResourceData: requestData,
-        });
-        errorEmitter.emit('permission-error', permissionError);
+    } catch (error) {
         toast({
-          title: 'Submission Failed',
-          description: 'An error occurred while submitting your request. Please try again.',
-          variant: 'destructive',
+            title: 'Submission Failed',
+            description: 'An error occurred while submitting your request. Please try again.',
+            variant: 'destructive',
         });
-      })
-      .finally(() => {
+    } finally {
         setIsLoading(false);
-      });
+    }
   };
 
   return (
