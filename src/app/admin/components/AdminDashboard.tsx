@@ -7,26 +7,17 @@ import { ProjectRequests } from './ProjectRequests';
 import { LabRequests } from './LabRequests';
 import { AssignTask } from './AssignTask';
 import { TaskList } from './TaskList';
-import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc } from '@/firebase';
-import { collection, doc } from 'firebase/firestore';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 export function AdminDashboard() {
   const firestore = useFirestore();
-  const { user } = useUser();
 
-  const userDocRef = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
-    return doc(firestore, 'users', user.uid);
-  }, [firestore, user]);
-  
-  const { data: userProfile } = useDoc(userDocRef);
-  const isAdmin = userProfile?.role === 'admin';
-  
-  // Only query for data if the user is confirmed to be an admin
-  const usersQuery = useMemoFirebase(() => (firestore && isAdmin) ? collection(firestore, 'users') : null, [firestore, isAdmin]);
-  const projectsQuery = useMemoFirebase(() => (firestore && isAdmin) ? collection(firestore, 'projects') : null, [firestore, isAdmin]);
-  const labRequestsQuery = useMemoFirebase(() => (firestore && isAdmin) ? collection(firestore, 'labAccessRequests') : null, [firestore, isAdmin]);
-  const tasksQuery = useMemoFirebase(() => (firestore && isAdmin) ? collection(firestore, 'tasks') : null, [firestore, isAdmin]);
+  // For admins, we query all data. The parent component (`AdminPage`) ensures this only renders for admins.
+  const usersQuery = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
+  const projectsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'projects') : null, [firestore]);
+  const labRequestsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'labAccessRequests') : null, [firestore]);
+  const tasksQuery = useMemoFirebase(() => firestore ? collection(firestore, 'tasks') : null, [firestore]);
 
   const { data: users, isLoading: usersLoading } = useCollection(usersQuery);
   const { data: projects, isLoading: projectsLoading } = useCollection(projectsQuery);

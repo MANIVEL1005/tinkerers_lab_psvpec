@@ -47,8 +47,12 @@ export default function AdminLoginPage() {
             if (userDoc.exists() && userDoc.data().role === 'admin') {
                 userIsAdmin = true;
             } else {
-              const idTokenResult = await user.getIdTokenResult();
-              userIsAdmin = !!idTokenResult.claims.admin;
+              try {
+                const idTokenResult = await user.getIdTokenResult();
+                userIsAdmin = !!idTokenResult.claims.admin;
+              } catch (error) {
+                console.error("Error getting ID token result:", error);
+              }
             }
 
             if (userIsAdmin) {
@@ -84,8 +88,12 @@ export default function AdminLoginPage() {
       if (userDoc.exists() && userDoc.data().role === 'admin') {
           userIsAdmin = true;
       } else {
-        const idTokenResult = await loggedInUser.getIdTokenResult();
-        userIsAdmin = !!idTokenResult.claims.admin;
+        try {
+          const idTokenResult = await loggedInUser.getIdTokenResult();
+          userIsAdmin = !!idTokenResult.claims.admin;
+        } catch (error) {
+           console.error("Error getting ID token result during login:", error);
+        }
       }
 
       if (userIsAdmin) {
