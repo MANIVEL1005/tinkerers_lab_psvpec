@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -21,7 +21,7 @@ import { signInWithEmailAndPassword } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { useAuth, useUser, useFirestore } from '@/firebase';
 import { Loader2 } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 const formSchema = z.object({
   email: z.string().email('Invalid email address'),
@@ -30,51 +30,53 @@ const formSchema = z.object({
 
 type UserFormValue = z.infer<typeof formSchema>;
 
-export default function AdminLoginPage() {
+function AdminLoginComponent() {
   const [isLoading, setIsLoading] = useState(false);
-  const [isCheckingUser, setIsCheckingUser] = useState(true);
   const { toast } = useToast();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const auth = useAuth();
   const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
 
+  const [isCheckingUser, setIsCheckingUser] = useState(true);
+
   useEffect(() => {
     const checkAdminAndRedirect = async () => {
+      if (isUserLoading || !firestore) {
+        return;
+      }
       if (!user) {
         setIsCheckingUser(false);
         return;
       }
-      if (user && firestore) {
-        let userIsAdmin = false;
-        try {
-          const idTokenResult = await user.getIdTokenResult();
-          if (idTokenResult.claims.admin === true) {
+
+      let userIsAdmin = false;
+      try {
+        const idTokenResult = await user.getIdTokenResult();
+        if (idTokenResult.claims.admin === true) {
+          userIsAdmin = true;
+        } else {
+          const userDocRef = doc(firestore, 'users', user.uid);
+          const userDoc = await getDoc(userDocRef);
+          if (userDoc.exists() && userDoc.data().role === 'admin') {
             userIsAdmin = true;
           }
-        } catch (error) {
-          console.error("Error getting ID token result:", error);
         }
-        
-        if (!userIsAdmin) {
-            const userDocRef = doc(firestore, 'users', user.uid);
-            const userDoc = await getDoc(userDocRef);
-            if (userDoc.exists() && userDoc.data().role === 'admin') {
-                userIsAdmin = true;
-            }
-        }
+      } catch (error) {
+        console.error("Error checking admin status:", error);
+      }
 
-        if (userIsAdmin) {
-          router.push('/admin');
-        } else {
-          setIsCheckingUser(false);
-        }
+      if (userIsAdmin) {
+        router.push('/admin');
+      } else {
+        setIsCheckingUser(false);
       }
     };
-    if(!isUserLoading) {
-      checkAdminAndRedirect();
-    }
+
+    checkAdminAndRedirect();
   }, [user, isUserLoading, firestore, router]);
+
 
   const form = useForm<UserFormValue>({
     resolver: zodResolver(formSchema),
@@ -96,7 +98,7 @@ export default function AdminLoginPage() {
       
       let userIsAdmin = false;
       try {
-        const idTokenResult = await loggedInUser.getIdTokenResult();
+        const idTokenResult = await loggedInUser.getIdTokenResult(true); // Force refresh
         if (idTokenResult.claims.admin === true) {
           userIsAdmin = true;
         }
@@ -117,7 +119,8 @@ export default function AdminLoginPage() {
           title: 'Admin Login Successful!',
           description: "Welcome back, administrator.",
         });
-        router.push('/admin');
+        const from = searchParams.get('from') || '/admin';
+        router.push(from);
       } else {
         await auth.signOut();
         toast({
@@ -199,4 +202,16 @@ export default function AdminLoginPage() {
         </Card>
     </div>
   );
+}
+
+export default function AdminLoginPage() {
+  return (
+    <Suspense fallback={
+        <div className="flex h-screen items-center justify-center">
+            <Loader2 className="h-16 w-16 animate-spin text-primary" />
+        </div>
+    }>
+      <AdminLoginComponent />
+    </Suspense>
+  )
 }
