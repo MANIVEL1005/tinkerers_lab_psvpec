@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -23,12 +24,23 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { createUserWithEmailAndPassword, sendEmailVerification } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
 import { useAuth, useFirestore, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { Loader2 } from 'lucide-react';
 import Link from 'next/link';
+import { Checkbox } from '@/components/ui/checkbox';
 
 const formSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -39,6 +51,9 @@ const formSchema = z.object({
   college: z.enum(['PSVPEC', 'PDKVCET', 'PSBASC', 'PSVASC']),
   phoneNumber: z.string().min(10, 'Phone number must be at least 10 digits'),
   registrationNumber: z.string().min(1, 'Registration number is required'),
+  terms: z.literal(true, {
+    errorMap: () => ({ message: 'You must accept the terms and conditions' }),
+  }),
 });
 
 type UserFormValue = z.infer<typeof formSchema>;
@@ -66,6 +81,7 @@ export default function RegisterPage() {
       college: 'PSVPEC',
       phoneNumber: '',
       registrationNumber: '',
+      terms: false,
     },
   });
 
@@ -206,7 +222,7 @@ export default function RegisterPage() {
                   <FormItem>
                     <FormLabel>Password</FormLabel>
                     <FormControl>
-                      <Input type="password" placeholder="********" {...field} />
+                      <Input type="password" placeholder="********" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -301,7 +317,56 @@ export default function RegisterPage() {
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full" disabled={isLoading}>
+               <FormField
+                control={form.control}
+                name="terms"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                    <FormControl>
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                    <div className="space-y-1 leading-none">
+                      <FormLabel>
+                        Accept terms and conditions
+                      </FormLabel>
+                      <FormDescription>
+                        You agree that administrators can read and manage your data.
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button variant="link" className="p-0 h-auto ml-1 text-primary">
+                              View Terms
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Terms and Conditions</AlertDialogTitle>
+                              <AlertDialogDescription className="text-left">
+                                By creating an account, you acknowledge and agree to the following:
+                                <ul className="list-disc pl-5 mt-4 space-y-2">
+                                  <li>Your personal information, including your name, email, and academic details, will be stored in our database.</li>
+                                  <li>All data you submit, such as project proposals and lab access requests, will be viewable and manageable by the website and lab administrators.</li>
+                                  <li>Administrators have the right to approve, reject, or request modifications to your submissions.</li>
+                                  <li>This access is necessary for the operational management of the Tinkerers Hub, including resource allocation, project oversight, and user support.</li>
+                                  <li>Your data will be used solely for purposes related to the activities and management of the Tinkerers Hub.</li>
+                                </ul>
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogAction>Got it</AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </FormDescription>
+                       <FormMessage />
+                    </div>
+                  </FormItem>
+                )}
+              />
+
+              <Button type="submit" className="w-full" disabled={isLoading || !form.watch('terms')}>
                 {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                 Register
               </Button>
