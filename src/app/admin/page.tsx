@@ -17,8 +17,9 @@ export default function AdminPage() {
   const { toast } = useToast();
 
   useEffect(() => {
-    if (isUserLoading) {
-      return; // Wait until user loading is complete
+    if (isUserLoading || !firestore) {
+      // Wait for user and firestore to be available
+      return; 
     }
 
     if (!user) {
@@ -26,13 +27,9 @@ export default function AdminPage() {
       return;
     }
 
-    if (!firestore) {
-      return; // Wait for firestore to be available
-    }
-
     const checkAdminStatus = async () => {
       try {
-        // 1. Check custom claims first for efficiency and security.
+        // 1. Check custom claims first for efficiency.
         const idTokenResult = await user.getIdTokenResult();
         if (idTokenResult.claims.admin === true) {
           setIsAdmin(true);
@@ -68,12 +65,12 @@ export default function AdminPage() {
     checkAdminStatus();
   }, [user, isUserLoading, firestore, router, toast]);
 
-  // Render loading state while checking permissions
+  // Render a loading state while checking permissions
   if (isAdmin === null || isUserLoading) {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
-        <p className="ml-4">Verifying permissions...</p>
+        <p className="ml-4 text-muted-foreground">Verifying permissions...</p>
       </div>
     );
   }
@@ -87,11 +84,12 @@ export default function AdminPage() {
     );
   }
 
-  // If the check completed and user is not an admin, show a message while redirecting.
-  // The useEffect hook has already initiated the redirect.
+  // If the check completed and user is not an admin, this part should ideally not be reached
+  // as the useEffect hook will have already initiated a redirect.
+  // This is a fallback.
   return (
     <div className="flex h-screen items-center justify-center">
-      <p>Access Denied. Redirecting...</p>
+      <p className="text-muted-foreground">Access Denied. Redirecting...</p>
     </div>
   );
 }

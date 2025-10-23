@@ -41,8 +41,11 @@ export default function AdminLoginPage() {
 
   useEffect(() => {
     const checkAdminAndRedirect = async () => {
+      if (!user) {
+        setIsCheckingUser(false);
+        return;
+      }
       if (user && firestore) {
-        // 1. Check custom claims first.
         let userIsAdmin = false;
         try {
           const idTokenResult = await user.getIdTokenResult();
@@ -53,7 +56,6 @@ export default function AdminLoginPage() {
           console.error("Error getting ID token result:", error);
         }
         
-        // 2. Fallback to firestore role
         if (!userIsAdmin) {
             const userDocRef = doc(firestore, 'users', user.uid);
             const userDoc = await getDoc(userDocRef);
@@ -65,20 +67,14 @@ export default function AdminLoginPage() {
         if (userIsAdmin) {
           router.push('/admin');
         } else {
-          // If the user is logged in but not an admin, sign them out from this context
-          if (auth) {
-            await auth.signOut();
-          }
           setIsCheckingUser(false);
         }
-      } else if (!isUserLoading) {
-         setIsCheckingUser(false);
       }
     };
     if(!isUserLoading) {
       checkAdminAndRedirect();
     }
-  }, [user, isUserLoading, firestore, router, auth]);
+  }, [user, isUserLoading, firestore, router]);
 
   const form = useForm<UserFormValue>({
     resolver: zodResolver(formSchema),
@@ -99,7 +95,6 @@ export default function AdminLoginPage() {
       const loggedInUser = userCredential.user;
       
       let userIsAdmin = false;
-       // 1. Check custom claims first.
       try {
         const idTokenResult = await loggedInUser.getIdTokenResult();
         if (idTokenResult.claims.admin === true) {
@@ -109,7 +104,6 @@ export default function AdminLoginPage() {
          console.error("Error getting ID token result during login:", error);
       }
 
-      // 2. Fallback to firestore role
       if (!userIsAdmin) {
         const userDocRef = doc(firestore, "users", loggedInUser.uid);
         const userDoc = await getDoc(userDocRef);
