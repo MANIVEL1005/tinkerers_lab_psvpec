@@ -26,10 +26,15 @@ export function AdminDashboard() {
           const userDoc = await getDoc(userDocRef);
           if (userDoc.exists() && userDoc.data().role === 'admin') {
             setIsAdmin(true);
+          } else {
+            setIsAdmin(false);
           }
         } catch (error) {
           console.error("Error checking admin status:", error);
+          setIsAdmin(false);
         }
+      } else if (!user) {
+        setIsAdmin(false);
       }
       setIsCheckingAdmin(false);
     };
@@ -42,9 +47,20 @@ export function AdminDashboard() {
     return collection(firestore, 'users');
   }, [firestore, isAdmin]);
 
-  const projectsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'projects') : null, [firestore]);
-  const labRequestsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'labAccessRequests') : null, [firestore]);
-  const tasksQuery = useMemoFirebase(() => firestore ? collection(firestore, 'tasks') : null, [firestore]);
+  const projectsQuery = useMemoFirebase(() => {
+    if (!firestore || !isAdmin) return null;
+    return collection(firestore, 'projects');
+  }, [firestore, isAdmin]);
+
+  const labRequestsQuery = useMemoFirebase(() => {
+    if (!firestore || !isAdmin) return null;
+    return collection(firestore, 'labAccessRequests');
+  }, [firestore, isAdmin]);
+  
+  const tasksQuery = useMemoFirebase(() => {
+    if (!firestore || !isAdmin) return null;
+    return collection(firestore, 'tasks');
+  }, [firestore, isAdmin]);
 
   const { data: users, isLoading: usersLoading } = useCollection(usersQuery);
   const { data: projects, isLoading: projectsLoading } = useCollection(projectsQuery);
@@ -67,14 +83,24 @@ export function AdminDashboard() {
   const activeUsersCount = useMemo(() => users?.filter(u => u.isVerified).length ?? 0, [users]);
   const totalUsersCount = useMemo(() => users?.length ?? 0, [users]);
 
-  const isLoading = isCheckingAdmin || !firestore || usersLoading || projectsLoading || labRequestsLoading || tasksLoading;
+  const isLoading = isCheckingAdmin || usersLoading || projectsLoading || labRequestsLoading || tasksLoading;
 
-  // Render a limited view or a loader if the user is not an admin, to avoid triggering forbidden queries.
-  if (!isAdmin && !isCheckingAdmin) {
-    return (
+  if (isCheckingAdmin) {
+     return (
        <div className="space-y-8">
         <div>
           <h1 className="text-3xl font-bold">Admin Dashboard</h1>
+          <p className="text-muted-foreground">Verifying permissions...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (!isAdmin) {
+    return (
+       <div className="space-y-8">
+        <div>
+          <h1 className="text-3xl font-bold">Access Denied</h1>
           <p className="text-muted-foreground">You do not have permission to view this page.</p>
         </div>
       </div>
@@ -104,7 +130,7 @@ export function AdminDashboard() {
             </div>
         </div>
         <div className="space-y-8">
-            <LabRequests requests={pendingLabRequests} />
+            <LabRequests requests={pendingLabRequests} users={users} />
             <div className="grid gap-4 grid-cols-2">
                 <StatCard title="Approved Lab Access" value={isLoading ? '...' : approvedLabRequestsCount} icon={<CheckCircle className="text-green-500" />} />
                 <StatCard title="Rejected Lab Access" value={isLoading ? '...' : rejectedLabRequestsCount} icon={<XCircle className="text-red-500" />} />

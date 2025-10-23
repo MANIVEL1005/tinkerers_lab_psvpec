@@ -10,6 +10,8 @@ import { useFirestore } from '@/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+
 
 interface Request {
     id: string;
@@ -18,14 +20,25 @@ interface Request {
     status: 'pending' | 'approved' | 'rejected';
 }
 
-interface LabRequestsProps {
-    requests: Request[] | null;
+interface User {
+    id: string;
+    name: string;
+    email?: string;
 }
 
-export function LabRequests({ requests }: LabRequestsProps) {
+interface LabRequestsProps {
+    requests: Request[] | null;
+    users: User[] | null;
+}
+
+export function LabRequests({ requests, users }: LabRequestsProps) {
   const [loading, setLoading] = useState<Record<string, boolean>>({});
   const { toast } = useToast();
   const firestore = useFirestore();
+
+  const getUserForRequest = (userId: string) => {
+    return users?.find(user => user.id === userId);
+  }
 
   const handleUpdateStatus = (id: string, status: 'approved' | 'rejected') => {
     if (!firestore) return;
@@ -72,34 +85,45 @@ export function LabRequests({ requests }: LabRequestsProps) {
           </div>
         )}
         <div className="space-y-4">
-            {requests && requests.map(req => (
-                <div key={req.id} className="border rounded-lg p-4 flex items-center justify-between">
-                    <div>
-                        <p className="font-semibold">User: {req.userId.substring(0,6)}...</p>
-                        <p className="text-sm text-muted-foreground mt-1">{req.reason}</p>
+            {requests && requests.map(req => {
+                const user = getUserForRequest(req.userId);
+                return (
+                    <div key={req.id} className="border rounded-lg p-4 flex items-center justify-between">
+                        <div>
+                            {user && (
+                                <div className="flex items-center gap-2 mb-2">
+                                    <Avatar className="h-6 w-6">
+                                    <AvatarImage src={`https://avatar.vercel.sh/${user.id}`} alt={user.name} />
+                                    <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                                    </Avatar>
+                                    <span className="text-sm font-semibold">{user.name}</span>
+                                </div>
+                            )}
+                            <p className="text-sm text-muted-foreground mt-1">{req.reason}</p>
+                        </div>
+                        <div className="flex gap-2">
+                            <Button 
+                                size="icon" 
+                                variant="outline" 
+                                className="text-green-500 hover:bg-green-500/10"
+                                onClick={() => handleUpdateStatus(req.id, 'approved')}
+                                disabled={loading[req.id]}
+                            >
+                            {loading[req.id] ? <Loader2 className="animate-spin" /> : <Check className="h-4 w-4" />}
+                            </Button>
+                            <Button 
+                                size="icon" 
+                                variant="outline" 
+                                className="text-red-500 hover:bg-red-500/10"
+                                onClick={() => handleUpdateStatus(req.id, 'rejected')}
+                                disabled={loading[req.id]}
+                            >
+                                {loading[req.id] ? <Loader2 className="animate-spin" /> : <X className="h-4 w-4" />}
+                            </Button>
+                        </div>
                     </div>
-                    <div className="flex gap-2">
-                        <Button 
-                            size="icon" 
-                            variant="outline" 
-                            className="text-green-500 hover:bg-green-500/10"
-                            onClick={() => handleUpdateStatus(req.id, 'approved')}
-                            disabled={loading[req.id]}
-                        >
-                           {loading[req.id] ? <Loader2 className="animate-spin" /> : <Check className="h-4 w-4" />}
-                        </Button>
-                        <Button 
-                            size="icon" 
-                            variant="outline" 
-                            className="text-red-500 hover:bg-red-500/10"
-                            onClick={() => handleUpdateStatus(req.id, 'rejected')}
-                             disabled={loading[req.id]}
-                        >
-                            {loading[req.id] ? <Loader2 className="animate-spin" /> : <X className="h-4 w-4" />}
-                        </Button>
-                    </div>
-                </div>
-            ))}
+                )
+            })}
         </div>
       </CardContent>
     </Card>
