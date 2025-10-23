@@ -69,7 +69,7 @@ export default function AdminPage() {
   }, [user, isUserLoading, firestore, router, toast]);
 
   // Render loading state while checking permissions
-  if (isAdmin === null) {
+  if (isAdmin === null || isUserLoading) {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />

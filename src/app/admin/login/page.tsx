@@ -32,6 +32,7 @@ type UserFormValue = z.infer<typeof formSchema>;
 
 export default function AdminLoginPage() {
   const [isLoading, setIsLoading] = useState(false);
+  const [isCheckingUser, setIsCheckingUser] = useState(true);
   const { toast } = useToast();
   const router = useRouter();
   const auth = useAuth();
@@ -39,8 +40,8 @@ export default function AdminLoginPage() {
   const { user, isUserLoading } = useUser();
 
   useEffect(() => {
-    if (user && firestore) {
-      const checkAdminAndRedirect = async () => {
+    const checkAdminAndRedirect = async () => {
+      if (user && firestore) {
         // 1. Check custom claims first.
         let userIsAdmin = false;
         try {
@@ -63,11 +64,21 @@ export default function AdminLoginPage() {
 
         if (userIsAdmin) {
           router.push('/admin');
+        } else {
+          // If the user is logged in but not an admin, sign them out from this context
+          if (auth) {
+            await auth.signOut();
+          }
+          setIsCheckingUser(false);
         }
-      };
+      } else if (!isUserLoading) {
+         setIsCheckingUser(false);
+      }
+    };
+    if(!isUserLoading) {
       checkAdminAndRedirect();
     }
-  }, [user, firestore, router]);
+  }, [user, isUserLoading, firestore, router, auth]);
 
   const form = useForm<UserFormValue>({
     resolver: zodResolver(formSchema),
@@ -138,12 +149,12 @@ export default function AdminLoginPage() {
     }
   };
 
-  if (isUserLoading || user) { // Also show loader if user object exists while we check admin status
-      return (
-         <div className="flex h-screen items-center justify-center">
-            <Loader2 className="h-16 w-16 animate-spin text-primary" />
-        </div>
-      )
+  if (isUserLoading || isCheckingUser) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-16 w-16 animate-spin text-primary" />
+      </div>
+    )
   }
 
   return (

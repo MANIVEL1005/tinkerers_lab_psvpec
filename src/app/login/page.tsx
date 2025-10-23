@@ -43,24 +43,18 @@ type UserFormValue = z.infer<typeof formSchema>;
 
 export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
-  const [isClient, setIsClient] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
   const auth = useAuth();
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
   const [resetEmail, setResetEmail] = useState('');
   const [isResetting, setIsResetting] = useState(false);
 
-
   useEffect(() => {
-    setIsClient(true);
-  }, []);
-
-  useEffect(() => {
-    if (user) {
+    if (!isUserLoading && user) {
       router.push('/dashboard');
     }
-  }, [user, router]);
+  }, [user, isUserLoading, router]);
 
   const form = useForm<UserFormValue>({
     resolver: zodResolver(formSchema),
@@ -128,13 +122,17 @@ export default function LoginPage() {
     }
   };
   
-  if (!isClient) {
-    return null; // Render nothing on the server
+  if (isUserLoading || user) {
+     return (
+        <div className="flex h-screen items-center justify-center">
+            <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary" />
+            <p className="mt-4 text-muted-foreground">Redirecting to dashboard...</p>
+        </div>
+      );
   }
 
   return (
     <div className="container mx-auto flex h-full items-center justify-center px-4 py-12">
-      {!user ? (
         <Card className="w-full max-w-md">
           <CardHeader>
             <CardTitle className="text-2xl">Login</CardTitle>
@@ -227,12 +225,6 @@ export default function LoginPage() {
             </p>
           </CardContent>
         </Card>
-      ) : (
-        <div className="text-center">
-            <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary" />
-            <p className="mt-4 text-muted-foreground">Redirecting to dashboard...</p>
-        </div>
-      )}
     </div>
   );
 }
