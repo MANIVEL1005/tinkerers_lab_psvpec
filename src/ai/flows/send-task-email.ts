@@ -21,23 +21,22 @@ export const SendTaskEmailInputSchema = z.object({
 export type SendTaskEmailInput = z.infer<typeof SendTaskEmailInputSchema>;
 
 export async function sendTaskEmail(input: SendTaskEmailInput): Promise<void> {
-  await sendTaskEmailFlow(input);
+    const sendTaskEmailFlow = ai.defineFlow(
+      {
+        name: 'sendTaskEmailFlow',
+        inputSchema: SendTaskEmailInputSchema,
+        outputSchema: z.void(),
+      },
+      async (input) => {
+        const emailHtml = render(TaskAssignedEmail({ taskDescription: input.taskDescription }));
+
+        await sendEmailTool({
+            to: input.email,
+            subject: 'New Task Assigned to You',
+            html: emailHtml,
+        });
+      }
+    );
+
+    await sendTaskEmailFlow(input);
 }
-
-const sendTaskEmailFlow = ai.defineFlow(
-  {
-    name: 'sendTaskEmailFlow',
-    inputSchema: SendTaskEmailInputSchema,
-    outputSchema: z.void(),
-    tools: [sendEmailTool],
-  },
-  async (input) => {
-    const emailHtml = render(TaskAssignedEmail({ taskDescription: input.taskDescription }));
-
-    await sendEmailTool({
-        to: input.email,
-        subject: 'New Task Assigned to You',
-        html: emailHtml,
-    });
-  }
-);
