@@ -11,7 +11,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Textarea } from '@/components/ui/textarea';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { useFirestore, addDocumentNonBlocking, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { collection } from 'firebase/firestore';
 
 const formSchema = z.object({
@@ -30,7 +30,7 @@ export function LabAccessForm({ userId }: { userId: string }) {
     defaultValues: { reason: '' },
   });
 
-  const onSubmit = async (data: LabAccessFormValue) => {
+  const onSubmit = (data: LabAccessFormValue) => {
     if (!firestore) return;
     setIsLoading(true);
 
@@ -40,22 +40,26 @@ export function LabAccessForm({ userId }: { userId: string }) {
         status: 'pending',
     };
     
-    try {
-        await addDocumentNonBlocking(collection(firestore, 'labAccessRequests'), requestData);
+    addDocumentNonBlocking(collection(firestore, 'labAccessRequests'), requestData)
+      .then(() => {
         toast({
             title: 'Request Sent!',
             description: 'Your request for lab access has been submitted.',
         });
         form.reset();
-    } catch (error) {
+      })
+      .catch((error) => {
+        // The error is already being handled by the global emitter in addDocumentNonBlocking
+        // so we just need to show a generic message to the user.
         toast({
             title: 'Submission Failed',
             description: 'An error occurred while submitting your request. Please try again.',
             variant: 'destructive',
         });
-    } finally {
+      })
+      .finally(() => {
         setIsLoading(false);
-    }
+      });
   };
 
   return (
