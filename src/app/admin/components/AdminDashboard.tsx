@@ -37,6 +37,7 @@ export function AdminDashboard() {
   }, [user, firestore]);
 
   const usersQuery = useMemoFirebase(() => {
+    // CRITICAL: Only fetch users if the current user is an admin.
     if (!firestore || !isAdmin) return null;
     return collection(firestore, 'users');
   }, [firestore, isAdmin]);
@@ -68,6 +69,18 @@ export function AdminDashboard() {
 
   const isLoading = isCheckingAdmin || !firestore || usersLoading || projectsLoading || labRequestsLoading || tasksLoading;
 
+  // Render a limited view or a loader if the user is not an admin, to avoid triggering forbidden queries.
+  if (!isAdmin && !isCheckingAdmin) {
+    return (
+       <div className="space-y-8">
+        <div>
+          <h1 className="text-3xl font-bold">Admin Dashboard</h1>
+          <p className="text-muted-foreground">You do not have permission to view this page.</p>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-8">
       <div>
@@ -76,8 +89,8 @@ export function AdminDashboard() {
       </div>
       
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        <StatCard title="Total Users" value={isLoading || !isAdmin ? '...' : totalUsersCount} icon={<Users />} />
-        <StatCard title="Active Users" value={isLoading || !isAdmin ? '...' : activeUsersCount} icon={<ThumbsUp />} />
+        <StatCard title="Total Users" value={isLoading ? '...' : totalUsersCount} icon={<Users />} />
+        <StatCard title="Active Users" value={isLoading ? '...' : activeUsersCount} icon={<ThumbsUp />} />
         <StatCard title="Pending Projects" value={isLoading ? '...' : pendingProjects?.length} icon={<FileText />} />
         <StatCard title="Pending Lab Access" value={isLoading ? '...' : pendingLabRequests?.length} icon={<FlaskConical />} />
       </div>
@@ -101,7 +114,7 @@ export function AdminDashboard() {
         
       <div className="space-y-8">
         <div className="grid gap-4 grid-cols-1 lg:grid-cols-2 items-start">
-          <AssignTask users={isAdmin ? users : null} />
+          <AssignTask users={users} />
           <div className="grid gap-4 grid-cols-2 h-fit">
               <StatCard title="Assigned Tasks" value={isLoading ? '...' : totalTasks} icon={<ListTodo />} />
               <StatCard title="Completed Tasks" value={isLoading ? '...' : completedTasksCount} icon={<CheckCircle className="text-green-500"/>} />
