@@ -23,26 +23,18 @@ export function AdminDashboard() {
   const { data: labRequests, isLoading: labRequestsLoading } = useCollection(labRequestsQuery);
   const { data: tasks, isLoading: tasksLoading } = useCollection(tasksQuery);
 
-  const projectCounts = {
-    pending: projects?.filter(p => p.status === 'pending').length ?? 0,
-    approved: projects?.filter(p => p.status === 'approved').length ?? 0,
-    rejected: projects?.filter(p => p.status === 'rejected').length ?? 0,
-  };
+  const pendingProjects = useMemoFirebase(() => projects?.filter(p => p.status === 'pending'), [projects]);
+  const approvedProjectsCount = useMemoFirebase(() => projects?.filter(p => p.status === 'approved').length ?? 0, [projects]);
+  const rejectedProjectsCount = useMemoFirebase(() => projects?.filter(p => p.status === 'rejected').length ?? 0, [projects]);
 
-  const labRequestCounts = {
-    pending: labRequests?.filter(r => r.status === 'pending').length ?? 0,
-    approved: labRequests?.filter(r => r.status === 'approved').length ?? 0,
-    rejected: labRequests?.filter(r => r.status === 'rejected').length ?? 0,
-  };
+  const pendingLabRequests = useMemoFirebase(() => labRequests?.filter(r => r.status === 'pending'), [labRequests]);
+  const approvedLabRequestsCount = useMemoFirebase(() => labRequests?.filter(r => r.status === 'approved').length ?? 0, [labRequests]);
+  const rejectedLabRequestsCount = useMemoFirebase(() => labRequests?.filter(r => r.status === 'rejected').length ?? 0, [labRequests]);
   
-  const taskCounts = {
-      pending: tasks?.filter(t => t.status === 'pending').length ?? 0,
-      completed: tasks?.filter(t => t.status === 'completed').length ?? 0,
-  };
-
-  const totalTasks = (tasks?.length ?? 0);
-  const pendingTasks = tasks?.filter(t => t.status === 'pending') ?? [];
-  const completedTasks = tasks?.filter(t => t.status === 'completed') ?? [];
+  const pendingTasks = useMemoFirebase(() => tasks?.filter(t => t.status === 'pending'), [tasks]);
+  const completedTasks = useMemoFirebase(() => tasks?.filter(t => t.status === 'completed'), [tasks]);
+  const completedTasksCount = completedTasks?.length ?? 0;
+  const totalTasks = tasks?.length ?? 0;
 
   const activeUsersCount = users?.filter(u => u.isVerified).length ?? 0;
   const totalUsersCount = users?.length ?? 0;
@@ -59,23 +51,23 @@ export function AdminDashboard() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <StatCard title="Total Users" value={isLoading ? '...' : totalUsersCount} icon={<Users />} />
         <StatCard title="Active Users" value={isLoading ? '...' : activeUsersCount} icon={<ThumbsUp />} />
-        <StatCard title="Pending Projects" value={isLoading ? '...' : projectCounts.pending} icon={<FileText />} />
-        <StatCard title="Pending Lab Access" value={isLoading ? '...' : labRequestCounts.pending} icon={<FlaskConical />} />
+        <StatCard title="Pending Projects" value={isLoading ? '...' : pendingProjects?.length} icon={<FileText />} />
+        <StatCard title="Pending Lab Access" value={isLoading ? '...' : pendingLabRequests?.length} icon={<FlaskConical />} />
       </div>
 
       <div className="grid gap-8 lg:grid-cols-2">
         <div className="space-y-8">
-            <ProjectRequests projects={projects?.filter(p => p.status === 'pending')} />
+            <ProjectRequests projects={pendingProjects} />
             <div className="grid gap-4 grid-cols-2">
-                <StatCard title="Approved Projects" value={isLoading ? '...' : projectCounts.approved} icon={<CheckCircle className="text-green-500" />} />
-                <StatCard title="Rejected Projects" value={isLoading ? '...' : projectCounts.rejected} icon={<XCircle className="text-red-500"/>} />
+                <StatCard title="Approved Projects" value={isLoading ? '...' : approvedProjectsCount} icon={<CheckCircle className="text-green-500" />} />
+                <StatCard title="Rejected Projects" value={isLoading ? '...' : rejectedProjectsCount} icon={<XCircle className="text-red-500"/>} />
             </div>
         </div>
         <div className="space-y-8">
-            <LabRequests requests={labRequests?.filter(r => r.status === 'pending')} />
+            <LabRequests requests={pendingLabRequests} />
             <div className="grid gap-4 grid-cols-2">
-                <StatCard title="Approved Lab Access" value={isLoading ? '...' : labRequestCounts.approved} icon={<CheckCircle className="text-green-500" />} />
-                <StatCard title="Rejected Lab Access" value={isLoading ? '...' : labRequestCounts.rejected} icon={<XCircle className="text-red-500" />} />
+                <StatCard title="Approved Lab Access" value={isLoading ? '...' : approvedLabRequestsCount} icon={<CheckCircle className="text-green-500" />} />
+                <StatCard title="Rejected Lab Access" value={isLoading ? '...' : rejectedLabRequestsCount} icon={<XCircle className="text-red-500" />} />
             </div>
         </div>
       </div>
@@ -85,7 +77,7 @@ export function AdminDashboard() {
           <AssignTask users={users} />
           <div className="grid gap-4 grid-cols-2 h-fit">
               <StatCard title="Assigned Tasks" value={isLoading ? '...' : totalTasks} icon={<ListTodo />} />
-              <StatCard title="Completed Tasks" value={isLoading ? '...' : taskCounts.completed} icon={<CheckCircle className="text-green-500"/>} />
+              <StatCard title="Completed Tasks" value={isLoading ? '...' : completedTasksCount} icon={<CheckCircle className="text-green-500"/>} />
           </div>
         </div>
         <div className="grid gap-8 lg:grid-cols-2">
