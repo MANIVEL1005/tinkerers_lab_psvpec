@@ -51,7 +51,9 @@ export function AdminDashboard() {
   const taskCounts = {
       pending: tasks?.filter(t => t.status === 'pending').length ?? 0,
       completed: tasks?.filter(t => t.status === 'completed').length ?? 0,
-  }
+  };
+
+  const totalTasks = (tasks?.length ?? 0);
 
   const activeUsersCount = users?.filter(u => u.isVerified).length ?? 0;
   const totalUsersCount = users?.length ?? 0;
@@ -92,7 +94,7 @@ export function AdminDashboard() {
             <AssignTask users={users} />
         </div>
         <div className="grid gap-4 grid-cols-2 h-fit">
-            <StatCard title="Assigned Tasks" value={taskCounts.pending} icon={<ListTodo />} />
+            <StatCard title="Assigned Tasks" value={totalTasks} icon={<ListTodo />} />
             <StatCard title="Completed Tasks" value={taskCounts.completed} icon={<CheckCircle className="text-green-500"/>} />
         </div>
       </div>
