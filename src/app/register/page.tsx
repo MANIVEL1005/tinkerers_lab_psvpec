@@ -222,7 +222,7 @@ export default function RegisterPage() {
                   <FormItem>
                     <FormLabel>Password</FormLabel>
                     <FormControl>
-                      <Input type="password" placeholder="********" />
+                      <Input type="password" placeholder="********" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -343,15 +343,17 @@ export default function RegisterPage() {
                           <AlertDialogContent>
                             <AlertDialogHeader>
                               <AlertDialogTitle>Terms and Conditions</AlertDialogTitle>
-                              <AlertDialogDescription className="text-left">
-                                By creating an account, you acknowledge and agree to the following:
-                                <ul className="list-disc pl-5 mt-4 space-y-2">
-                                  <li>Your personal information, including your name, email, and academic details, will be stored in our database.</li>
-                                  <li>All data you submit, such as project proposals and lab access requests, will be viewable and manageable by the website and lab administrators.</li>
-                                  <li>Administrators have the right to approve, reject, or request modifications to your submissions.</li>
-                                  <li>This access is necessary for the operational management of the Tinkerers Hub, including resource allocation, project oversight, and user support.</li>
-                                  <li>Your data will be used solely for purposes related to the activities and management of the Tinkerers Hub.</li>
-                                </ul>
+                              <AlertDialogDescription>
+                                <div className="text-left text-sm text-muted-foreground">
+                                  By creating an account, you acknowledge and agree to the following:
+                                  <ul className="list-disc pl-5 mt-4 space-y-2">
+                                    <li>Your personal information, including your name, email, and academic details, will be stored in our database.</li>
+                                    <li>All data you submit, such as project proposals and lab access requests, will be viewable and manageable by the website and lab administrators.</li>
+                                    <li>Administrators have the right to approve, reject, or request modifications to your submissions.</li>
+                                    <li>This access is necessary for the operational management of the Tinkerers Hub, including resource allocation, project oversight, and user support.</li>
+                                    <li>Your data will be used solely for purposes related to the activities and management of the Tinkerers Hub.</li>
+                                  </ul>
+                                </div>
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
