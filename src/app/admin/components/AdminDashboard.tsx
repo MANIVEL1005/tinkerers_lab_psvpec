@@ -1,4 +1,3 @@
-
 'use client';
 
 import { FileText, FlaskConical, Users, ThumbsUp, CheckCircle, XCircle, ListTodo } from 'lucide-react';
@@ -62,26 +61,31 @@ export function AdminDashboard() {
     return collection(firestore, 'tasks');
   }, [firestore, isAdmin]);
 
-  const { data: users, isLoading: usersLoading } = useCollection(usersQuery);
-  const { data: projects, isLoading: projectsLoading } = useCollection(projectsQuery);
-  const { data: labRequests, isLoading: labRequestsLoading } = useCollection(labRequestsQuery);
-  const { data: tasks, isLoading: tasksLoading } = useCollection(tasksQuery);
+  const { data: usersData, isLoading: usersLoading } = useCollection(usersQuery);
+  const { data: projectsData, isLoading: projectsLoading } = useCollection(projectsQuery);
+  const { data: labRequestsData, isLoading: labRequestsLoading } = useCollection(labRequestsQuery);
+  const { data: tasksData, isLoading: tasksLoading } = useCollection(tasksQuery);
 
-  const pendingProjects = useMemo(() => projects?.filter(p => p.status === 'pending') ?? [], [projects]);
-  const approvedProjectsCount = useMemo(() => projects?.filter(p => p.status === 'approved').length ?? 0, [projects]);
-  const rejectedProjectsCount = useMemo(() => projects?.filter(p => p.status === 'rejected').length ?? 0, [projects]);
+  const users = useMemo(() => usersData ?? [], [usersData]);
+  const projects = useMemo(() => projectsData ?? [], [projectsData]);
+  const labRequests = useMemo(() => labRequestsData ?? [], [labRequestsData]);
+  const tasks = useMemo(() => tasksData ?? [], [tasksData]);
 
-  const pendingLabRequests = useMemo(() => labRequests?.filter(r => r.status === 'pending') ?? [], [labRequests]);
-  const approvedLabRequestsCount = useMemo(() => labRequests?.filter(r => r.status === 'approved').length ?? 0, [labRequests]);
-  const rejectedLabRequestsCount = useMemo(() => labRequests?.filter(r => r.status === 'rejected').length ?? 0, [labRequests]);
+  const pendingProjects = useMemo(() => projects.filter(p => p.status === 'pending'), [projects]);
+  const approvedProjectsCount = useMemo(() => projects.filter(p => p.status === 'approved').length, [projects]);
+  const rejectedProjectsCount = useMemo(() => projects.filter(p => p.status === 'rejected').length, [projects]);
+
+  const pendingLabRequests = useMemo(() => labRequests.filter(r => r.status === 'pending'), [labRequests]);
+  const approvedLabRequestsCount = useMemo(() => labRequests.filter(r => r.status === 'approved').length, [labRequests]);
+  const rejectedLabRequestsCount = useMemo(() => labRequests.filter(r => r.status === 'rejected').length, [labRequests]);
   
-  const pendingTasks = useMemo(() => tasks?.filter(t => t.status === 'pending') ?? [], [tasks]);
-  const completedTasks = useMemo(() => tasks?.filter(t => t.status === 'completed') ?? [], [tasks]);
-  const completedTasksCount = completedTasks?.length ?? 0;
-  const totalTasks = tasks?.length ?? 0;
+  const pendingTasks = useMemo(() => tasks.filter(t => t.status === 'pending'), [tasks]);
+  const completedTasks = useMemo(() => tasks.filter(t => t.status === 'completed'), [tasks]);
+  const completedTasksCount = completedTasks.length;
+  const totalTasks = tasks.length;
 
-  const activeUsersCount = useMemo(() => users?.filter(u => u.isVerified).length ?? 0, [users]);
-  const totalUsersCount = useMemo(() => users?.length ?? 0, [users]);
+  const activeUsersCount = useMemo(() => users.filter(u => u.isVerified).length, [users]);
+  const totalUsersCount = users.length;
 
   const isLoading = isCheckingAdmin || (isAdmin && (usersLoading || projectsLoading || labRequestsLoading || tasksLoading));
 
