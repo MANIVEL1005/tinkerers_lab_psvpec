@@ -1,3 +1,4 @@
+
 'use client';
 
 import { FileText, FlaskConical, Users, ThumbsUp, CheckCircle, XCircle, ListTodo } from 'lucide-react';
@@ -84,7 +85,7 @@ export function AdminDashboard() {
   const completedTasks = useMemo(() => {
     const threeDaysAgo = subDays(new Date(), 3);
     return tasks.filter(t => {
-        if (t.status !== 'completed') return false;
+        if (t.status !== 'completed' || !t.completedAt) return false;
         // The completedAt could be a Firestore Timestamp or a server-generated date string
         const completedDate = t.completedAt instanceof Timestamp ? t.completedAt.toDate() : new Date(t.completedAt);
         return completedDate >= threeDaysAgo;
