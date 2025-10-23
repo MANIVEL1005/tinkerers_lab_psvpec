@@ -6,6 +6,7 @@ import { StatCard } from './StatCard';
 import { ProjectRequests } from './ProjectRequests';
 import { LabRequests } from './LabRequests';
 import { AssignTask } from './AssignTask';
+import { TaskList } from './TaskList';
 import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 
@@ -54,6 +55,8 @@ export function AdminDashboard() {
   };
 
   const totalTasks = (tasks?.length ?? 0);
+  const pendingTasks = tasks?.filter(t => t.status === 'pending') ?? [];
+  const completedTasks = tasks?.filter(t => t.status === 'completed') ?? [];
 
   const activeUsersCount = users?.filter(u => u.isVerified).length ?? 0;
   const totalUsersCount = users?.length ?? 0;
@@ -89,15 +92,20 @@ export function AdminDashboard() {
         </div>
       </div>
         
-      <div className="grid gap-8 lg:grid-cols-2">
-        <div className="space-y-8">
-            <AssignTask users={users} />
+      <div className="space-y-8">
+        <div className="grid gap-4 grid-cols-1 lg:grid-cols-2 items-start">
+          <AssignTask users={users} />
+          <div className="grid gap-4 grid-cols-2 h-fit">
+              <StatCard title="Assigned Tasks" value={totalTasks} icon={<ListTodo />} />
+              <StatCard title="Completed Tasks" value={taskCounts.completed} icon={<CheckCircle className="text-green-500"/>} />
+          </div>
         </div>
-        <div className="grid gap-4 grid-cols-2 h-fit">
-            <StatCard title="Assigned Tasks" value={totalTasks} icon={<ListTodo />} />
-            <StatCard title="Completed Tasks" value={taskCounts.completed} icon={<CheckCircle className="text-green-500"/>} />
+        <div className="grid gap-8 lg:grid-cols-2">
+          <TaskList title="Assigned Tasks" description="These tasks are currently in progress." tasks={pendingTasks} users={users} />
+          <TaskList title="Completed Tasks" description="These tasks have been marked as completed by users." tasks={completedTasks} users={users} />
         </div>
       </div>
+
     </div>
   );
 }
