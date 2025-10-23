@@ -40,7 +40,7 @@ export function AdminDashboard() {
   const activeUsersCount = users?.filter(u => u.isVerified).length ?? 0;
   const totalUsersCount = users?.length ?? 0;
 
-  const isLoading = usersLoading || projectsLoading || labRequestsLoading || tasksLoading;
+  const isLoading = !firestore || usersLoading || projectsLoading || labRequestsLoading || tasksLoading;
 
   return (
     <div className="space-y-8">
