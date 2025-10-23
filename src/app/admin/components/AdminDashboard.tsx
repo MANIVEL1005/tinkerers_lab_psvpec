@@ -24,16 +24,16 @@ export function AdminDashboard() {
   const { data: labRequests, isLoading: labRequestsLoading } = useCollection(labRequestsQuery);
   const { data: tasks, isLoading: tasksLoading } = useCollection(tasksQuery);
 
-  const pendingProjects = useMemo(() => projects?.filter(p => p.status === 'pending'), [projects]);
+  const pendingProjects = useMemo(() => projects?.filter(p => p.status === 'pending') || [], [projects]);
   const approvedProjectsCount = useMemo(() => projects?.filter(p => p.status === 'approved').length ?? 0, [projects]);
   const rejectedProjectsCount = useMemo(() => projects?.filter(p => p.status === 'rejected').length ?? 0, [projects]);
 
-  const pendingLabRequests = useMemo(() => labRequests?.filter(r => r.status === 'pending'), [labRequests]);
+  const pendingLabRequests = useMemo(() => labRequests?.filter(r => r.status === 'pending') || [], [labRequests]);
   const approvedLabRequestsCount = useMemo(() => labRequests?.filter(r => r.status === 'approved').length ?? 0, [labRequests]);
   const rejectedLabRequestsCount = useMemo(() => labRequests?.filter(r => r.status === 'rejected').length ?? 0, [labRequests]);
   
-  const pendingTasks = useMemo(() => tasks?.filter(t => t.status === 'pending'), [tasks]);
-  const completedTasks = useMemo(() => tasks?.filter(t => t.status === 'completed'), [tasks]);
+  const pendingTasks = useMemo(() => tasks?.filter(t => t.status === 'pending') || [], [tasks]);
+  const completedTasks = useMemo(() => tasks?.filter(t => t.status === 'completed') || [], [tasks]);
   const completedTasksCount = completedTasks?.length ?? 0;
   const totalTasks = tasks?.length ?? 0;
 
