@@ -30,7 +30,7 @@ export function AssignTask({ users }: AssignTaskProps) {
   const { toast } = useToast();
   const firestore = useFirestore();
 
-  const handleSubmit = async () => {
+  const handleSubmit = () => {
     const selectedUser = users?.find(u => u.id === selectedUserId);
     if (!firestore || !description || !selectedUser) {
         toast({
@@ -49,36 +49,35 @@ export function AssignTask({ users }: AssignTaskProps) {
         status: 'pending'
     };
     const tasksCollectionRef = collection(firestore, 'tasks');
-
-    try {
-        await addDoc(tasksCollectionRef, taskData);
+    
+    addDoc(tasksCollectionRef, taskData).then(() => {
         toast({
             title: "Task Assigned!",
             description: "The task has been successfully assigned to the user."
         });
 
-        try {
-            await sendTaskEmail({
-                email: selectedUser.email,
-                taskDescription: description,
-            });
+        // Send email after task is successfully assigned
+        sendTaskEmail({
+            email: selectedUser.email,
+            taskDescription: description,
+        }).then(() => {
             toast({
                 title: "Email Sent!",
                 description: `An email notification has been sent to ${selectedUser.name}.`
             });
-        } catch (emailError) {
+        }).catch((emailError) => {
             console.error("Failed to send email:", emailError);
             toast({
               title: "Email Failed",
               description: "Task was assigned, but the email notification could not be sent.",
               variant: "destructive",
             });
-        }
+        });
 
         setDescription('');
         setSelectedUserId('');
 
-    } catch (serverError) {
+    }).catch(serverError => {
         const permissionError = new FirestorePermissionError({
             path: tasksCollectionRef.path,
             operation: 'create',
@@ -86,9 +85,9 @@ export function AssignTask({ users }: AssignTaskProps) {
         });
         errorEmitter.emit('permission-error', permissionError);
         // The global error handler will show the error, no need for a toast here.
-    } finally {
+    }).finally(() => {
         setIsLoading(false);
-    }
+    });
   };
 
   return (
