@@ -48,52 +48,54 @@ export function AssignTask({ users }: AssignTaskProps) {
         status: 'pending'
     };
 
-    try {
-        await addDoc(collection(firestore, 'tasks'), taskData);
+    const tasksCollectionRef = collection(firestore, 'tasks');
 
-        toast({
-            title: "Task Assigned!",
-            description: "The task has been assigned to the user."
+    addDoc(tasksCollectionRef, taskData)
+        .then(async () => {
+            toast({
+                title: "Task Assigned!",
+                description: "The task has been assigned to the user."
+            });
+
+            // Send email notification
+            try {
+              await sendTaskEmail({
+                  email: selectedUser.email,
+                  taskDescription: description,
+              });
+
+              toast({
+                  title: "Email Sent!",
+                  description: `An email notification has been sent to ${selectedUser.name}.`
+              });
+            } catch (emailError) {
+              console.error("Failed to send email:", emailError);
+              toast({
+                title: "Email Failed",
+                description: "Task was assigned, but the email notification could not be sent.",
+                variant: "destructive",
+              });
+            }
+
+            setDescription('');
+            setSelectedUserId('');
+        })
+        .catch(serverError => {
+            const permissionError = new FirestorePermissionError({
+                path: tasksCollectionRef.path,
+                operation: 'create',
+                requestResourceData: taskData,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+             toast({
+                title: 'Assignment Failed',
+                description: 'Could not assign task. Please check permissions.',
+                variant: 'destructive',
+            });
+        })
+        .finally(() => {
+            setIsLoading(false);
         });
-
-        // Send email notification
-        try {
-          await sendTaskEmail({
-              email: selectedUser.email,
-              taskDescription: description,
-          });
-
-          toast({
-              title: "Email Sent!",
-              description: `An email notification has been sent to ${selectedUser.name}.`
-          });
-        } catch (emailError) {
-          console.error("Failed to send email:", emailError);
-          toast({
-            title: "Email Failed",
-            description: "Task was assigned, but the email notification could not be sent.",
-            variant: "destructive",
-          });
-        }
-
-        setDescription('');
-        setSelectedUserId('');
-
-    } catch (serverError: any) {
-        const permissionError = new FirestorePermissionError({
-            path: 'tasks',
-            operation: 'create',
-            requestResourceData: taskData,
-        });
-        errorEmitter.emit('permission-error', permissionError);
-        toast({
-            title: "Error",
-            description: serverError.message || "Could not assign task. Please check permissions and try again.",
-            variant: "destructive"
-        });
-    } finally {
-        setIsLoading(false);
-    }
   };
 
   return (
