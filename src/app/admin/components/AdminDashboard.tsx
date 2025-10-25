@@ -24,7 +24,6 @@ export function AdminDashboard() {
 
   useEffect(() => {
     const checkAdmin = async () => {
-      // Don't check until firebase user object is loaded
       if (isUserLoading || !firestore) return;
 
       if (user) {
@@ -47,7 +46,6 @@ export function AdminDashboard() {
             setIsCheckingAdmin(false);
         }
       } else {
-         // If there's no user and we're not loading, they are not an admin.
          setIsAdmin(false);
          setIsCheckingAdmin(false);
       }
@@ -55,7 +53,6 @@ export function AdminDashboard() {
     checkAdmin();
   }, [user, firestore, isUserLoading]);
 
-  // Queries now depend on isCheckingAdmin as well. They will only run when we are sure about the admin status.
   const usersQuery = useMemoFirebase(() => {
     if (isCheckingAdmin || !isAdmin || !firestore) return null;
     return collection(firestore, 'users');
@@ -111,7 +108,6 @@ export function AdminDashboard() {
   const totalUsersCount = users.length;
   
   const anyError = usersError || projectsError || labRequestsError || tasksError;
-  // The main loading state now correctly waits for the admin check to finish.
   const isLoading = isCheckingAdmin || (isAdmin && (usersLoading || projectsLoading || labRequestsLoading || tasksLoading));
 
 
@@ -222,5 +218,3 @@ export function AdminDashboard() {
     </div>
   );
 }
-
-    
