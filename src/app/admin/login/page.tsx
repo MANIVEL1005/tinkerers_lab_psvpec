@@ -52,19 +52,23 @@ function AdminLoginComponent() {
         return;
       }
 
-      let userIsAdmin = false;
+      // Check if the user is the owner
       if (user.email === 'abinamani123@gmail.com') {
-        userIsAdmin = true;
-      } else {
-        try {
-          const userDocRef = doc(firestore, 'users', user.uid);
-          const userDoc = await getDoc(userDocRef);
-          if (userDoc.exists() && userDoc.data().role === 'admin') {
-            userIsAdmin = true;
-          }
-        } catch (error) {
-          console.error("Error checking admin status:", error);
+        const from = searchParams.get('from') || '/admin';
+        router.push(from);
+        return; // Redirect immediately
+      }
+
+      // If not the owner, check the 'role' field
+      let userIsAdmin = false;
+      try {
+        const userDocRef = doc(firestore, 'users', user.uid);
+        const userDoc = await getDoc(userDocRef);
+        if (userDoc.exists() && userDoc.data().role === 'admin') {
+          userIsAdmin = true;
         }
+      } catch (error) {
+        console.error("Error checking admin status:", error);
       }
 
       if (userIsAdmin) {
@@ -100,9 +104,11 @@ function AdminLoginComponent() {
       const loggedInUser = userCredential.user;
       
       let userIsAdmin = false;
+      // Check if the user is the owner
       if (loggedInUser.email === 'abinamani123@gmail.com') {
         userIsAdmin = true;
       } else {
+        // If not the owner, check the 'role' field
         try {
           const userDocRef = doc(firestore, "users", loggedInUser.uid);
           const userDoc = await getDoc(userDocRef);

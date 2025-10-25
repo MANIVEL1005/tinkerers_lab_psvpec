@@ -27,10 +27,12 @@ export function AdminDashboard() {
       if (isUserLoading || !firestore) return;
 
       if (user) {
-        try {
-          if (user.email === 'abinamani123@gmail.com') {
-            setIsAdmin(true);
-          } else {
+        // Owner email has ultimate admin access
+        if (user.email === 'abinamani123@gmail.com') {
+          setIsAdmin(true);
+        } else {
+          // Fallback to check 'role' field
+          try {
             const userDocRef = doc(firestore, 'users', user.uid);
             const userDoc = await getDoc(userDocRef);
             if (userDoc.exists() && userDoc.data().role === 'admin') {
@@ -38,17 +40,15 @@ export function AdminDashboard() {
             } else {
               setIsAdmin(false);
             }
+          } catch (error) {
+            console.error("Error checking admin status:", error);
+            setIsAdmin(false);
           }
-        } catch (error) {
-          console.error("Error checking admin status:", error);
-          setIsAdmin(false);
-        } finally {
-            setIsCheckingAdmin(false);
         }
       } else {
          setIsAdmin(false);
-         setIsCheckingAdmin(false);
       }
+      setIsCheckingAdmin(false);
     };
     checkAdmin();
   }, [user, firestore, isUserLoading]);
