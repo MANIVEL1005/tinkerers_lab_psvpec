@@ -1,133 +1,168 @@
 /**
- * @fileoverview Firestore Security Rules for Prototyping.
+ * @fileoverview Firestore Security Rules for the MakerSpace application.
  *
  * Core Philosophy:
- * This ruleset prioritizes security by default, enforcing strict access control based on user identity and explicit authorization.
- * It assumes a world where data access is generally restricted unless explicitly allowed.
+ * This ruleset prioritizes a secure-by-default approach, emphasizing user-owned data and role-based access control where appropriate.
+ * It uses strict authorization checks to ensure users can only access resources they are explicitly permitted to.
  *
  * Data Structure:
- * - User data is stored under `/users/{userId}`, accessible only to the owning user.
- * - Project submissions are stored under `/projects/{projectId}`.
- * - Lab access requests are stored under `/labAccessRequests/{requestId}`.
- * - Tasks assigned to users are stored under `/tasks/{taskId}`.
- * - Public showcase projects are stored under `/showcaseProjects/{projectId}`.
- * - Public showcase workshops are stored under `/showcaseWorkshops/{workshopId}`.
+ * - /messages/{messageId}: Publicly readable chat messages.
+ * - /users/{userId}: User profile information, accessible only to the user and admins.
+ * - /projects/{projectId}: Project submissions, writeable by any signed-in user.
+ * - /labAccessRequests/{requestId}: Lab access requests. Only admins can read, create, update and delete.
+ * - /tasks/{taskId}: Tasks assigned to users, readable by the assigned user, create, update and delete only by admins.
+ * - /showcaseProjects/{projectId}: Publicly readable showcase projects, writeable only by admins.
+ * - /showcaseWorkshops/{workshopId}: Publicly readable showcase workshops, writeable only by admins.
  *
  * Key Security Decisions:
- * - Users can only read and write their own user documents.
- * - Project submissions are open to the public.
- * - Listing of user documents is disallowed.
- * - Showcase projects and workshops are publicly readable.
- * - All write operations require authentication.
+ * - User listing is explicitly disallowed to prevent data scraping.
+ * - Public read access is granted to collections that are intended to be fully public (e.g., showcase content).
+ * - Read operations are open for showcase content, while write operations are restricted to admins.
+ * - The default security posture for ambiguous relationships is strict owner-only access.
+ * - LabAccessRequests can be read, created, updated and deleted by admins.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Allows read and write access to chat messages.
-     * @path /messages/{messageId}
-     * @allow (get, list): Anyone can read messages.
-     * @allow (create): Any signed-in user can create a message.
-     * @allow (update, delete): No one can update or delete messages (immutable).
-     * @principle Public read, immutable messages.
+     * @description Checks if the request is authenticated.
      */
-    match /messages/{messageId} {
-      allow get, list: if true;
-      allow create: if isSignedIn();
-      allow update, delete: if false;
+    function isSignedIn() {
+      return request.auth != null;
     }
 
     /**
-     * @description Enforces read/write access to user profiles only by the owning user.
-     * @path /users/{userId}
-     * @allow (get): The user can read their own profile.
-     * @allow (create): The user can create their own profile (self-registration).
-     * @allow (update, delete): The user can update or delete their own profile.
-     * @deny (list): Listing all users is not allowed.
-     * @principle Owner-only data access.
+     * @description Checks if the requesting user is the owner of the document.
+     * @param {string} userId - The user ID to compare against the request's auth UID.
+     * @return {boolean} - True if the user ID matches the request's auth UID, false otherwise.
      */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+        /**
+     * @description Checks if the requesting user is an existing owner of the document.
+     * @param {string} userId - The user ID to compare against the request's auth UID.
+     * @return {boolean} - True if the user ID matches the request's auth UID and the resource exists, false otherwise.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+        
+    /**
+     * @description Checks if the requesting user is an admin.
+     * @return {boolean} - True if the user has the 'admin' role, false otherwise.
+     */
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.role == 'admin';
+    }
+
+    match /messages/{messageId} {
+      /**
+       * @description Allows anyone to read chat messages.
+       * @path /messages/{messageId}
+       * @allow (get, list) - Any user can read messages.
+       * @deny (create, update, delete) - No one can create, update, or delete messages directly.
+       * @principle Public read access for chat messages.
+       */
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
     match /users/{userId} {
-      allow get: if isOwner(userId);
-      allow list: if false;
+      /**
+       * @description Allows users to read and write their own profile data.
+       * @path /users/{userId}
+       * @allow (get, list) - The user can read their own profile, and admin can read all profiles.
+       * @allow (create) - The user can create their own profile if the userId matches their auth.
+       * @allow (update, delete) - The user can update or delete their own profile.
+       * @deny - Other users cannot access this data.
+       * @principle Enforces document ownership for user profiles.
+       */
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if false; // Prevent listing all users
       allow create: if isOwner(userId);
       allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
     }
 
-    /**
-     * @description Allows read access to all projects, but restricts creation, updates, and deletes.
-     * @path /projects/{projectId}
-     * @allow (get, list): Anyone can read project submissions.
-     * @allow (create, update, delete): No one can create, update, or delete projects without further checks
-     * @principle Public read, restricted writes
-     */
     match /projects/{projectId} {
+      /**
+       * @description Allows any authenticated user to create projects, but restricts updates and deletes to the owner.
+       * @path /projects/{projectId}
+       * @allow (create) - Any signed-in user can create a project. The `submittedBy` field must match the user's UID.
+       * @allow (get, list) - Any user can read any project.
+       * @allow (update, delete) - Only the owner can update or delete the project, and the document must exist.
+       * @deny - Non-owners cannot update or delete projects. Unauthenticated users cannot create projects.
+       * @principle Public read, owner-only writes with authentication required.
+       */
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create: if isSignedIn() && request.resource.data.submittedBy == request.auth.uid;
+      allow update: if isExistingOwner(resource.data.submittedBy);
+      allow delete: if isExistingOwner(resource.data.submittedBy);
     }
 
-    /**
-     * @description Controls read/write access to lab access requests.
-     * @path /labAccessRequests/{requestId}
-     * @allow (get, list): No one can get or list lab access requests.
-     * @allow (create, update, delete): No one can create, update, or delete lab access requests without further checks.
-     * @principle Restricted access, needs more specific rules
-     */
     match /labAccessRequests/{requestId} {
-      allow get, list: if false;
-      allow create, update, delete: if false;
+          /**
+       * @description Allows admins to read, create, update and delete lab access requests.
+       * @path /labAccessRequests/{requestId}
+       * @allow (get, list) - Admins can read all lab access requests.
+       * @allow (create, update, delete) - Only admins can create, update, or delete lab access requests.
+       * @deny - Non-admins cannot access this data.
+       * @principle Role-based access control for lab access requests.
+       */
+      allow get, list: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
     }
 
-    /**
-     * @description Manages access to tasks assigned to users.
-     * @path /tasks/{taskId}
-     * @allow (get, list): No one can get or list tasks.
-     * @allow (create, update, delete): No one can create, update, or delete tasks without further checks.
-     * @principle Restricted access, needs more specific rules
-     */
     match /tasks/{taskId} {
-      allow get, list: if false;
-      allow create, update, delete: if false;
+          /**
+       * @description Allows assigned users to read their tasks, and admins to manage all tasks.
+       * @path /tasks/{taskId}
+       * @allow (get) - The assigned user or an admin can read the task.
+       * @allow (list) - Assigned user cannot list tasks.
+       * @allow (create, update, delete) - Only admins can create, update, or delete tasks.
+       * @deny - Non-admins and non-assigned users cannot access this data.
+       * @principle Role-based access control for task management.
+       */
+      allow get: if resource.data.assignedTo == request.auth.uid || isAdmin();
+      allow list: if false;
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
     }
 
-    /**
-     * @description Allows public read access to showcase projects, but restricts writes.
-     * @path /showcaseProjects/{projectId}
-     * @allow (get, list): Anyone can read showcase projects.
-     * @allow (create, update, delete): No one can create, update, or delete showcase projects without further checks.
-     * @principle Public read, restricted writes.
-     */
     match /showcaseProjects/{projectId} {
+          /**
+       * @description Allows anyone to read showcase projects, but only admins can create, update, or delete them.
+       * @path /showcaseProjects/{projectId}
+       * @allow (get, list) - Any user can read showcase projects.
+       * @allow (create, update, delete) - Only admins can create, update, or delete showcase projects.
+       * @deny - Non-admins cannot access write operations.
+       * @principle Public read, admin-only writes for showcase projects.
+       */
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
     }
 
-    /**
-     * @description Allows public read access to showcase workshops, but restricts writes.
-     * @path /showcaseWorkshops/{workshopId}
-     * @allow (get, list): Anyone can read showcase workshops.
-     * @allow (create, update, delete): No one can create, update, or delete showcase workshops without further checks.
-     * @principle Public read, restricted writes.
-     */
     match /showcaseWorkshops/{workshopId} {
+          /**
+       * @description Allows anyone to read showcase workshops, but only admins can create, update, or delete them.
+       * @path /showcaseWorkshops/{workshopId}
+       * @allow (get, list) - Any user can read showcase workshops.
+       * @allow (create, update, delete) - Only admins can create, update, or delete showcase workshops.
+       * @deny - Non-admins cannot access write operations.
+       * @principle Public read, admin-only writes for showcase workshops.
+       */
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
     }
-  }
-
-  // Helper function to determine if the user is signed in.
-  function isSignedIn() {
-    return request.auth != null;
-  }
-
-  // Helper function to determine if the user is the owner of the resource.
-  function isOwner(userId) {
-    return request.auth.uid == userId;
-  }
-
-  // Helper function to check if the user is the existing owner of the resource, ensuring the document exists.
-  function isExistingOwner(userId) {
-    return isOwner(userId) && resource != null;
   }
 }
