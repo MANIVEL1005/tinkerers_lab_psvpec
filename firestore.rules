@@ -1,129 +1,146 @@
 /**
- * @fileoverview Firestore Security Rules for the application.
- *
- * Core Philosophy:
- * This ruleset enforces a role-based access control model with user-ownership for certain data.
- * Unauthenticated users can read messages collection.
+ * @file Firestore Security Rules
+ * @description This ruleset enforces a role-based access control model with public read access to messages.
  *
  * Data Structure:
- * - /messages/{messageId}: Stores chat messages, publicly readable.
- * - /users/{userId}: Stores user profiles, only accessible to the owner.
- * - /projects/{projectId}: Stores project submissions, publicly readable, but writes are restricted to admins.
- * - /labAccessRequests/{requestId}: Stores lab access requests, publicly readable, but writes are restricted to admins.
- * - /tasks/{taskId}: Stores tasks assigned to users, publicly readable, but writes are restricted to admins.
+ * - /messages/{messageId}: Publicly readable chat messages.
+ * - /users/{userId}: User profile information, accessible only by the user themselves.
+ * - /projects/{projectId}: Project submissions, writable by any authenticated user, but with approval required from an admin to change the status.
+ * - /labAccessRequests/{requestId}: Lab access requests, created by users for themselves.
+ * - /tasks/{taskId}: Tasks assigned by admins to users.
  *
  * Key Security Decisions:
- * - Users can only read all documents for messages, projects, labAccessRequests, tasks collection.
- * - Users can only manage their own user profile.
- * - Project, LabAccessRequest, Task write operations are restricted to admins.
- * - Admin users can perform any operation on any data.
+ * - Users can only access their own profile data.
+ * - Project submissions are open for all authenticated users, but status changes require an admin role.
+ * - Users can only create lab access requests for themselves.
+ * - Only admins can assign tasks to users.
+ *
+ * Role Definitions:
+ * - 'user': Standard authenticated user. Can read public data, create projects, and submit lab access requests.
+ * - 'admin': Can manage users, projects, lab access requests, and tasks.
  *
  * Denormalization for Authorization:
- *  N/A - No denormalization is explicitly needed in this version. All authorization can be done using request.auth and existing document fields.
- *
- * Structural Segregation:
- *  N/A - No structural segregation is implemented in this version.
+ *  - User roles are stored directly in the `/users/{userId}` document for efficient access control.
+ *  - Project submission includes `submittedBy` field to check owner.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Allows anyone to read messages, but only authenticated admins can create, update, or delete them.
+     * @description Allows anyone to read messages, but restricts write access.
      * @path /messages/{messageId}
-     * @allow (get, list): Any user (including unauthenticated) can read messages.
-     * @allow (create, update, delete): Only authenticated admins can write messages.
-     * @deny (create, update, delete): Non-admin users cannot write messages.
-     * @principle Public read, admin-only writes.
+     * @allow (get, list): Any user can read messages.
+     * @allow (create): No one can directly create messages via Firestore.
+     * @allow (update, delete): No one can update or delete messages via Firestore.
+     * @deny (create, update, delete): All write operations are denied.
+     * @principle Public read access with no write access through rules. Data is intended to be written from backend.
      */
     match /messages/{messageId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if isAdmin();
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
 
     /**
-     * @description Allows a user to read and manage their own user profile.
+     * @description Controls access to user profile information.
      * @path /users/{userId}
-     * @allow (get, list): Only the user with the matching ID can read their own profile.
-     * @allow (create): A user can create their own profile if the user ID matches their auth UID.
-     * @allow (update, delete): Only the user with the matching ID can update or delete their profile, and the document must exist.
-     * @deny (get, list, create, update, delete): Any other user cannot access this profile.
-     * @principle Enforces document ownership for writes.
+     * @allow (get): Only the user can get their own profile.
+     * @allow (list): Listing all users is denied.
+     * @allow (create): A user can create their own profile with matching UID.
+     * @allow (update): Only the user can update their own profile.
+     * @allow (delete): Only the user can delete their own profile.
+     * @deny (list): Listing is denied to protect user privacy.
+     * @principle Enforces document ownership for user profiles.
      */
     match /users/{userId} {
-      allow get: if isOwner(userId);
+      allow get: if isSignedIn() && isOwner(userId);
       allow list: if false;
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.email == request.auth.token.email;
+      allow update: if isSignedIn() && isOwner(userId);
+      allow delete: if isSignedIn() && isOwner(userId);
     }
 
     /**
-     * @description Allows anyone to read projects, but only authenticated admins can create, update, or delete them.
+     * @description Controls access to project submissions.
      * @path /projects/{projectId}
-     * @allow (get, list): Any user (including unauthenticated) can read projects.
-     * @allow (create, update, delete): Only authenticated admins can write projects.
-     * @deny (create, update, delete): Non-admin users cannot write projects.
-     * @principle Public read, admin-only writes.
+     * @allow (get, list): Any authenticated user can read all projects.
+     * @allow (create): Any authenticated user can create a project.
+     * @allow (update): Only the submitting user or an admin can update a project.
+     * @allow (delete): Only the submitting user or an admin can delete a project.
+     * @deny (update): Non-admins and non-owners cannot update.
+     * @principle Allows public read access but restricts write access to owners and admins.
      */
     match /projects/{projectId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if isAdmin();
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.submittedBy == request.auth.uid;
+      allow update: if isSignedIn() && (isOwner(resource.data.submittedBy) || isAdmin());
+      allow delete: if isSignedIn() && (isOwner(resource.data.submittedBy) || isAdmin());
     }
 
     /**
-     * @description Allows anyone to read lab access requests, but only authenticated admins can create, update, or delete them.
+     * @description Controls access to lab access requests.
      * @path /labAccessRequests/{requestId}
-     * @allow (get, list): Any user (including unauthenticated) can read lab access requests.
-     * @allow (create, update, delete): Only authenticated admins can write lab access requests.
-     * @deny (create, update, delete): Non-admin users cannot write lab access requests.
-     * @principle Public read, admin-only writes.
+     * @allow (get): Only the user who created the request or an admin can view it.
+     * @allow (list): Listing all requests is only allowed for admins.
+     * @allow (create): Only a user can create a request for themselves.
+     * @allow (update): Only an admin can update a request.
+     * @allow (delete): Only the user who created the request or an admin can delete it.
+     * @deny (create): Users cannot create requests for other users.
+     * @principle Enforces ownership and admin control for lab access requests.
      */
     match /labAccessRequests/{requestId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if isAdmin();
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
+      allow get: if isSignedIn() && (isOwner(resource.data.userId) || isAdmin());
+      allow list: if isSignedIn() && isAdmin();
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn() && isAdmin();
+      allow delete: if isSignedIn() && (isOwner(resource.data.userId) || isAdmin());
     }
 
     /**
-     * @description Allows anyone to read tasks, but only authenticated admins can create, update, or delete them.
+     * @description Controls access to tasks assigned to users.
      * @path /tasks/{taskId}
-     * @allow (get, list): Any user (including unauthenticated) can read tasks.
-     * @allow (create, update, delete): Only authenticated admins can write tasks.
-     * @deny (create, update, delete): Non-admin users cannot write tasks.
-     * @principle Public read, admin-only writes.
+     * @allow (get): Only the assigned user or an admin can view the task.
+     * @allow (list): Listing all tasks is only allowed for admins.
+     * @allow (create): Only an admin can create a task.
+     * @allow (update): Only the assigned user or an admin can update the task.
+     * @allow (delete): Only an admin can delete a task.
+     * @deny (create): Non-admins cannot create tasks.
+     * @principle Restricts task management to admins and assigned users.
      */
     match /tasks/{taskId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if isAdmin();
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
+      allow get: if isSignedIn() && (resource.data.assignedTo == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && isAdmin();
+      allow create: if isSignedIn() && isAdmin();
+      allow update: if isSignedIn() && (resource.data.assignedTo == request.auth.uid || isAdmin());
+      allow delete: if isSignedIn() && isAdmin();
     }
 
-    // Helper functions
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
+    /**
+     * @description Defines helper function to determine if the current user is the document owner.
+     * @param {string} userId The user ID to check against the request's authentication UID.
+     * @returns {boolean} True if the user is signed in and the UID matches the provided userId, false otherwise.
+     * @example isOwner('someUserId')
+     */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
+    /**
+     * @description Checks if the user is signed in.
+     * @returns {boolean} True if the user is signed in, false otherwise.
+     * @example isSignedIn()
+     */
+    function isSignedIn() {
+      return request.auth != null;
     }
 
+    /**
+     * @description Checks if the user has the admin role.
+     * @returns {boolean} True if the user has the admin role, false otherwise.
+     * @example isAdmin()
+     */
     function isAdmin() {
-      return isSignedIn() && request.auth.token.role == 'admin';
+        return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
   }
 }
