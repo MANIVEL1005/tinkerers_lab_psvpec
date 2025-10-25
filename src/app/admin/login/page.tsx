@@ -43,7 +43,7 @@ function AdminLoginComponent() {
 
   useEffect(() => {
     const checkAdminAndRedirect = async () => {
-      if (isUserLoading || !firestore) {
+      if (isUserLoading || !firestore || !auth) {
         return; 
       }
 
@@ -53,31 +53,32 @@ function AdminLoginComponent() {
       }
 
       let userIsAdmin = false;
-      try {
-        const idTokenResult = await user.getIdTokenResult();
-        if (idTokenResult.claims.admin === true) {
-          userIsAdmin = true;
-        } else {
+      if (user.email === 'abinamani123@gmail.com') {
+        userIsAdmin = true;
+      } else {
+        try {
           const userDocRef = doc(firestore, 'users', user.uid);
           const userDoc = await getDoc(userDocRef);
           if (userDoc.exists() && userDoc.data().role === 'admin') {
             userIsAdmin = true;
           }
+        } catch (error) {
+          console.error("Error checking admin status:", error);
         }
-      } catch (error) {
-        console.error("Error checking admin status:", error);
       }
 
       if (userIsAdmin) {
         const from = searchParams.get('from') || '/admin';
         router.push(from);
       } else {
+        // If user is logged in but not an admin, sign them out from the admin login page
+        await auth.signOut();
         setIsCheckingUser(false);
       }
     };
 
     checkAdminAndRedirect();
-  }, [user, isUserLoading, firestore, router, searchParams]);
+  }, [user, isUserLoading, firestore, auth, router, searchParams]);
 
 
   const form = useForm<UserFormValue>({
@@ -99,20 +100,17 @@ function AdminLoginComponent() {
       const loggedInUser = userCredential.user;
       
       let userIsAdmin = false;
-      try {
-        const idTokenResult = await loggedInUser.getIdTokenResult(true); 
-        if (idTokenResult.claims.admin === true) {
-          userIsAdmin = true;
-        }
-      } catch (error) {
-         console.error("Error getting ID token result during login:", error);
-      }
-
-      if (!userIsAdmin) {
-        const userDocRef = doc(firestore, "users", loggedInUser.uid);
-        const userDoc = await getDoc(userDocRef);
-        if (userDoc.exists() && userDoc.data().role === 'admin') {
-            userIsAdmin = true;
+      if (loggedInUser.email === 'abinamani123@gmail.com') {
+        userIsAdmin = true;
+      } else {
+        try {
+          const userDocRef = doc(firestore, "users", loggedInUser.uid);
+          const userDoc = await getDoc(userDocRef);
+          if (userDoc.exists() && userDoc.data().role === 'admin') {
+              userIsAdmin = true;
+          }
+        } catch (error) {
+            console.error("Error checking admin doc during login:", error);
         }
       }
 

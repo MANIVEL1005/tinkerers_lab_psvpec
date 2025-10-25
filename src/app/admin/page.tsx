@@ -31,20 +31,19 @@ export default function AdminPage() {
 
     const checkAdminStatus = async () => {
       let userIsAdmin = false;
-      try {
-        const idTokenResult = await user.getIdTokenResult();
-        if (idTokenResult.claims.admin === true) {
-          userIsAdmin = true;
-        } else {
+      if (user.email === 'abinamani123@gmail.com') {
+        userIsAdmin = true;
+      } else {
+        try {
           const userDocRef = doc(firestore, 'users', user.uid);
           const userDoc = await getDoc(userDocRef);
           if (userDoc.exists() && userDoc.data().role === 'admin') {
             userIsAdmin = true;
           }
+        } catch (error) {
+          console.error("Error checking admin status:", error);
+          userIsAdmin = false;
         }
-      } catch (error) {
-        console.error("Error checking admin status:", error);
-        userIsAdmin = false;
       }
 
       if (!userIsAdmin) {
