@@ -23,12 +23,16 @@ export function AdminDashboard() {
     const checkAdmin = async () => {
       if (user && firestore) {
         try {
-          const userDocRef = doc(firestore, 'users', user.uid);
-          const userDoc = await getDoc(userDocRef);
-          if (userDoc.exists() && userDoc.data().role === 'admin') {
+          if (user.email === 'abinamani123@gmail.com') {
             setIsAdmin(true);
           } else {
-            setIsAdmin(false);
+            const userDocRef = doc(firestore, 'users', user.uid);
+            const userDoc = await getDoc(userDocRef);
+            if (userDoc.exists() && userDoc.data().role === 'admin') {
+              setIsAdmin(true);
+            } else {
+              setIsAdmin(false);
+            }
           }
         } catch (error) {
           console.error("Error checking admin status:", error);
