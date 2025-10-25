@@ -1,7 +1,7 @@
 
 'use client';
 
-import { FileText, FlaskConical, Users, ThumbsUp, CheckCircle, XCircle, ListTodo } from 'lucide-react';
+import { FileText, FlaskConical, Users, ThumbsUp, CheckCircle, XCircle, ListTodo, Presentation, Bot } from 'lucide-react';
 import { StatCard } from './StatCard';
 import { ProjectRequests } from './ProjectRequests';
 import { LabRequests } from './LabRequests';
@@ -12,6 +12,9 @@ import { collection, query, where, Timestamp } from 'firebase/firestore';
 import { useMemo, useState, useEffect } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { subDays } from 'date-fns';
+import { Separator } from '@/components/ui/separator';
+import { ShowcaseProjectManager } from './ShowcaseProjectManager';
+import { ShowcaseWorkshopManager } from './ShowcaseWorkshopManager';
 
 export function AdminDashboard() {
   const firestore = useFirestore();
@@ -107,8 +110,9 @@ export function AdminDashboard() {
   const activeUsersCount = useMemo(() => users.filter(u => u.isVerified).length, [users]);
   const totalUsersCount = users.length;
 
+  const anyError = !!(usersLoading.error || projectsLoading.error || labRequestsLoading.error || tasksLoading.error);
   // The main loading state now correctly waits for the admin check to finish.
-  const isLoading = isCheckingAdmin || (isAdmin && (usersLoading || projectsLoading || labRequestsLoading || tasksLoading));
+  const isLoading = isCheckingAdmin || (isAdmin && (usersLoading.isLoading || projectsLoading.isLoading || labRequestsLoading.isLoading || tasksLoading.isLoading));
 
   if (isCheckingAdmin) {
      return (
@@ -138,44 +142,70 @@ export function AdminDashboard() {
         <h1 className="text-3xl font-bold">Admin Dashboard</h1>
         <p className="text-muted-foreground">Oversee and manage all hub activities.</p>
       </div>
-      
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        <StatCard title="Total Users" value={isLoading ? '...' : totalUsersCount} icon={<Users />} />
-        <StatCard title="Active Users" value={isLoading ? '...' : activeUsersCount} icon={<ThumbsUp />} />
-        <StatCard title="Pending Projects" value={isLoading ? '...' : pendingProjects.length} icon={<FileText />} />
-        <StatCard title="Pending Lab Access" value={isLoading ? '...' : pendingLabRequests.length} icon={<FlaskConical />} />
-      </div>
 
-      <div className="grid gap-8 lg:grid-cols-2">
-        <div className="space-y-8">
-            <ProjectRequests projects={pendingProjects} />
-            <div className="grid gap-4 grid-cols-2">
-                <StatCard title="Approved Projects" value={isLoading ? '...' : approvedProjectsCount} icon={<CheckCircle className="text-green-500" />} />
-                <StatCard title="Rejected Projects" value={isLoading ? '...' : rejectedProjectsCount} icon={<XCircle className="text-red-500"/>} />
-            </div>
-        </div>
-        <div className="space-y-8">
-            <LabRequests requests={pendingLabRequests} users={users} />
-            <div className="grid gap-4 grid-cols-2">
-                <StatCard title="Approved Lab Access" value={isLoading ? '...' : approvedLabRequestsCount} icon={<CheckCircle className="text-green-500" />} />
-                <StatCard title="Rejected Lab Access" value={isLoading ? '...' : rejectedLabRequestsCount} icon={<XCircle className="text-red-500" />} />
-            </div>
-        </div>
-      </div>
-        
+       <Separator />
+
       <div className="space-y-8">
-        <div className="grid gap-4 grid-cols-1 lg:grid-cols-2 items-start">
-          <AssignTask users={users} />
-          <div className="grid gap-4 grid-cols-2 h-fit">
-              <StatCard title="Assigned Tasks" value={isLoading ? '...' : totalTasks} icon={<ListTodo />} />
-              <StatCard title="Completed Tasks" value={isLoading ? '...' : completedTasksCount} icon={<CheckCircle className="text-green-500"/>} />
-          </div>
+        <div className="space-y-2">
+            <h2 className="text-2xl font-bold flex items-center gap-2"><Bot /> User & Submission Management</h2>
+            <p className="text-muted-foreground">Manage user submissions and internal tasks.</p>
         </div>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <StatCard title="Total Users" value={isLoading ? undefined : totalUsersCount} icon={<Users />} />
+            <StatCard title="Active Users" value={isLoading ? undefined : activeUsersCount} icon={<ThumbsUp />} />
+            <StatCard title="Pending Projects" value={isLoading ? undefined : pendingProjects.length} icon={<FileText />} />
+            <StatCard title="Pending Lab Access" value={isLoading ? undefined : pendingLabRequests.length} icon={<FlaskConical />} />
+        </div>
+
         <div className="grid gap-8 lg:grid-cols-2">
-          <TaskList title="Assigned Tasks" description="These tasks are currently in progress." tasks={pendingTasks} users={users} />
-          <TaskList title="Completed Tasks" description="These tasks have been marked as completed by users." tasks={completedTasks} users={users} />
+            <div className="space-y-8">
+                <ProjectRequests projects={isLoading ? [] : pendingProjects} />
+                <div className="grid gap-4 grid-cols-2">
+                    <StatCard title="Approved Projects" value={isLoading ? undefined : approvedProjectsCount} icon={<CheckCircle className="text-green-500" />} />
+                    <StatCard title="Rejected Projects" value={isLoading ? undefined : rejectedProjectsCount} icon={<XCircle className="text-red-500"/>} />
+                </div>
+            </div>
+            <div className="space-y-8">
+                <LabRequests requests={isLoading ? [] : pendingLabRequests} users={users ?? []} />
+                <div className="grid gap-4 grid-cols-2">
+                    <StatCard title="Approved Lab Access" value={isLoading ? undefined : approvedLabRequestsCount} icon={<CheckCircle className="text-green-500" />} />
+                    <StatCard title="Rejected Lab Access" value={isLoading ? undefined : rejectedLabRequestsCount} icon={<XCircle className="text-red-500" />} />
+                </div>
+            </div>
+        </div>
+            
+        <div className="space-y-8">
+            <div className="grid gap-4 grid-cols-1 lg:grid-cols-2 items-start">
+            <AssignTask users={users ?? []} />
+            <div className="grid gap-4 grid-cols-2 h-fit">
+                <StatCard title="Assigned Tasks" value={isLoading ? undefined : totalTasks} icon={<ListTodo />} />
+                <StatCard title="Completed Tasks" value={isLoading ? undefined : completedTasksCount} icon={<CheckCircle className="text-green-500"/>} />
+            </div>
+            </div>
+            <div className="grid gap-8 lg:grid-cols-2">
+            <TaskList title="Assigned Tasks" description="These tasks are currently in progress." tasks={isLoading ? [] : pendingTasks} users={users ?? []} />
+            <TaskList title="Completed Tasks" description="These tasks have been marked as completed by users." tasks={isLoading ? [] : completedTasks} users={users ?? []} />
+            </div>
         </div>
       </div>
+      
+       <Separator />
+
+       <div className="space-y-8">
+            <div className="space-y-2">
+                <h2 className="text-2xl font-bold flex items-center gap-2"><Presentation /> Website Content Management</h2>
+                <p className="text-muted-foreground">Manage the public-facing projects and workshops on the website.</p>
+            </div>
+
+            <div className="grid gap-8 lg:grid-cols-1">
+                <ShowcaseProjectManager />
+            </div>
+
+            <div className="grid gap-8 lg:grid-cols-1">
+                <ShowcaseWorkshopManager />
+            </div>
+       </div>
+
 
     </div>
   );

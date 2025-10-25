@@ -1,22 +1,36 @@
-"use client";
+
+'use client';
 
 import { useState, useMemo } from "react";
-import { projects } from "@/lib/placeholder-data";
 import { ProjectCard } from "./components/project-card";
 import { ProjectFilters } from "./components/project-filters";
 import { AnimatePresence, motion } from "framer-motion";
+import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection } from 'firebase/firestore';
+import type { ShowcaseProject } from "@/lib/types";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function ProjectsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [techFilter, setTechFilter] = useState("");
+  const firestore = useFirestore();
+
+  const projectsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'showcaseProjects');
+  }, [firestore]);
+
+  const { data: projects, isLoading } = useCollection<ShowcaseProject>(projectsQuery);
 
   const allTechnologies = useMemo(() => {
+    if (!projects) return [];
     const techSet = new Set<string>();
     projects.forEach((p) => p.technologies.forEach((t) => techSet.add(t)));
     return Array.from(techSet).sort();
-  }, []);
+  }, [projects]);
 
   const filteredProjects = useMemo(() => {
+    if (!projects) return [];
     return projects.filter((project) => {
       const searchMatch =
         project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -24,7 +38,7 @@ export default function ProjectsPage() {
       const techMatch = techFilter ? project.technologies.includes(techFilter) : true;
       return searchMatch && techMatch;
     });
-  }, [searchQuery, techFilter]);
+  }, [projects, searchQuery, techFilter]);
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -41,27 +55,43 @@ export default function ProjectsPage() {
         onTechChange={setTechFilter}
       />
 
-      <motion.div
-        layout
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-      >
-        <AnimatePresence>
-          {filteredProjects.map((project, i) => (
-            <motion.div
-              key={project.id}
-              layout
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ duration: 0.3, delay: i * 0.05 }}
-            >
-              <ProjectCard project={project} />
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </motion.div>
+      {isLoading && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {[...Array(6)].map((_, i) => (
+                <div key={i} className="space-y-4">
+                    <Skeleton className="h-56 w-full" />
+                    <Skeleton className="h-6 w-3/4" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-1/2" />
+                </div>
+            ))}
+        </div>
+      )}
 
-      {filteredProjects.length === 0 && (
+      {!isLoading && (
+        <motion.div
+            layout
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+        >
+            <AnimatePresence>
+            {filteredProjects.map((project, i) => (
+                <motion.div
+                key={project.id}
+                layout
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{ duration: 0.3, delay: i * 0.05 }}
+                >
+                <ProjectCard project={project} />
+                </motion.div>
+            ))}
+            </AnimatePresence>
+        </motion.div>
+      )}
+
+
+      {!isLoading && filteredProjects.length === 0 && (
         <div className="text-center py-16 text-muted-foreground">
           <p className="text-xl">No projects found.</p>
           <p>Try adjusting your search or filters.</p>

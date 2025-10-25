@@ -178,6 +178,69 @@
         "assignedTo",
         "status"
       ]
+    },
+    "ShowcaseProject": {
+      "title": "Showcase Project",
+      "description": "A project featured on the public projects page.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the project."
+        },
+        "description": {
+          "type": "string",
+          "description": "A short description of the project."
+        },
+        "longDescription": {
+          "type": "string",
+          "description": "A detailed description of the project."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL for the main project image."
+        },
+        "technologies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A list of technologies used in the project."
+        },
+        "author": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "avatarUrl": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "required": ["title", "description", "longDescription", "imageUrl", "technologies"]
+    },
+    "ShowcaseWorkshop": {
+      "title": "Showcase Workshop",
+      "description": "A workshop featured on the public workshops page.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Fabrication", "Electronics", "Software"]
+        },
+        "instructor": {
+          "type": "string"
+        }
+      },
+      "required": ["title", "description", "category", "instructor"]
     }
   },
   "auth": {
@@ -217,6 +280,18 @@
         "$ref": "#/entities/Task"
       },
       "description": "Stores tasks assigned to users."
+    },
+    "/showcaseProjects/{projectId}": {
+      "schema": {
+        "$ref": "#/entities/ShowcaseProject"
+      },
+      "description": "Stores curated projects for the public website."
+    },
+    "/showcaseWorkshops/{workshopId}": {
+      "schema": {
+        "$ref": "#/entities/ShowcaseWorkshop"
+      },
+      "description": "Stores curated workshops for the public website."
     }
   }
 }

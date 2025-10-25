@@ -3,10 +3,10 @@ import Link from "next/link";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight } from "lucide-react";
-import type { Project } from "@/lib/types";
+import type { ShowcaseProject } from "@/lib/types";
 
 interface ProjectCardProps {
-  project: Project;
+  project: ShowcaseProject;
 }
 
 export function ProjectCard({ project }: ProjectCardProps) {

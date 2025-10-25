@@ -41,3 +41,7 @@ export type TeamMember = {
     whatsapp?: string;
   };
 };
+
+// Renaming the old Project type to avoid conflicts
+export type ShowcaseProject = Project;
+export type ShowcaseWorkshop = Workshop;
