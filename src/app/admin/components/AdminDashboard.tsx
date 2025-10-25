@@ -76,10 +76,10 @@ export function AdminDashboard() {
     return collection(firestore, 'tasks');
   }, [firestore, isAdmin, isCheckingAdmin]);
 
-  const { data: usersData, isLoading: usersLoading } = useCollection(usersQuery);
-  const { data: projectsData, isLoading: projectsLoading } = useCollection(projectsQuery);
-  const { data: labRequestsData, isLoading: labRequestsLoading } = useCollection(labRequestsQuery);
-  const { data: tasksData, isLoading: tasksLoading } = useCollection(tasksQuery);
+  const { data: usersData, isLoading: usersLoading, error: usersError } = useCollection(usersQuery);
+  const { data: projectsData, isLoading: projectsLoading, error: projectsError } = useCollection(projectsQuery);
+  const { data: labRequestsData, isLoading: labRequestsLoading, error: labRequestsError } = useCollection(labRequestsQuery);
+  const { data: tasksData, isLoading: tasksLoading, error: tasksError } = useCollection(tasksQuery);
 
   const users = useMemo(() => usersData ?? [], [usersData]);
   const projects = useMemo(() => projectsData ?? [], [projectsData]);
@@ -109,10 +109,11 @@ export function AdminDashboard() {
 
   const activeUsersCount = useMemo(() => users.filter(u => u.isVerified).length, [users]);
   const totalUsersCount = users.length;
-
-  const anyError = !!(usersLoading.error || projectsLoading.error || labRequestsLoading.error || tasksLoading.error);
+  
+  const anyError = usersError || projectsError || labRequestsError || tasksError;
   // The main loading state now correctly waits for the admin check to finish.
-  const isLoading = isCheckingAdmin || (isAdmin && (usersLoading.isLoading || projectsLoading.isLoading || labRequestsLoading.isLoading || tasksLoading.isLoading));
+  const isLoading = isCheckingAdmin || (isAdmin && (usersLoading || projectsLoading || labRequestsLoading || tasksLoading));
+
 
   if (isCheckingAdmin) {
      return (
@@ -131,6 +132,17 @@ export function AdminDashboard() {
         <div>
           <h1 className="text-3xl font-bold">Access Denied</h1>
           <p className="text-muted-foreground">You do not have permission to view this page.</p>
+        </div>
+      </div>
+    )
+  }
+  
+  if (anyError) {
+    return (
+      <div className="space-y-8">
+        <div>
+          <h1 className="text-3xl font-bold">Something went wrong</h1>
+          <p className="text-muted-foreground">There was an error loading the dashboard data. It's likely a permission issue. Please check the security rules.</p>
         </div>
       </div>
     )
@@ -210,3 +222,5 @@ export function AdminDashboard() {
     </div>
   );
 }
+
+    
