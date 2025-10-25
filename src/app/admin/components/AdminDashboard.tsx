@@ -15,13 +15,16 @@ import { subDays } from 'date-fns';
 
 export function AdminDashboard() {
   const firestore = useFirestore();
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
   const [isAdmin, setIsAdmin] = useState(false);
   const [isCheckingAdmin, setIsCheckingAdmin] = useState(true);
 
   useEffect(() => {
     const checkAdmin = async () => {
-      if (user && firestore) {
+      // Don't check until firebase user object is loaded
+      if (isUserLoading || !firestore) return;
+
+      if (user) {
         try {
           if (user.email === 'abinamani123@gmail.com') {
             setIsAdmin(true);
@@ -41,31 +44,34 @@ export function AdminDashboard() {
             setIsCheckingAdmin(false);
         }
       } else {
+         // If there's no user and we're not loading, they are not an admin.
+         setIsAdmin(false);
          setIsCheckingAdmin(false);
       }
     };
     checkAdmin();
-  }, [user, firestore]);
+  }, [user, firestore, isUserLoading]);
 
+  // Queries now depend on isCheckingAdmin as well. They will only run when we are sure about the admin status.
   const usersQuery = useMemoFirebase(() => {
-    if (!firestore || !isAdmin) return null;
+    if (isCheckingAdmin || !isAdmin || !firestore) return null;
     return collection(firestore, 'users');
-  }, [firestore, isAdmin]);
+  }, [firestore, isAdmin, isCheckingAdmin]);
 
   const projectsQuery = useMemoFirebase(() => {
-    if (!firestore || !isAdmin) return null;
+    if (isCheckingAdmin || !isAdmin || !firestore) return null;
     return collection(firestore, 'projects');
-  }, [firestore, isAdmin]);
+  }, [firestore, isAdmin, isCheckingAdmin]);
 
   const labRequestsQuery = useMemoFirebase(() => {
-    if (!firestore || !isAdmin) return null;
+    if (isCheckingAdmin || !isAdmin || !firestore) return null;
     return collection(firestore, 'labAccessRequests');
-  }, [firestore, isAdmin]);
+  }, [firestore, isAdmin, isCheckingAdmin]);
   
   const tasksQuery = useMemoFirebase(() => {
-    if (!firestore || !isAdmin) return null;
+    if (isCheckingAdmin || !isAdmin || !firestore) return null;
     return collection(firestore, 'tasks');
-  }, [firestore, isAdmin]);
+  }, [firestore, isAdmin, isCheckingAdmin]);
 
   const { data: usersData, isLoading: usersLoading } = useCollection(usersQuery);
   const { data: projectsData, isLoading: projectsLoading } = useCollection(projectsQuery);
@@ -90,7 +96,6 @@ export function AdminDashboard() {
     const threeDaysAgo = subDays(new Date(), 3);
     return tasks.filter(t => {
         if (t.status !== 'completed' || !t.completedAt) return false;
-        // The completedAt could be a Firestore Timestamp or a server-generated date string
         const completedDate = t.completedAt instanceof Timestamp ? t.completedAt.toDate() : new Date(t.completedAt);
         return completedDate >= threeDaysAgo;
     });
@@ -102,6 +107,7 @@ export function AdminDashboard() {
   const activeUsersCount = useMemo(() => users.filter(u => u.isVerified).length, [users]);
   const totalUsersCount = users.length;
 
+  // The main loading state now correctly waits for the admin check to finish.
   const isLoading = isCheckingAdmin || (isAdmin && (usersLoading || projectsLoading || labRequestsLoading || tasksLoading));
 
   if (isCheckingAdmin) {
