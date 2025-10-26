@@ -59,7 +59,7 @@ export function AdminDashboard() {
     const threeDaysAgo = subDays(new Date(), 3);
     return tasks.filter(t => {
       if (t.status !== 'completed' || !t.completedAt) return false;
-      const completedDate = t.completedAt instanceof Timestamp ? t.completedAt.toDate() : new Date(t.completedAt);
+      const completedDate = t.completedAt instanceof Timestamp ? t.completedAt.toDate() : new Date(t.completedAt as string);
       return completedDate >= threeDaysAgo;
     });
   }, [tasks]);

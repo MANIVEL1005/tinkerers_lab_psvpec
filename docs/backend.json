@@ -102,29 +102,33 @@
     "providers": ["password", "anonymous"]
   },
   "firestore": {
-    "rules": "firestore.rules",
-    "collections": {
-      "users": {
-        "schema": "User"
-      },
-      "projects": {
-        "schema": "Project"
-      },
-      "labAccessRequests": {
-        "schema": "LabAccessRequest"
-      },
-      "tasks": {
-        "schema": "Task"
-      },
-      "showcaseProjects": {
-        "schema": "ShowcaseProject"
-      },
-      "showcaseWorkshops": {
-        "schema": "ShowcaseWorkshop"
-      },
-       "messages": {
-        "schema": "Message"
-      }
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Stores user profile information."
+    },
+    "/projects/{projectId}": {
+      "schema": "Project",
+      "description": "Stores project submissions from users."
+    },
+    "/labAccessRequests/{requestId}": {
+      "schema": "LabAccessRequest",
+      "description": "Stores lab access requests from users."
+    },
+    "/tasks/{taskId}": {
+      "schema": "Task",
+      "description": "Stores tasks assigned to users by admins."
+    },
+    "/showcaseProjects/{projectId}": {
+      "schema": "ShowcaseProject",
+      "description": "Stores projects featured on the public website."
+    },
+    "/showcaseWorkshops/{workshopId}": {
+      "schema": "ShowcaseWorkshop",
+      "description": "Stores workshops featured on the public website."
+    },
+    "/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Stores messages for the community chat."
     }
   }
 }

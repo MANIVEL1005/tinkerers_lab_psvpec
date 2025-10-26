@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -79,6 +78,8 @@ export default function AdminRegisterPage() {
         college: 'PSVPEC',
         isVerified: false,
         role: 'admin', // Assign admin role
+        phoneNumber: '',
+        registrationNumber: '',
       };
       
       const userDocRef = doc(firestore, 'users', user.uid);
