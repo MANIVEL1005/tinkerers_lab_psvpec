@@ -1,62 +1,64 @@
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // Helper function to check if the user is the owner
+  
+    // Helper functions
     function isOwner() {
       return request.auth != null && request.auth.token.email == 'abinamani123@gmail.com';
     }
-
-    // Rules for the 'users' collection
-    match /users/{userId} {
-      // The owner can read and write any user document
-      // A user can read and write their own document
-      allow read, write: if isOwner() || (request.auth != null && request.auth.uid == userId);
-    }
-
-    // The owner needs to be able to list all users for the admin dashboard
-    match /users {
-      allow list: if isOwner();
+    
+    function isUser(userId) {
+      return request.auth != null && request.auth.uid == userId;
     }
     
-    // Rules for 'projects', 'labAccessRequests', and 'tasks'
-    // These are manageable by the admin
-    match /{collection=projects,labAccessRequests,tasks}/{docId} {
-        // Owner can do anything
-        allow read, write, create, update, delete: if isOwner();
-
-        // Users can create their own records
-        allow create: if request.auth != null && request.resource.data.submittedBy == request.auth.uid || request.resource.data.userId == request.auth.uid || request.resource.data.assignedTo == request.auth.uid;
-        
-        // Users can read their own records
-        allow read: if request.auth != null && (resource.data.submittedBy == request.auth.uid || resource.data.userId == request.auth.uid || resource.data.assignedTo == request.auth.uid);
-
-        // Users can update the status of their assigned tasks
-        allow update: if request.auth != null && collection == 'tasks' && resource.data.assignedTo == request.auth.uid;
-    }
-
-    // Owner needs list access for admin dashboard
-    match /projects {
+    // Admin: Full access to all user profiles
+    // User: Can read their own profile
+    match /users/{userId} {
+      allow read: if isOwner() || isUser(userId);
       allow list: if isOwner();
+      allow create; // Anyone can create a user profile (during registration)
+      allow update, delete: if isOwner() || isUser(userId);
     }
-     match /labAccessRequests {
-      allow list: if isOwner();
+    
+    // Admin: Full access to all projects
+    // User: Can create projects, and read their own
+    match /projects/{projectId} {
+      allow read, list: if isOwner() || isUser(resource.data.submittedBy);
+      allow create: if request.auth != null;
+      allow update, delete: if isOwner();
     }
-     match /tasks {
-      allow list: if isOwner();
+    
+    // Admin: Full access to all lab requests
+    // User: Can create requests, and read their own
+    match /labAccessRequests/{requestId} {
+      allow read, list: if isOwner() || isUser(resource.data.userId);
+      allow create: if request.auth != null;
+      allow update, delete: if isOwner();
+    }
+    
+    // Admin: Full access to tasks
+    // User: Can read and update status of their own tasks
+    match /tasks/{taskId} {
+      allow read, list: if isOwner() || isUser(resource.data.assignedTo);
+      allow create, delete: if isOwner();
+      allow update: if isOwner() || isUser(resource.data.assignedTo);
+    }
+    
+    // Public Content: Readable by all, writable only by Admin
+    match /showcaseProjects/{projectId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+    
+    match /showcaseWorkshops/{workshopId} {
+      allow read: if true;
+      allow write: if isOwner();
     }
 
-    // Rules for 'showcaseProjects' and 'showcaseWorkshops'
-    // These are public-facing but only managed by the admin
-    match /{collection=showcaseProjects,showcaseWorkshops}/{docId} {
-        allow read: if true; // Everyone can read
-        allow write: if isOwner(); // Only owner can write
-    }
-
-    // Rules for public chat messages
+    // Community Chat: Any authenticated user can read/write
     match /messages/{messageId} {
-        allow read: if request.auth != null; // Any authenticated user can read
-        allow create: if request.auth != null && request.resource.data.name != null; // Any authenticated user can create
+        allow read, write: if request.auth != null;
     }
   }
 }

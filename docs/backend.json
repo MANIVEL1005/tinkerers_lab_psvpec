@@ -90,13 +90,27 @@
     "providers": ["password", "anonymous"]
   },
   "firestore": {
-    "/users/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Stores user profile information." },
-    "/projects/{projectId}": { "schema": { "$ref": "#/entities/Project" }, "description": "Stores project submissions from users." },
-    "/labAccessRequests/{requestId}": { "schema": { "$ref": "#/entities/LabAccessRequest" }, "description": "Stores requests for lab access." },
-    "/tasks/{taskId}": { "schema": { "$ref": "#/entities/Task" }, "description": "Stores tasks assigned to users." },
-    "/showcaseProjects/{projectId}": { "schema": { "$ref": "#/entities/ShowcaseProject" }, "description": "Stores curated projects for the public website." },
-    "/showcaseWorkshops/{workshopId}": { "schema": { "$ref": "#/entities/ShowcaseWorkshop" }, "description": "Stores curated workshops for the public website." }
+    "rules": "firestore.rules",
+    "collections": {
+      "users": {
+        "schema": "User"
+      },
+      "projects": {
+        "schema": "Project"
+      },
+      "labAccessRequests": {
+        "schema": "LabAccessRequest"
+      },
+      "tasks": {
+        "schema": "Task"
+      },
+      "showcaseProjects": {
+        "schema": "ShowcaseProject"
+      },
+      "showcaseWorkshops": {
+        "schema": "ShowcaseWorkshop"
+      }
+    }
   }
 }
-
     

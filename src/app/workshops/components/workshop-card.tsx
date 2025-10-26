@@ -1,9 +1,9 @@
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import type { Workshop } from "@/lib/types";
+import type { ShowcaseWorkshop } from "@/lib/types";
 
 interface WorkshopCardProps {
-  workshop: Workshop;
+  workshop: ShowcaseWorkshop;
 }
 
 export function WorkshopCard({ workshop }: WorkshopCardProps) {
