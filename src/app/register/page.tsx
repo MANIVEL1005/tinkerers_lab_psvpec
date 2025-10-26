@@ -117,10 +117,10 @@ export default function RegisterPage() {
       
       const userDocRef = doc(firestore, 'users', user.uid);
 
-      // 2. Create user profile in Firestore and await its completion
+      // 2. Create user profile in Firestore. This might fail due to security rules.
       await setDoc(userDocRef, userData);
 
-      // 3. Send verification email only after both Auth and Firestore operations succeed
+      // 3. Send verification email ONLY if both Auth user and Firestore doc are created.
       await sendEmailVerification(user, {
         url: `${window.location.origin}/login`,
       });
@@ -132,20 +132,19 @@ export default function RegisterPage() {
       setIsSuccess(true);
 
     } catch (error: any) {
+      console.error('Registration error:', error);
       let description = 'An unexpected error occurred. Please try again.';
+      
       if (error.code === 'auth/email-already-in-use') {
         description = 'This email is already registered. Please login instead.';
-      } else if (error.name === 'FirebaseError' && error.message.includes('permission-denied')) {
-        // This is a Firestore permission error
-        description = "Could not create user profile. Please contact support.";
+      } else if (error.code === 'permission-denied') {
+        description = "You do not have permission to create a user profile. Please contact an administrator.";
         const permissionError = new FirestorePermissionError({
-            path: `users/${auth.currentUser?.uid || 'unknown'}`, // Best effort path
+            path: `users/${auth.currentUser?.uid || 'unknown'}`,
             operation: 'create',
             requestResourceData: {email: data.email, role: 'user'},
         });
         errorEmitter.emit('permission-error', permissionError);
-      } else {
-        console.error('Registration error:', error);
       }
 
       toast({
@@ -422,5 +421,3 @@ export default function RegisterPage() {
     </div>
   );
 }
-
-    
