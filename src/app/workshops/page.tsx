@@ -78,6 +78,11 @@ export default function WorkshopsPage() {
                         <WorkshopCard key={workshop.id} workshop={workshop} />
                         ))}
                     </div>
+                     {(!workshopsByCategory[category] || workshopsByCategory[category].length === 0) && (
+                        <div className="text-center py-16 text-muted-foreground col-span-full">
+                            <p>No workshops found in this category.</p>
+                        </div>
+                    )}
                 </TabsContent>
                 ))}
             </Tabs>
@@ -85,3 +90,5 @@ export default function WorkshopsPage() {
     </div>
   );
 }
+
+    

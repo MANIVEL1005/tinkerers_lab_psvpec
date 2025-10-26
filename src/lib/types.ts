@@ -1,5 +1,5 @@
 
-export type Project = {
+export type ShowcaseProject = {
   id: string;
   title: string;
   description: string;
@@ -20,7 +20,7 @@ export type Event = {
   type: 'upcoming' | 'past';
 };
 
-export type Workshop = {
+export type ShowcaseWorkshop = {
   id: string;
   title: string;
   description: string;
@@ -43,6 +43,40 @@ export type TeamMember = {
   };
 };
 
-// Renaming the old Project type to avoid conflicts
-export type ShowcaseProject = Project;
-export type ShowcaseWorkshop = Workshop;
+// Types for user dashboard submissions and admin management
+export type Project = {
+    id: string;
+    title: string;
+    description: string;
+    submittedBy: string;
+    status: 'pending' | 'approved' | 'rejected';
+}
+
+export type LabAccessRequest = {
+    id: string;
+    userId: string;
+    reason: string;
+    status: 'pending' | 'approved' | 'rejected';
+}
+
+export type Task = {
+    id: string;
+    description: string;
+    assignedTo: string;
+    status: 'pending' | 'completed';
+}
+
+export type UserProfile = {
+    id: string;
+    name: string;
+    email: string;
+    department: string;
+    year: number;
+    college: string;
+    isVerified: boolean;
+    role: 'user' | 'admin';
+    phoneNumber?: string;
+    registrationNumber?: string;
+}
+
+    

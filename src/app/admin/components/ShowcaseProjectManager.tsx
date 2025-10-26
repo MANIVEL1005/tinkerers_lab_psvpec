@@ -4,10 +4,10 @@
 import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, FirestorePermissionError, errorEmitter } from '@/firebase';
 import { collection, addDoc, updateDoc, deleteDoc, doc } from 'firebase/firestore';
 import type { ShowcaseProject } from '@/lib/types';
-import { Loader2, PlusCircle, Trash2, Edit, X } from 'lucide-react';
+import { Loader2, PlusCircle, Trash2, Edit } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -33,7 +33,7 @@ const projectSchema = z.object({
 
 type ProjectFormValues = z.infer<typeof projectSchema>;
 
-function ProjectForm({ project, onSave, onCancel }: { project?: ShowcaseProject; onSave: (data: ShowcaseProject) => void; onCancel: () => void; }) {
+function ProjectForm({ project, onSave, onCancel }: { project?: ShowcaseProject; onSave: (data: Omit<ShowcaseProject, 'id'>) => Promise<void>; onCancel: () => void; }) {
   const form = useForm<ProjectFormValues>({
     resolver: zodResolver(projectSchema),
     defaultValues: {
@@ -52,7 +52,6 @@ function ProjectForm({ project, onSave, onCancel }: { project?: ShowcaseProject;
   const handleSubmit = (data: ProjectFormValues) => {
     const finalData = {
       ...data,
-      id: project?.id || '', // Keep original ID if editing
       technologies: data.technologies.split(',').map(t => t.trim()),
     };
     onSave(finalData);
@@ -113,7 +112,10 @@ function ProjectForm({ project, onSave, onCancel }: { project?: ShowcaseProject;
 
         <DialogFooter className="sticky bottom-0 bg-background/95 py-4">
             <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button>
-            <Button type="submit">Save Project</Button>
+            <Button type="submit" disabled={form.formState.isSubmitting}>
+              {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Save Project
+            </Button>
         </DialogFooter>
       </form>
     </Form>
@@ -125,7 +127,6 @@ export function ShowcaseProjectManager() {
   const { toast } = useToast();
   const [isDialogOpen, setDialogOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<ShowcaseProject | undefined>(undefined);
-  const [loadingAction, setLoadingAction] = useState(false);
 
   const projectsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -134,17 +135,14 @@ export function ShowcaseProjectManager() {
 
   const { data: projects, isLoading } = useCollection<ShowcaseProject>(projectsQuery);
 
-  const handleSaveProject = async (data: ShowcaseProject) => {
+  const handleSaveProject = async (data: Omit<ShowcaseProject, 'id'>) => {
     if (!firestore) return;
-    setLoadingAction(true);
     try {
       if (editingProject) {
-        // Update existing project
         const projectRef = doc(firestore, 'showcaseProjects', editingProject.id);
         await updateDoc(projectRef, data);
         toast({ title: "Success", description: "Project updated successfully." });
       } else {
-        // Create new project
         await addDoc(collection(firestore, 'showcaseProjects'), data);
         toast({ title: "Success", description: "Project created successfully." });
       }
@@ -152,9 +150,12 @@ export function ShowcaseProjectManager() {
       setEditingProject(undefined);
     } catch (error) {
       console.error("Error saving project:", error);
-      toast({ title: "Error", description: "Could not save the project.", variant: "destructive" });
-    } finally {
-      setLoadingAction(false);
+      const permissionError = new FirestorePermissionError({
+        path: editingProject ? `showcaseProjects/${editingProject.id}` : 'showcaseProjects',
+        operation: editingProject ? 'update' : 'create',
+        requestResourceData: data,
+      });
+      errorEmitter.emit('permission-error', permissionError);
     }
   };
 
@@ -166,7 +167,11 @@ export function ShowcaseProjectManager() {
       toast({ title: "Success", description: "Project deleted successfully." });
     } catch (error) {
       console.error("Error deleting project:", error);
-      toast({ title: "Error", description: "Could not delete the project.", variant: "destructive" });
+       const permissionError = new FirestorePermissionError({
+        path: `showcaseProjects/${id}`,
+        operation: 'delete',
+      });
+      errorEmitter.emit('permission-error', permissionError);
     }
   };
 
@@ -177,9 +182,9 @@ export function ShowcaseProjectManager() {
           <CardTitle>Showcase Projects</CardTitle>
           <CardDescription>Manage the projects displayed on the public projects page.</CardDescription>
         </div>
-        <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
+        <Dialog open={isDialogOpen} onOpenChange={(open) => { if (!open) setEditingProject(undefined); setDialogOpen(open); }}>
           <DialogTrigger asChild>
-            <Button onClick={() => setEditingProject(undefined)}>
+            <Button onClick={() => { setEditingProject(undefined); setDialogOpen(true); }}>
               <PlusCircle className="mr-2 h-4 w-4" /> Add Project
             </Button>
           </DialogTrigger>
@@ -214,14 +219,14 @@ export function ShowcaseProjectManager() {
         <div className="space-y-4">
           {projects?.map(proj => (
             <div key={proj.id} className="border rounded-lg p-4 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <Image src={proj.imageUrl} alt={proj.title} width={64} height={48} className="rounded-md object-cover aspect-[4/3]" />
-                <div>
-                  <p className="font-semibold">{proj.title}</p>
+              <div className="flex items-center gap-4 overflow-hidden">
+                <Image src={proj.imageUrl} alt={proj.title} width={64} height={48} className="rounded-md object-cover aspect-[4/3] flex-shrink-0" />
+                <div className="overflow-hidden">
+                  <p className="font-semibold truncate">{proj.title}</p>
                   <p className="text-sm text-muted-foreground line-clamp-1">{proj.description}</p>
                 </div>
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-2 flex-shrink-0">
                 <Button variant="outline" size="icon" onClick={() => { setEditingProject(proj); setDialogOpen(true); }}>
                   <Edit className="h-4 w-4" />
                 </Button>
@@ -236,3 +241,5 @@ export function ShowcaseProjectManager() {
     </Card>
   );
 }
+
+    

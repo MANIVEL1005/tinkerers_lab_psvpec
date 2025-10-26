@@ -5,7 +5,6 @@ import { useUser, useFirestore } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, lazy, Suspense } from 'react';
 import { Loader2 } from 'lucide-react';
-import { doc, getDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 
 const AdminDashboard = lazy(() =>
@@ -15,9 +14,9 @@ const AdminDashboard = lazy(() =>
 export default function AdminPage() {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
-  const firestore = useFirestore();
-  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const { toast } = useToast();
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const adminEmail = 'abinamani123@gmail.com';
 
   useEffect(() => {
     if (isUserLoading) {
@@ -29,24 +28,18 @@ export default function AdminPage() {
       return;
     }
 
-    const checkAdminStatus = async () => {
-      // Admin access is removed for everyone.
-      const userIsAdmin = false;
-
-      if (!userIsAdmin) {
-        toast({
-          title: 'Access Denied',
-          description: 'You do not have permission to view this page.',
-          variant: 'destructive',
-        });
-        router.push('/dashboard');
-      }
-      
-      setIsAdmin(userIsAdmin);
-    };
-
-    checkAdminStatus();
-  }, [user, isUserLoading, firestore, router, toast]);
+    if (user.email === adminEmail) {
+      setIsAdmin(true);
+    } else {
+      toast({
+        title: 'Access Denied',
+        description: 'You do not have permission to view this page.',
+        variant: 'destructive',
+      });
+      router.push('/dashboard');
+      setIsAdmin(false);
+    }
+  }, [user, isUserLoading, router, toast]);
 
   if (isAdmin === null || isUserLoading) {
     return (
@@ -79,3 +72,5 @@ export default function AdminPage() {
     </div>
   );
 }
+
+    

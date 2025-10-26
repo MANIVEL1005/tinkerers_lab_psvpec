@@ -1,298 +1,102 @@
 
 {
   "entities": {
-    "message": {
-      "title": "Message",
-      "description": "Represents a chat message.",
-      "type": "object",
-      "properties": {
-        "name": {
-          "type": "string"
-        },
-        "text": {
-          "type": "string"
-        },
-        "avatarUrl": {
-          "type": "string"
-        },
-        "timestamp": {
-          "type": "string",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "name",
-        "text",
-        "avatarUrl",
-        "timestamp"
-      ]
-    },
     "User": {
       "title": "User",
       "description": "Represents a user of the application.",
       "type": "object",
       "properties": {
-        "name": {
-          "type": "string",
-          "description": "The user's full name."
-        },
-        "email": {
-          "type": "string",
-          "format": "email",
-          "description": "The user's email address."
-        },
-        "department": {
-          "type": "string",
-          "description": "The user's academic department."
-        },
-        "year": {
-          "type": "number",
-          "description": "The user's year of study."
-        },
-        "college": {
-          "type": "string",
-          "description": "The user's college."
-        },
-        "phoneNumber": {
-          "type": "string",
-          "description": "The user's phone number."
-        },
-        "registrationNumber": {
-          "type": "string",
-          "description": "The user's college registration number."
-        },
-        "isVerified": {
-          "type": "boolean",
-          "description": "Whether the user has verified their email address."
-        },
-        "role": {
-          "type": "string",
-          "description": "The role of the user, which determines their permissions.",
-          "enum": [
-            "user",
-            "admin"
-          ]
-        }
+        "name": { "type": "string", "description": "The user's full name." },
+        "email": { "type": "string", "format": "email", "description": "The user's email address." },
+        "department": { "type": "string", "description": "The user's academic department." },
+        "year": { "type": "number", "description": "The user's year of study." },
+        "college": { "type": "string", "description": "The user's college." },
+        "phoneNumber": { "type": "string", "description": "The user's phone number." },
+        "registrationNumber": { "type": "string", "description": "The user's college registration number." },
+        "isVerified": { "type": "boolean", "description": "Whether the user has verified their email address." },
+        "role": { "type": "string", "description": "The role of the user.", "enum": ["user", "admin"] }
       },
-      "required": [
-        "name",
-        "email",
-        "department",
-        "year",
-        "college",
-        "isVerified",
-        "role"
-      ]
+      "required": ["name", "email", "department", "year", "college", "isVerified", "role"]
     },
     "Project": {
       "title": "Project",
       "description": "Represents a project submission by a user.",
       "type": "object",
       "properties": {
-        "title": {
-          "type": "string",
-          "description": "The title of the project."
-        },
-        "description": {
-          "type": "string",
-          "description": "A detailed description of the project."
-        },
-        "submittedBy": {
-          "type": "string",
-          "description": "The UID of the user who submitted the project."
-        },
-        "status": {
-          "type": "string",
-          "description": "The status of the submission.",
-          "enum": [
-            "pending",
-            "approved",
-            "rejected"
-          ]
-        }
+        "title": { "type": "string", "description": "The title of the project." },
+        "description": { "type": "string", "description": "A detailed description of the project." },
+        "submittedBy": { "type": "string", "description": "The UID of the user who submitted the project." },
+        "status": { "type": "string", "description": "The status of the submission.", "enum": ["pending", "approved", "rejected"] }
       },
-      "required": [
-        "title",
-        "description",
-        "submittedBy",
-        "status"
-      ]
+      "required": ["title", "description", "submittedBy", "status"]
     },
     "LabAccessRequest": {
       "title": "Lab Access Request",
       "description": "Represents a request for lab access from a user.",
       "type": "object",
       "properties": {
-        "userId": {
-          "type": "string",
-          "description": "The UID of the user making the request."
-        },
-        "reason": {
-          "type": "string",
-          "description": "The reason for the lab access request."
-        },
-        "status": {
-          "type": "string",
-          "description": "The status of the request.",
-          "enum": [
-            "pending",
-            "approved",
-            "rejected"
-          ]
-        }
+        "userId": { "type": "string", "description": "The UID of the user making the request." },
+        "reason": { "type": "string", "description": "The reason for the lab access request." },
+        "status": { "type": "string", "description": "The status of the request.", "enum": ["pending", "approved", "rejected"] }
       },
-      "required": [
-        "userId",
-        "reason",
-        "status"
-      ]
+      "required": ["userId", "reason", "status"]
     },
     "Task": {
       "title": "Task",
       "description": "Represents a task assigned by an admin to a user.",
       "type": "object",
       "properties": {
-        "description": {
-          "type": "string",
-          "description": "The description of the task."
-        },
-        "assignedTo": {
-          "type": "string",
-          "description": "The UID of the user the task is assigned to."
-        },
-        "status": {
-          "type": "string",
-          "description": "The status of the task.",
-          "enum": [
-            "pending",
-            "completed"
-          ]
-        },
-        "completedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "The timestamp when the task was marked as completed."
-        }
+        "description": { "type": "string", "description": "The description of the task." },
+        "assignedTo": { "type": "string", "description": "The UID of the user the task is assigned to." },
+        "status": { "type": "string", "description": "The status of the task.", "enum": ["pending", "completed"] },
+        "completedAt": { "type": "string", "format": "date-time", "description": "The timestamp when the task was marked as completed." }
       },
-      "required": [
-        "description",
-        "assignedTo",
-        "status"
-      ]
+      "required": ["description", "assignedTo", "status"]
     },
     "ShowcaseProject": {
       "title": "Showcase Project",
       "description": "A project featured on the public projects page.",
       "type": "object",
       "properties": {
-        "title": {
-          "type": "string",
-          "description": "The title of the project."
-        },
-        "description": {
-          "type": "string",
-          "description": "A short description of the project."
-        },
-        "longDescription": {
-          "type": "string",
-          "description": "A detailed description of the project."
-        },
-        "imageUrl": {
-          "type": "string",
-          "description": "URL for the main project image."
-        },
-        "technologies": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "A list of technologies used in the project."
-        },
-        "author": {
+        "title": { "type": "string", "description": "The title of the project." },
+        "description": { "type": "string", "description": "A short description of the project." },
+        "longDescription": { "type": "string", "description": "A detailed description of the project." },
+        "imageUrl": { "type": "string", "description": "URL for the main project image." },
+        "technologies": { "type": "array", "items": { "type": "string" }, "description": "A list of technologies used in the project." },
+        "author": { 
           "type": "object",
           "properties": {
-            "name": {
-              "type": "string"
-            },
-            "avatarUrl": {
-              "type": "string"
-            }
+            "name": { "type": "string" },
+            "avatarUrl": { "type": "string" }
           }
         }
       },
-      "required": ["title", "description", "longDescription", "imageUrl", "technologies"]
+      "required": ["title", "description", "longDescription", "imageUrl", "technologies", "author"]
     },
     "ShowcaseWorkshop": {
       "title": "Showcase Workshop",
       "description": "A workshop featured on the public workshops page.",
       "type": "object",
       "properties": {
-        "title": {
-          "type": "string"
-        },
-        "description": {
-          "type": "string"
-        },
-        "category": {
-          "type": "string",
-          "enum": ["Fabrication", "Electronics", "Software"]
-        },
-        "instructor": {
-          "type": "string"
-        }
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string", "enum": ["Fabrication", "Electronics", "Software"] },
+        "instructor": { "type": "string" }
       },
       "required": ["title", "description", "category", "instructor"]
     }
   },
   "auth": {
-    "providers": [
-      "password",
-      "anonymous",
-      "admin"
-    ]
+    "providers": ["password", "anonymous"]
   },
   "firestore": {
-    "/messages/{messageId}": {
-      "schema": {
-        "$ref": "#/entities/message"
-      },
-      "description": "Stores chat messages."
-    },
-    "/users/{userId}": {
-      "schema": {
-        "$ref": "#/entities/User"
-      },
-      "description": "Stores user profile information."
-    },
-    "/projects/{projectId}": {
-      "schema": {
-        "$ref": "#/entities/Project"
-      },
-      "description": "Stores project submissions from users."
-    },
-    "/labAccessRequests/{requestId}": {
-      "schema": {
-        "$ref": "#/entities/LabAccessRequest"
-      },
-      "description": "Stores requests for lab access."
-    },
-    "/tasks/{taskId}": {
-      "schema": {
-        "$ref": "#/entities/Task"
-      },
-      "description": "Stores tasks assigned to users."
-    },
-    "/showcaseProjects/{projectId}": {
-      "schema": {
-        "$ref": "#/entities/ShowcaseProject"
-      },
-      "description": "Stores curated projects for the public website."
-    },
-    "/showcaseWorkshops/{workshopId}": {
-      "schema": {
-        "$ref": "#/entities/ShowcaseWorkshop"
-      },
-      "description": "Stores curated workshops for the public website."
-    }
+    "/users/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Stores user profile information." },
+    "/projects/{projectId}": { "schema": { "$ref": "#/entities/Project" }, "description": "Stores project submissions from users." },
+    "/labAccessRequests/{requestId}": { "schema": { "$ref": "#/entities/LabAccessRequest" }, "description": "Stores requests for lab access." },
+    "/tasks/{taskId}": { "schema": { "$ref": "#/entities/Task" }, "description": "Stores tasks assigned to users." },
+    "/showcaseProjects/{projectId}": { "schema": { "$ref": "#/entities/ShowcaseProject" }, "description": "Stores curated projects for the public website." },
+    "/showcaseWorkshops/{workshopId}": { "schema": { "$ref": "#/entities/ShowcaseWorkshop" }, "description": "Stores curated workshops for the public website." }
   }
 }
+
+    

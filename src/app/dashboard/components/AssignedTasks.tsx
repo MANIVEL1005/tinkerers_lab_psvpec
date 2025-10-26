@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,12 +12,7 @@ import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle, ListTodo } from 'lucide-react';
-
-interface Task {
-    id: string;
-    description: string;
-    status: 'pending' | 'completed';
-}
+import type { Task } from '@/lib/types';
 
 const statusConfig = {
     pending: { label: 'Pending', icon: <ListTodo className="h-4 w-4" />, color: 'bg-yellow-500/20 text-yellow-500 border-yellow-500/30' },
@@ -99,7 +95,7 @@ export function AssignedTasks({ userId }: { userId: string }) {
                         onCheckedChange={() => handleStatusChange(task.id, task.status)}
                         aria-label={`Mark task as ${task.status === 'pending' ? 'completed' : 'pending'}`}
                     />
-                     <Badge className={`flex items-center gap-2 ${statusConfig[task.status].color}`}>
+                     <Badge className={`flex-shrink-0 flex items-center gap-2 ${statusConfig[task.status].color}`}>
                         {statusConfig[task.status].icon}
                         <span>{statusConfig[task.status].label}</span>
                     </Badge>
@@ -112,3 +108,5 @@ export function AssignedTasks({ userId }: { userId: string }) {
     </Card>
   );
 }
+
+    

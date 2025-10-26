@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { ProjectCard } from "./components/project-card";
 import { ProjectFilters } from "./components/project-filters";
 import { AnimatePresence, motion } from "framer-motion";
@@ -10,7 +10,7 @@ import { collection } from 'firebase/firestore';
 import type { ShowcaseProject } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 
-function ProjectsPageContent() {
+export default function ProjectsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [techFilter, setTechFilter] = useState("");
   const firestore = useFirestore();
@@ -41,7 +41,14 @@ function ProjectsPageContent() {
   }, [projects, searchQuery, techFilter]);
 
   return (
-    <>
+    <div className="container mx-auto px-4 py-12">
+      <h1 className="text-4xl md:text-5xl font-bold text-center mb-4">
+        Our Projects
+      </h1>
+      <p className="text-xl text-muted-foreground text-center mb-12 max-w-3xl mx-auto">
+        Explore the innovative solutions and creative builds from the members of the Tinkerers Hub.
+      </p>
+
       <ProjectFilters
         technologies={allTechnologies}
         onSearchChange={setSearchQuery}
@@ -90,38 +97,8 @@ function ProjectsPageContent() {
           <p>Try adjusting your search or filters.</p>
         </div>
       )}
-    </>
-  );
-}
-
-export default function ProjectsPage() {
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
-
-  return (
-    <div className="container mx-auto px-4 py-12">
-      <h1 className="text-4xl md:text-5xl font-bold text-center mb-4">
-        Our Projects
-      </h1>
-      <p className="text-xl text-muted-foreground text-center mb-12 max-w-3xl mx-auto">
-        Explore the innovative solutions and creative builds from the members of the Tinkerers Hub.
-      </p>
-
-      {isClient ? <ProjectsPageContent /> : (
-         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-8">
-            {[...Array(6)].map((_, i) => (
-                <div key={i} className="space-y-4">
-                    <Skeleton className="h-56 w-full" />
-                    <Skeleton className="h-6 w-3/4" />
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-1/2" />
-                </div>
-            ))}
-        </div>
-      )}
     </div>
   );
 }
+
+    

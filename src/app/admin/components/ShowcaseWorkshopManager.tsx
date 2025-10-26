@@ -4,10 +4,10 @@
 import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, FirestorePermissionError, errorEmitter } from '@/firebase';
 import { collection, addDoc, updateDoc, deleteDoc, doc } from 'firebase/firestore';
 import type { ShowcaseWorkshop } from '@/lib/types';
-import { Loader2, PlusCircle, Trash2, Edit, X } from 'lucide-react';
+import { Loader2, PlusCircle, Trash2, Edit } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -28,7 +28,7 @@ const workshopSchema = z.object({
 
 type WorkshopFormValues = z.infer<typeof workshopSchema>;
 
-function WorkshopForm({ workshop, onSave, onCancel }: { workshop?: ShowcaseWorkshop; onSave: (data: ShowcaseWorkshop) => void; onCancel: () => void; }) {
+function WorkshopForm({ workshop, onSave, onCancel }: { workshop?: ShowcaseWorkshop; onSave: (data: Omit<ShowcaseWorkshop, 'id'>) => Promise<void>; onCancel: () => void; }) {
   const form = useForm<WorkshopFormValues>({
     resolver: zodResolver(workshopSchema),
     defaultValues: {
@@ -40,11 +40,7 @@ function WorkshopForm({ workshop, onSave, onCancel }: { workshop?: ShowcaseWorks
   });
 
   const handleSubmit = (data: WorkshopFormValues) => {
-    const finalData = {
-      ...data,
-      id: workshop?.id || '', // Keep original ID if editing
-    };
-    onSave(finalData);
+    onSave(data);
   };
 
   return (
@@ -90,10 +86,12 @@ function WorkshopForm({ workshop, onSave, onCancel }: { workshop?: ShowcaseWorks
           </FormItem>
         )} />
         
-
         <DialogFooter>
             <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button>
-            <Button type="submit">Save Workshop</Button>
+            <Button type="submit" disabled={form.formState.isSubmitting}>
+               {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+               Save Workshop
+            </Button>
         </DialogFooter>
       </form>
     </Form>
@@ -105,7 +103,6 @@ export function ShowcaseWorkshopManager() {
   const { toast } = useToast();
   const [isDialogOpen, setDialogOpen] = useState(false);
   const [editingWorkshop, setEditingWorkshop] = useState<ShowcaseWorkshop | undefined>(undefined);
-  const [loadingAction, setLoadingAction] = useState(false);
 
   const workshopsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -114,9 +111,8 @@ export function ShowcaseWorkshopManager() {
 
   const { data: workshops, isLoading } = useCollection<ShowcaseWorkshop>(workshopsQuery);
 
-  const handleSaveWorkshop = async (data: ShowcaseWorkshop) => {
+  const handleSaveWorkshop = async (data: Omit<ShowcaseWorkshop, 'id'>) => {
     if (!firestore) return;
-    setLoadingAction(true);
     try {
       if (editingWorkshop) {
         const workshopRef = doc(firestore, 'showcaseWorkshops', editingWorkshop.id);
@@ -130,9 +126,12 @@ export function ShowcaseWorkshopManager() {
       setEditingWorkshop(undefined);
     } catch (error) {
       console.error("Error saving workshop:", error);
-      toast({ title: "Error", description: "Could not save the workshop.", variant: "destructive" });
-    } finally {
-      setLoadingAction(false);
+      const permissionError = new FirestorePermissionError({
+        path: editingWorkshop ? `showcaseWorkshops/${editingWorkshop.id}` : 'showcaseWorkshops',
+        operation: editingWorkshop ? 'update' : 'create',
+        requestResourceData: data,
+      });
+      errorEmitter.emit('permission-error', permissionError);
     }
   };
 
@@ -144,7 +143,11 @@ export function ShowcaseWorkshopManager() {
       toast({ title: "Success", description: "Workshop deleted successfully." });
     } catch (error) {
       console.error("Error deleting workshop:", error);
-      toast({ title: "Error", description: "Could not delete the workshop.", variant: "destructive" });
+      const permissionError = new FirestorePermissionError({
+        path: `showcaseWorkshops/${id}`,
+        operation: 'delete',
+      });
+      errorEmitter.emit('permission-error', permissionError);
     }
   };
 
@@ -155,9 +158,9 @@ export function ShowcaseWorkshopManager() {
           <CardTitle>Showcase Workshops</CardTitle>
           <CardDescription>Manage the workshops displayed on the public workshops page.</CardDescription>
         </div>
-        <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
+        <Dialog open={isDialogOpen} onOpenChange={(open) => { if (!open) setEditingWorkshop(undefined); setDialogOpen(open); }}>
           <DialogTrigger asChild>
-            <Button onClick={() => setEditingWorkshop(undefined)}>
+            <Button onClick={() => { setEditingWorkshop(undefined); setDialogOpen(true); }}>
               <PlusCircle className="mr-2 h-4 w-4" /> Add Workshop
             </Button>
           </DialogTrigger>
@@ -192,11 +195,11 @@ export function ShowcaseWorkshopManager() {
         <div className="space-y-4">
           {workshops?.map(ws => (
             <div key={ws.id} className="border rounded-lg p-4 flex items-center justify-between gap-4">
-               <div>
-                  <p className="font-semibold">{ws.title}</p>
+               <div className="overflow-hidden">
+                  <p className="font-semibold truncate">{ws.title}</p>
                   <p className="text-sm text-muted-foreground line-clamp-1">{ws.instructor} - {ws.category}</p>
                 </div>
-              <div className="flex gap-2">
+              <div className="flex gap-2 flex-shrink-0">
                 <Button variant="outline" size="icon" onClick={() => { setEditingWorkshop(ws); setDialogOpen(true); }}>
                   <Edit className="h-4 w-4" />
                 </Button>
@@ -211,3 +214,5 @@ export function ShowcaseWorkshopManager() {
     </Card>
   );
 }
+
+    
