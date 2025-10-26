@@ -16,7 +16,6 @@ export default function AdminPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
-  const adminEmail = 'abinamani123@gmail.com';
 
   useEffect(() => {
     if (isUserLoading) {
@@ -27,18 +26,16 @@ export default function AdminPage() {
       router.push('/admin/login?from=/admin');
       return;
     }
-
-    if (user.email === adminEmail) {
-      setIsAdmin(true);
-    } else {
-      toast({
-        title: 'Access Denied',
-        description: 'You do not have permission to view this page.',
-        variant: 'destructive',
-      });
-      router.push('/dashboard');
-      setIsAdmin(false);
-    }
+    
+    // Always treat user as non-admin
+    toast({
+      title: 'Access Denied',
+      description: 'You do not have permission to view this page.',
+      variant: 'destructive',
+    });
+    router.push('/dashboard');
+    setIsAdmin(false);
+    
   }, [user, isUserLoading, router, toast]);
 
   if (isAdmin === null || isUserLoading) {
@@ -72,5 +69,3 @@ export default function AdminPage() {
     </div>
   );
 }
-
-    

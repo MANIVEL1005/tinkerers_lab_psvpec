@@ -21,20 +21,13 @@ export function AdminDashboard() {
   const { user, isUserLoading } = useUser();
   const [isAdmin, setIsAdmin] = useState(false);
   const [isCheckingAdmin, setIsCheckingAdmin] = useState(true);
-  const adminEmail = 'abinamani123@gmail.com'; // Hardcoded admin email
 
   useEffect(() => {
-    const checkAdmin = async () => {
-      if (!isUserLoading) {
-        if (user?.email === adminEmail) {
-          setIsAdmin(true);
-        } else {
-          setIsAdmin(false);
-        }
+    // This will now always result in isAdmin being false.
+    if (!isUserLoading) {
+        setIsAdmin(false);
         setIsCheckingAdmin(false);
-      }
-    };
-    checkAdmin();
+    }
   }, [user, firestore, isUserLoading]);
 
   // Firestore Queries
