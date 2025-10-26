@@ -1,11 +1,13 @@
 
 'use client';
 
-import { useUser, useFirestore } from '@/firebase';
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, lazy, Suspense } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { doc } from 'firebase/firestore';
+import type { UserProfile } from '@/lib/types';
 
 const AdminDashboard = lazy(() =>
   import('./components/AdminDashboard').then(module => ({ default: module.AdminDashboard }))
@@ -13,13 +15,22 @@ const AdminDashboard = lazy(() =>
 
 export default function AdminPage() {
   const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
-  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  
+  const userDocRef = useMemoFirebase(() => {
+    if (!user || !firestore) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [user, firestore]);
+  
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userDocRef);
+
+  const [authChecked, setAuthChecked] = useState(false);
 
   useEffect(() => {
     if (isUserLoading) {
-      return;
+      return; // Wait until Firebase auth state is resolved
     }
 
     if (!user) {
@@ -27,21 +38,24 @@ export default function AdminPage() {
       return;
     }
     
-    if (user.email === 'abinamani123@gmail.com') {
-      setIsAdmin(true);
-    } else {
+    // Once we have a user, we wait for their profile to load
+    if (isProfileLoading) {
+        return;
+    }
+
+    if (userProfile?.role !== 'admin') {
       toast({
         title: 'Access Denied',
         description: 'You do not have permission to view this page.',
         variant: 'destructive',
       });
       router.push('/dashboard');
-      setIsAdmin(false);
     }
+    setAuthChecked(true);
     
-  }, [user, isUserLoading, router, toast]);
+  }, [user, isUserLoading, userProfile, isProfileLoading, router, toast]);
 
-  if (isAdmin === null || isUserLoading) {
+  if (!authChecked || isUserLoading || isProfileLoading) {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
@@ -50,7 +64,7 @@ export default function AdminPage() {
     );
   }
 
-  if (isAdmin) {
+  if (userProfile?.role === 'admin') {
     return (
       <div className="container mx-auto px-4 py-12">
         <Suspense fallback={
@@ -65,7 +79,7 @@ export default function AdminPage() {
     );
   }
 
-  // This will be shown briefly before the redirect happens for non-admins.
+  // Fallback for non-admins, will be shown briefly before redirect.
   return (
     <div className="flex h-screen items-center justify-center">
       <p className="text-muted-foreground">Access Denied. Redirecting...</p>

@@ -21,6 +21,7 @@ import { signInWithEmailAndPassword } from 'firebase/auth';
 import { useAuth, useUser } from '@/firebase';
 import { Loader2 } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 
 const formSchema = z.object({
   email: z.string().email('Invalid email address'),
@@ -36,14 +37,14 @@ function AdminLoginComponent() {
   const searchParams = useSearchParams();
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
-  const adminEmail = 'abinamani123@gmail.com';
 
   useEffect(() => {
-    if (!isUserLoading && user?.email === adminEmail) {
+    if (!isUserLoading && user) {
+      // A simple check is enough, the real security is on the Admin Page itself
       const from = searchParams.get('from') || '/admin';
       router.push(from);
     }
-  }, [user, isUserLoading, adminEmail, router, searchParams]);
+  }, [user, isUserLoading, router, searchParams]);
 
   const form = useForm<UserFormValue>({
     resolver: zodResolver(formSchema),
@@ -60,16 +61,6 @@ function AdminLoginComponent() {
     }
     setIsLoading(true);
     try {
-      if (data.email.toLowerCase() !== adminEmail) {
-        toast({
-          title: 'Login Failed',
-          description: 'This email is not authorized for admin access.',
-          variant: 'destructive',
-        });
-        setIsLoading(false);
-        return;
-      }
-      
       const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
       
       if (userCredential.user) {
@@ -96,7 +87,7 @@ function AdminLoginComponent() {
     }
   };
 
-  if (isUserLoading || user?.email === adminEmail) {
+  if (isUserLoading || user) {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
@@ -148,6 +139,15 @@ function AdminLoginComponent() {
               </Button>
             </form>
           </Form>
+          <p className="mt-6 text-center text-xs text-muted-foreground">
+              Need an admin account?{' '}
+              <Link
+                href="/admin/register"
+                className="font-medium text-primary/80 underline-offset-4 hover:underline hover:text-primary"
+              >
+                Register as Admin
+              </Link>
+          </p>
         </CardContent>
       </Card>
     </div>
