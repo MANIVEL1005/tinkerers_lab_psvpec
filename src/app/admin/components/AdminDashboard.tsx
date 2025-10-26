@@ -1,4 +1,3 @@
-
 'use client';
 
 import { FileText, FlaskConical, Users, ThumbsUp, CheckCircle, XCircle, ListTodo, Presentation, Bot, UserCheck, UserX } from 'lucide-react';
@@ -7,31 +6,28 @@ import { ProjectRequests } from './ProjectRequests';
 import { LabRequests } from './LabRequests';
 import { AssignTask } from './AssignTask';
 import { TaskList } from './TaskList';
-import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
-import { collection, query, where, Timestamp } from 'firebase/firestore';
+import { useFirestore, useCollection, useDoc, useMemoFirebase, useUser } from '@/firebase';
+import { collection, query, where, Timestamp, doc } from 'firebase/firestore';
 import { useMemo, useState, useEffect } from 'react';
-import { doc, getDoc } from 'firebase/firestore';
 import { subDays } from 'date-fns';
 import { Separator } from '@/components/ui/separator';
 import { ShowcaseProjectManager } from './ShowcaseProjectManager';
 import { ShowcaseWorkshopManager } from './ShowcaseWorkshopManager';
+import type { UserProfile } from '@/lib/types';
 
 export function AdminDashboard() {
   const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [isCheckingAdmin, setIsCheckingAdmin] = useState(true);
+  
+  const userDocRef = useMemoFirebase(() => {
+    if (!user || !firestore) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [user, firestore]);
+  
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userDocRef);
 
-  useEffect(() => {
-    if (isUserLoading) return;
-    
-    if (user && user.email === 'abinamani123@gmail.com') {
-        setIsAdmin(true);
-    } else {
-        setIsAdmin(false);
-    }
-    setIsCheckingAdmin(false);
-  }, [user, isUserLoading]);
+  const isAdmin = userProfile?.role === 'admin';
+  const isCheckingAdmin = isUserLoading || (user && isProfileLoading);
 
   // Firestore Queries
   const usersQuery = useMemoFirebase(() => isAdmin && firestore ? collection(firestore, 'users') : null, [isAdmin, firestore]);

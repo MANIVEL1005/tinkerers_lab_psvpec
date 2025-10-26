@@ -1,161 +1,213 @@
 /**
- * @fileoverview Firestore Security Rules for Prototyping.
+ * @file Firebase Security Rules for the application.
  *
- * Core Philosophy:
- * This ruleset prioritizes security and access control while allowing flexible data shapes for rapid prototyping.
- * It enforces a role-based access control system and an ownership model, granting users access only to their own data unless they have admin privileges.
+ * @core_philosophy This ruleset implements a hybrid security model, balancing open access for public content with strict ownership and role-based access for private and administrative data.
  *
- * Data Structure:
- * - /users/{userId}: User profiles, accessible to the owner and admins.
- * - /projects/{projectId}: Project submissions, accessible to admins.
- * - /labAccessRequests/{requestId}: Lab access requests, accessible only to admins.
- * - /tasks/{taskId}: Tasks assigned to users, accessible to admins only.
- * - /showcaseProjects/{projectId}: Public showcase projects, publicly readable.
- * - /showcaseWorkshops/{workshopId}: Public showcase workshops, publicly readable.
- * - /messages/{messageId}: Community chat messages, publicly readable and writeable.
+ * @data_structure
+ * - /users/{userId}: Stores user profiles. Access is restricted to the owning user and admins.
+ * - /projects/{projectId}: Stores user-submitted projects. Write access is restricted to the project submitter.
+ * - /labAccessRequests/{requestId}: Stores lab access requests. Access is restricted to the requesting user and admins.
+ * - /tasks/{taskId}: Stores tasks assigned to users. Only admins can manage tasks.
+ * - /showcaseProjects/{projectId}: Stores projects showcased on the public page. Public read, admin write.
+ * - /showcaseWorkshops/{workshopId}: Stores workshops showcased on the public page. Public read, admin write.
+ * - /messages/{messageId}: Stores chat messages. Public read, authenticated write.
  *
- * Key Security Decisions:
- * - Listing of users is restricted to admins only.
- * - All write operations require authentication.
- * - Data validation is minimal, focusing on authorization and relational integrity, not data shapes.
+ * @key_security_decisions
+ * - User listing is explicitly denied.
+ * - Data type validation is relaxed in this prototyping phase to allow rapid iteration.
+ * - Admin role is enforced for sensitive operations like task management and showcase content management.
  *
- * Denormalization for Authorization:
- * - The 'users' collection requires that each user document has a 'role' field to determine admin privileges.
+ * @denormalization_for_authorization
+ * - Project documents store the `submittedBy` field to simplify ownership checks.
+ * - LabAccessRequest documents store the `userId` field to simplify ownership checks.
+ * - Task documents store the `assignedTo` field to simplify determining access.
  */
-
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Checks if the user is signed in.
-     * @return {boolean} True if the user is signed in, false otherwise.
-     */
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    /**
-     * @description Checks if the user is the owner of the resource.
-     * @param {string} userId - The user ID to compare against the request's authentication UID.
-     * @return {boolean} True if the user is the owner, false otherwise.
-     */
-    function isOwner(userId) {
-      return request.auth.uid == userId;
-    }
-    
-    /**
-     * @description Checks if the user is an admin.
-     * @return {boolean} True if the user has the 'admin' role, false otherwise.
-     */
-    function isAdmin() {
-      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
-
-    /**
-     * @description Checks if the user is the owner of an existing resource.
-     *              This function combines the ownership check with an existence check (`resource != null`).
-     * @param {string} userId - The user ID to compare against the request's authentication UID.
-     * @return {boolean} True if the user is the owner and the resource exists, false otherwise.
-     */
-    function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
-    }
-
-    /**
-     * @description Rules for the ENTIRE 'users' collection.
-     * @path /databases/{database}/documents/users
-     * @allow (list) An admin can list all users.
-     * @deny (list) A non-admin user cannot list all users.
-     * @principle Restricts listing users to admin roles.
-     */
-    match /users {
-      allow list: if isAdmin();
-    }
-    
-    /**
-     * @description Rules for a SINGLE document in the 'users' collection.
+     * @description Grants read/write access to user profile data only to the owning user and admins.
      * @path /databases/{database}/documents/users/{userId}
-     * @allow (get) An admin can get any user document.
-     * @allow (get) A normal user can get their own document.
-     * @allow (write) An admin can update/delete ANY user document.
-     * @deny (write) A normal, non-admin user CANNOT update/delete any user document.
-     * @principle An admin can manage all users and users can only read their own data.
+     * @allow (get, update, delete) User with matching {userId} can access their own profile. Admin can access any profile.
+     * @allow (create) User can create their own profile if the user ID matches.
+     * @allow (list) Listing all users is disallowed.
+     * @deny User cannot access another user's profile.
+     * @deny Non-authenticated user cannot access any profile.
+     * @principle Enforces strict user-ownership and prevents unauthorized data access.
      */
     match /users/{userId} {
-      allow get: if isOwner(userId) || isAdmin();
-      allow create: if isSignedIn() && request.auth.uid == userId && request.resource.data.email == request.auth.token.email;
-      allow update: if isAdmin() || (isOwner(userId) && request.auth.uid == userId);
-      allow delete: if isAdmin();
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isAdmin() {
+          return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      }
+
+      allow get: if isSignedIn() && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.email == request.auth.token.email;
+      allow update: if isSignedIn() && (isOwner(userId) || isAdmin());
+      allow delete: if isSignedIn() && (isOwner(userId) || isAdmin());
     }
 
     /**
-     * @description Rules for the 'projects' collection.
+     * @description Allows users to submit projects, and restricts modifications to the project submitter.
      * @path /databases/{database}/documents/projects/{projectId}
-     * @allow (get, list) Anyone can read projects.
-     * @allow (create, update, delete) Only admins can manage projects.
-     * @principle Admins manage projects, and anyone can read them.
+     * @allow (create) Authenticated user can create a project. `submittedBy` field must match the user's UID.
+     * @allow (get, list) Anyone can view the project list and details.
+     * @allow (update, delete) Only the user who submitted the project can modify or delete it.
+     * @deny Another user attempts to modify a project they didn't submit.
+     * @principle Enforces document ownership for writes, allowing public read access.
      */
     match /projects/{projectId} {
-        allow get, list: if true;
-        allow create, update, delete: if isAdmin();
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(submittedBy) {
+        return request.auth.uid == submittedBy;
+      }
+
+        function isExistingOwner(submittedBy) {
+        return isOwner(submittedBy) && resource != null;
+      }
+
+      allow get, list: if true;
+      allow create: if isSignedIn() && request.resource.data.submittedBy == request.auth.uid;
+      allow update: if isSignedIn() && isExistingOwner(resource.data.submittedBy);
+      allow delete: if isSignedIn() && isExistingOwner(resource.data.submittedBy);
     }
 
     /**
-     * @description Rules for the 'labAccessRequests' collection.
-     * @path /databases/{database}/documents/labAccessRequests/{labAccessRequestId}
-     * @allow (get, list) Only admins can read the lab access requests.
-     * @allow (create, update, delete) Only admins can manage lab access requests.
-     * @principle Admins manage lab access requests.
+     * @description Allows users to request lab access and restricts modifications to the requesting user and admins.
+     * @path /databases/{database}/documents/labAccessRequests/{requestId}
+     * @allow (create) Authenticated user can create a request. `userId` field must match the user's UID.
+     * @allow (get, list) Only the user who created the request and admins can view the request.
+     * @allow (update, delete) Only the user who created the request and admins can modify or delete it.
+     * @deny Another user attempts to modify a request they didn't create.
+     * @principle Enforces document ownership for writes, restricts read access to owner and admins.
      */
-    match /labAccessRequests/{labAccessRequestId} {
-        allow get, list: if isAdmin();
-        allow create, update, delete: if isAdmin();
+    match /labAccessRequests/{requestId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isAdmin() {
+          return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      }
+
+       function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get, list: if isSignedIn() && (isOwner(resource.data.userId) || isAdmin());
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn() && (isExistingOwner(resource.data.userId) || isAdmin());
+      allow delete: if isSignedIn() && (isExistingOwner(resource.data.userId) || isAdmin());
     }
 
     /**
-     * @description Rules for the 'tasks' collection.
+     * @description Allows admins to manage tasks assigned to users.
      * @path /databases/{database}/documents/tasks/{taskId}
-     * @allow (get, list) Only admins can read the tasks.
-     * @allow (create, update, delete) Only admins can manage tasks.
-     * @principle Admins manage tasks.
+     * @allow (create, get, list, update, delete) Only admins can create, view, modify, or delete tasks.
+     * @deny Non-admin users cannot manage tasks.
+     * @principle Enforces admin-only access for task management.
      */
     match /tasks/{taskId} {
-        allow get, list: if isAdmin();
-        allow create, update, delete: if isAdmin();
+        function isSignedIn() {
+            return request.auth != null;
+        }
+
+        function isAdmin() {
+            return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+        }
+
+      allow get, list: if isSignedIn() && isAdmin();
+      allow create: if isSignedIn() && isAdmin();
+      allow update: if isSignedIn() && isAdmin();
+      allow delete: if isSignedIn() && isAdmin();
     }
 
     /**
-     * @description Rules for the 'showcaseProjects' collection.
-     * @path /databases/{database}/documents/showcaseProjects/{showcaseProjectId}
-     * @allow (get, list) Everyone can read showcase projects.
-     * @allow (create, update, delete) Only admins can manage showcase projects.
+     * @description Allows public read access to showcase projects, but restricts write access to admins only.
+     * @path /databases/{database}/documents/showcaseProjects/{projectId}
+     * @allow (get, list) Anyone can view showcase projects.
+     * @allow (create, update, delete) Only admins can create, modify, or delete showcase projects.
+     * @deny Non-admin users cannot manage showcase projects.
+     * @principle Allows public read access while enforcing admin-only writes.
      */
-    match /showcaseProjects/{showcaseProjectId} {
-        allow get, list: if true;
-        allow create, update, delete: if isAdmin();
+    match /showcaseProjects/{projectId} {
+        function isSignedIn() {
+            return request.auth != null;
+        }
+
+        function isAdmin() {
+            return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+        }
+        function isExistingAdmin() {
+          return isAdmin() && resource != null;
+        }
+
+      allow get, list: if true;
+      allow create: if isSignedIn() && isAdmin();
+      allow update: if isSignedIn() && isExistingAdmin();
+      allow delete: if isSignedIn() && isExistingAdmin();
+    }
+
+      /**
+       * @description Allows public read access to showcase workshops, but restricts write access to admins only.
+       * @path /databases/{database}/documents/showcaseWorkshops/{workshopId}
+       * @allow (get, list) Anyone can view showcase workshops.
+       * @allow (create, update, delete) Only admins can create, modify, or delete showcase workshops.
+       * @deny Non-admin users cannot manage showcase workshops.
+       * @principle Allows public read access while enforcing admin-only writes.
+       */
+    match /showcaseWorkshops/{workshopId} {
+        function isSignedIn() {
+            return request.auth != null;
+        }
+
+        function isAdmin() {
+            return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+        }
+
+         function isExistingAdmin() {
+          return isAdmin() && resource != null;
+        }
+
+      allow get, list: if true;
+      allow create: if isSignedIn() && isAdmin();
+      allow update: if isSignedIn() && isExistingAdmin();
+      allow delete: if isSignedIn() && isExistingAdmin();
     }
 
     /**
-     * @description Rules for the 'showcaseWorkshops' collection.
-     * @path /databases/{database}/documents/showcaseWorkshops/{showcaseWorkshopId}
-     * @allow (get, list) Everyone can read showcase workshops.
-     * @allow (create, update, delete) Only admins can manage showcase workshops.
-     */
-    match /showcaseWorkshops/{showcaseWorkshopId} {
-        allow get, list: if true;
-        allow create, update, delete: if isAdmin();
-    }
-      
-    /**
-     * @description Rules for the 'messages' collection.
+     * @description Allows public read access to messages, and authenticated write access.
      * @path /databases/{database}/documents/messages/{messageId}
-     * @allow (get, list, create) Everyone can read, list and create messages.
-     * @allow (update, delete) No one can update or delete messages.
+     * @allow (get, list) Anyone can view messages.
+     * @allow (create) Only authenticated users can create messages.
+     * @deny Non-authenticated users cannot create messages.
+     * @principle Allows public read access while enforcing authenticated-only writes.
      */
-      match /messages/{messageId} {
-        allow get, list, create: if true;
-        allow update, delete: if false;
+    match /messages/{messageId} {
+      function isSignedIn() {
+        return request.auth != null;
       }
+
+      allow get, list: if true;
+      allow create: if isSignedIn();
+      allow update: if false;
+      allow delete: if false;
+    }
   }
 }
