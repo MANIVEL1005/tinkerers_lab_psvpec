@@ -1,8 +1,4 @@
-
 {
-  "firestore": {
-    "rules": "firestore.rules"
-  },
   "entities": {
     "User": {
       "title": "User",
@@ -103,6 +99,35 @@
   },
   "auth": {
     "providers": ["password", "anonymous"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Stores user profile information."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Stores project submissions from users."
+    },
+    "/labAccessRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/LabAccessRequest" },
+      "description": "Stores lab access requests from users."
+    },
+    "/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "Stores tasks assigned to users by admins."
+    },
+    "/showcaseProjects/{projectId}": {
+      "schema": { "$ref": "#/entities/ShowcaseProject" },
+      "description": "Stores projects to be showcased on the public website."
+    },
+    "/showcaseWorkshops/{workshopId}": {
+      "schema": { "$ref": "#/entities/ShowcaseWorkshop" },
+      "description": "Stores workshops to be showcased on the public website."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Stores messages for the community chat."
+    }
   }
 }
-    
