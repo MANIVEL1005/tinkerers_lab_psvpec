@@ -99,6 +99,7 @@ export default function RegisterPage() {
 
     setIsLoading(true);
     try {
+      // 1. Create user in Firebase Auth
       const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
       const user = userCredential.user;
       
@@ -115,17 +116,11 @@ export default function RegisterPage() {
       };
       
       const userDocRef = doc(firestore, 'users', user.uid);
-      
-      setDoc(userDocRef, userData)
-        .catch(serverError => {
-            const permissionError = new FirestorePermissionError({
-              path: userDocRef.path,
-              operation: 'create',
-              requestResourceData: userData,
-            });
-            errorEmitter.emit('permission-error', permissionError);
-        });
 
+      // 2. Create user profile in Firestore and await its completion
+      await setDoc(userDocRef, userData);
+
+      // 3. Send verification email only after both Auth and Firestore operations succeed
       await sendEmailVerification(user, {
         url: `${window.location.origin}/login`,
       });
@@ -140,7 +135,15 @@ export default function RegisterPage() {
       let description = 'An unexpected error occurred. Please try again.';
       if (error.code === 'auth/email-already-in-use') {
         description = 'This email is already registered. Please login instead.';
-        console.error('Registration failed: The email address is already in use by another account.', error.message);
+      } else if (error.name === 'FirebaseError' && error.message.includes('permission-denied')) {
+        // This is a Firestore permission error
+        description = "Could not create user profile. Please contact support.";
+        const permissionError = new FirestorePermissionError({
+            path: `users/${auth.currentUser?.uid || 'unknown'}`, // Best effort path
+            operation: 'create',
+            requestResourceData: {email: data.email, role: 'user'},
+        });
+        errorEmitter.emit('permission-error', permissionError);
       } else {
         console.error('Registration error:', error);
       }
