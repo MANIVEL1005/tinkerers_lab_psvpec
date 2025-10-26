@@ -66,6 +66,7 @@ function AdminLoginComponent() {
           description: 'This email is not authorized for admin access.',
           variant: 'destructive',
         });
+        setIsLoading(false);
         return;
       }
       
@@ -164,5 +165,3 @@ export default function AdminLoginPage() {
     </Suspense>
   );
 }
-
-    

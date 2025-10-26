@@ -27,14 +27,17 @@ export default function AdminPage() {
       return;
     }
     
-    // Always treat user as non-admin
-    toast({
-      title: 'Access Denied',
-      description: 'You do not have permission to view this page.',
-      variant: 'destructive',
-    });
-    router.push('/dashboard');
-    setIsAdmin(false);
+    if (user.email === 'abinamani123@gmail.com') {
+      setIsAdmin(true);
+    } else {
+      toast({
+        title: 'Access Denied',
+        description: 'You do not have permission to view this page.',
+        variant: 'destructive',
+      });
+      router.push('/dashboard');
+      setIsAdmin(false);
+    }
     
   }, [user, isUserLoading, router, toast]);
 

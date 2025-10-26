@@ -23,12 +23,15 @@ export function AdminDashboard() {
   const [isCheckingAdmin, setIsCheckingAdmin] = useState(true);
 
   useEffect(() => {
-    // This will now always result in isAdmin being false.
-    if (!isUserLoading) {
+    if (isUserLoading) return;
+    
+    if (user && user.email === 'abinamani123@gmail.com') {
+        setIsAdmin(true);
+    } else {
         setIsAdmin(false);
-        setIsCheckingAdmin(false);
     }
-  }, [user, firestore, isUserLoading]);
+    setIsCheckingAdmin(false);
+  }, [user, isUserLoading]);
 
   // Firestore Queries
   const usersQuery = useMemoFirebase(() => isAdmin && firestore ? collection(firestore, 'users') : null, [isAdmin, firestore]);
