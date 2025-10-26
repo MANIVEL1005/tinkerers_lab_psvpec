@@ -132,7 +132,7 @@ export function AdminDashboard() {
             </div>
           </div>
           <div className="space-y-8">
-            <LabRequests requests={isLoading ? [] : pendingLabRequests} users={users ?? []} />
+            <LabRequests requests={isLoading ? [] : pendingLabRequests} users={users} />
             <div className="grid gap-4 grid-cols-2">
               <StatCard title="Approved Lab Access" value={isLoading ? undefined : approvedLabRequestsCount} icon={<CheckCircle className="text-green-500" />} />
               <StatCard title="Rejected Lab Access" value={isLoading ? undefined : rejectedLabRequestsCount} icon={<XCircle className="text-red-500" />} />
@@ -142,15 +142,15 @@ export function AdminDashboard() {
             
         <div className="space-y-8">
           <div className="grid gap-4 grid-cols-1 lg:grid-cols-2 items-start">
-            <AssignTask users={users ?? []} />
+            <AssignTask users={users} />
             <div className="grid gap-4 grid-cols-2 h-fit">
               <StatCard title="Assigned Tasks" value={isLoading ? undefined : totalTasks} icon={<ListTodo />} />
               <StatCard title="Completed Tasks" value={isLoading ? undefined : completedTasksCount} icon={<CheckCircle className="text-green-500"/>} />
             </div>
           </div>
           <div className="grid gap-8 lg:grid-cols-2">
-            <TaskList title="Assigned Tasks" description="These tasks are currently in progress." tasks={isLoading ? [] : pendingTasks} users={users ?? []} />
-            <TaskList title="Completed Tasks (Last 3 Days)" description="Tasks completed recently." tasks={isLoading ? [] : completedTasks} users={users ?? []} />
+            <TaskList title="Assigned Tasks" description="These tasks are currently in progress." tasks={isLoading ? [] : pendingTasks} users={users} />
+            <TaskList title="Completed Tasks (Last 3 Days)" description="Tasks completed recently." tasks={isLoading ? [] : completedTasks} users={users} />
           </div>
         </div>
       </div>
@@ -174,5 +174,3 @@ export function AdminDashboard() {
     </div>
   );
 }
-
-    
