@@ -2,8 +2,6 @@
 import type { Project, Event, Workshop, TeamMember } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
-const allenSamjeImage = PlaceHolderImages.find((img) => img.id === "team-lead-6");
-
 export const projects: Project[] = [
   {
     id: '1',
@@ -200,7 +198,7 @@ export const studentLeads: TeamMember[] = [
     id: 's6',
     name: 'Allen Samje',
     role: 'Media Team Head (4th Year ECE)',
-    imageUrl: allenSamjeImage?.imageUrl || 'https://picsum.photos/seed/lead6/300/300',
+    imageUrl: 'https://picsum.photos/seed/lead6/300/300',
     socials: {},
   },
 ];
