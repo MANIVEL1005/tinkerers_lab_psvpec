@@ -46,6 +46,7 @@ const formSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   email: z.string().email('Invalid email address'),
   password: z.string().min(8, 'Password must be at least 8 characters'),
+  confirmPassword: z.string().min(8, 'Password must be at least 8 characters'),
   department: z.string().min(1, 'Department is required'),
   year: z.enum(['1', '2', '3', '4']),
   college: z.enum(['PSVPEC', 'PDKVCET', 'PSBASC', 'PSVASC']),
@@ -54,6 +55,9 @@ const formSchema = z.object({
   terms: z.literal(true, {
     errorMap: () => ({ message: 'You must accept the terms and conditions' }),
   }),
+}).refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords don't match",
+    path: ['confirmPassword'],
 });
 
 type UserFormValue = z.infer<typeof formSchema>;
@@ -62,6 +66,7 @@ export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [isClient, setIsClient] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const { toast } = useToast();
   const auth = useAuth();
   const firestore = useFirestore();
@@ -76,6 +81,7 @@ export default function RegisterPage() {
       name: '',
       email: '',
       password: '',
+      confirmPassword: '',
       department: '',
       year: '1',
       college: 'PSVPEC',
@@ -222,12 +228,36 @@ export default function RegisterPage() {
                   <FormItem>
                     <FormLabel>Password</FormLabel>
                     <FormControl>
-                      <Input type="password" placeholder="********" {...field} />
+                      <Input type={showPassword ? 'text' : 'password'} placeholder="********" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
+              <FormField
+                control={form.control}
+                name="confirmPassword"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Confirm Password</FormLabel>
+                    <FormControl>
+                      <Input type={showPassword ? 'text' : 'password'} placeholder="********" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="flex items-center space-x-2">
+                <Checkbox id="show-password" checked={showPassword} onCheckedChange={() => setShowPassword(!showPassword)} />
+                <label
+                  htmlFor="show-password"
+                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                >
+                  Show password
+                </label>
+              </div>
+
                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <FormField
                     control={form.control}
@@ -389,3 +419,5 @@ export default function RegisterPage() {
     </div>
   );
 }
+
+    
