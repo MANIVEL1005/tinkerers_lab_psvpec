@@ -47,38 +47,11 @@ function AdminLoginComponent() {
         return; 
       }
 
-      if (!user) {
-        setIsCheckingUser(false);
-        return;
-      }
-
-      // Check if the user is the owner
-      if (user.email === 'abinamani123@gmail.com') {
-        const from = searchParams.get('from') || '/admin';
-        router.push(from);
-        return; // Redirect immediately
-      }
-
-      // If not the owner, check the 'role' field
-      let userIsAdmin = false;
-      try {
-        const userDocRef = doc(firestore, 'users', user.uid);
-        const userDoc = await getDoc(userDocRef);
-        if (userDoc.exists() && userDoc.data().role === 'admin') {
-          userIsAdmin = true;
-        }
-      } catch (error) {
-        console.error("Error checking admin status:", error);
-      }
-
-      if (userIsAdmin) {
-        const from = searchParams.get('from') || '/admin';
-        router.push(from);
-      } else {
-        // If user is logged in but not an admin, sign them out from the admin login page
+      // No users are admins anymore. If a user is logged in, sign them out.
+      if (user) {
         await auth.signOut();
-        setIsCheckingUser(false);
       }
+      setIsCheckingUser(false);
     };
 
     checkAdminAndRedirect();
@@ -100,41 +73,14 @@ function AdminLoginComponent() {
     }
     setIsLoading(true);
     try {
+      // Attempt login, but immediately deny admin privileges
       const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
-      const loggedInUser = userCredential.user;
-      
-      let userIsAdmin = false;
-      // Check if the user is the owner
-      if (loggedInUser.email === 'abinamani123@gmail.com') {
-        userIsAdmin = true;
-      } else {
-        // If not the owner, check the 'role' field
-        try {
-          const userDocRef = doc(firestore, "users", loggedInUser.uid);
-          const userDoc = await getDoc(userDocRef);
-          if (userDoc.exists() && userDoc.data().role === 'admin') {
-              userIsAdmin = true;
-          }
-        } catch (error) {
-            console.error("Error checking admin doc during login:", error);
-        }
-      }
-
-      if (userIsAdmin) {
-        toast({
-          title: 'Admin Login Successful!',
-          description: "Welcome back, administrator.",
-        });
-        const from = searchParams.get('from') || '/admin';
-        router.push(from);
-      } else {
-        await auth.signOut();
-        toast({
-          title: 'Login Failed',
-          description: 'You do not have administrative privileges.',
-          variant: 'destructive',
-        });
-      }
+      await auth.signOut();
+      toast({
+        title: 'Login Failed',
+        description: 'You do not have administrative privileges.',
+        variant: 'destructive',
+      });
       
     } catch (error: any) {
       console.error('Admin login error:', error);
@@ -166,7 +112,7 @@ function AdminLoginComponent() {
           <CardHeader>
             <CardTitle className="text-2xl">Admin Login</CardTitle>
             <CardDescription>
-              Please enter your administrator credentials.
+              Administrative access is currently disabled.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -179,7 +125,7 @@ function AdminLoginComponent() {
                     <FormItem>
                       <FormLabel>Email</FormLabel>
                       <FormControl>
-                        <Input placeholder="admin@example.com" {...field} />
+                        <Input placeholder="admin@example.com" {...field} disabled />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -192,14 +138,13 @@ function AdminLoginComponent() {
                     <FormItem>
                       <FormLabel>Password</FormLabel>
                       <FormControl>
-                        <Input type="password" placeholder="********" {...field} />
+                        <Input type="password" placeholder="********" {...field} disabled />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                <Button type="submit" className="w-full" disabled={isLoading}>
-                  {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                <Button type="submit" className="w-full" disabled={true}>
                   Login as Admin
                 </Button>
               </form>

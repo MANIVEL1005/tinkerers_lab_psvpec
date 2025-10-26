@@ -24,54 +24,18 @@ export function AdminDashboard() {
 
   useEffect(() => {
     const checkAdmin = async () => {
-      if (isUserLoading || !firestore) return;
-
-      if (user) {
-        // Owner email has ultimate admin access
-        if (user.email === 'abinamani123@gmail.com') {
-          setIsAdmin(true);
-        } else {
-          // Fallback to check 'role' field
-          try {
-            const userDocRef = doc(firestore, 'users', user.uid);
-            const userDoc = await getDoc(userDocRef);
-            if (userDoc.exists() && userDoc.data().role === 'admin') {
-              setIsAdmin(true);
-            } else {
-              setIsAdmin(false);
-            }
-          } catch (error) {
-            console.error("Error checking admin status:", error);
-            setIsAdmin(false);
-          }
-        }
-      } else {
-         setIsAdmin(false);
-      }
+      // No one is an admin anymore.
+      setIsAdmin(false);
       setIsCheckingAdmin(false);
     };
     checkAdmin();
   }, [user, firestore, isUserLoading]);
 
-  const usersQuery = useMemoFirebase(() => {
-    if (isCheckingAdmin || !isAdmin || !firestore) return null;
-    return collection(firestore, 'users');
-  }, [firestore, isAdmin, isCheckingAdmin]);
-
-  const projectsQuery = useMemoFirebase(() => {
-    if (isCheckingAdmin || !isAdmin || !firestore) return null;
-    return collection(firestore, 'projects');
-  }, [firestore, isAdmin, isCheckingAdmin]);
-
-  const labRequestsQuery = useMemoFirebase(() => {
-    if (isCheckingAdmin || !isAdmin || !firestore) return null;
-    return collection(firestore, 'labAccessRequests');
-  }, [firestore, isAdmin, isCheckingAdmin]);
-  
-  const tasksQuery = useMemoFirebase(() => {
-    if (isCheckingAdmin || !isAdmin || !firestore) return null;
-    return collection(firestore, 'tasks');
-  }, [firestore, isAdmin, isCheckingAdmin]);
+  // Set all queries to null since no one is an admin
+  const usersQuery = null;
+  const projectsQuery = null;
+  const labRequestsQuery = null;
+  const tasksQuery = null;
 
   const { data: usersData, isLoading: usersLoading, error: usersError } = useCollection(usersQuery);
   const { data: projectsData, isLoading: projectsLoading, error: projectsError } = useCollection(projectsQuery);
@@ -133,6 +97,8 @@ export function AdminDashboard() {
     )
   }
   
+  // This part of the code will not be reached since isAdmin is always false.
+  // It is kept for potential future re-enabling of admin features.
   if (anyError) {
     return (
       <div className="space-y-8">

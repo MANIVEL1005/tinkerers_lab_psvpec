@@ -30,26 +30,8 @@ export default function AdminPage() {
     }
 
     const checkAdminStatus = async () => {
-      // Owner email has ultimate admin access
-      if (user.email === 'abinamani123@gmail.com') {
-        setIsAdmin(true);
-        return;
-      }
-
-      // Fallback to check 'role' field for other potential admins
-      let userIsAdmin = false;
-      if (firestore) {
-          try {
-            const userDocRef = doc(firestore, 'users', user.uid);
-            const userDoc = await getDoc(userDocRef);
-            if (userDoc.exists() && userDoc.data().role === 'admin') {
-              userIsAdmin = true;
-            }
-          } catch (error) {
-            console.error("Error checking admin status:", error);
-            userIsAdmin = false;
-          }
-      }
+      // Admin access is removed for everyone.
+      const userIsAdmin = false;
 
       if (!userIsAdmin) {
         toast({
