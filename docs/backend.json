@@ -84,6 +84,18 @@
         "instructor": { "type": "string" }
       },
       "required": ["title", "description", "category", "instructor"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "A chat message in the community chat.",
+      "type": "object",
+      "properties": {
+          "name": { "type": "string" },
+          "text": { "type": "string" },
+          "avatarUrl": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "text", "avatarUrl", "timestamp"]
     }
   },
   "auth": {
@@ -109,6 +121,9 @@
       },
       "showcaseWorkshops": {
         "schema": "ShowcaseWorkshop"
+      },
+       "messages": {
+        "schema": "Message"
       }
     }
   }
