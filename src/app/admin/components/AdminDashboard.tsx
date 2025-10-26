@@ -41,10 +41,10 @@ export function AdminDashboard() {
   const { data: labRequestsData, isLoading: labRequestsLoading } = useCollection(labRequestsQuery);
   const { data: tasksData, isLoading: tasksLoading } = useCollection(tasksQuery);
 
-  const users = useMemo(() => usersData ?? [], [usersData]);
-  const projects = useMemo(() => projectsData ?? [], [projectsData]);
-  const labRequests = useMemo(() => labRequestsData ?? [], [labRequestsData]);
-  const tasks = useMemo(() => tasksData ?? [], [tasksData]);
+  const users = usersData ?? [];
+  const projects = projectsData ?? [];
+  const labRequests = labRequestsData ?? [];
+  const tasks = tasksData ?? [];
 
   // Memoized calculations for stats
   const pendingProjects = useMemo(() => projects.filter(p => p.status === 'pending'), [projects]);
