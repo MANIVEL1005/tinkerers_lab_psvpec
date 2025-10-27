@@ -91,111 +91,75 @@
       "imageHint": "students project"
     },
     {
-      "id": "project-placeholder-1",
-      "description": "A placeholder image for a project.",
-      "imageUrl": "https://images.unsplash.com/photo-1739300293396-9ad79111c8e4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHx0ZWNoJTIwcHJvamVjdHxlbnwwfHx8fDE3NjA3Njg3MTB8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "tech project"
+      "id": "safe-step-wearables",
+      "description": "A hardware prototype for fall detection on a breadboard.",
+      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/studio-9111926019-d35bb.appspot.com/o/placeholders%2Fsafe-step.jpg?alt=media&token=c8a7b5e5-3b91-45d6-8433-478f7318c47f",
+      "imageHint": "wearable sensor"
     },
     {
-      "id": "project-placeholder-2",
-      "description": "A placeholder image for a project.",
-      "imageUrl": "https://images.unsplash.com/photo-1723730741656-6333f4840ecf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxyb2JvdGljcyUyMHByb2plY3R8ZW58MHx8fHwxNzYwNzY4NzEwfDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "robotics project"
+      "id": "smart-pillows",
+      "description": "A wired prototype of a smart pillow with a fan and breadboard.",
+      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/studio-9111926019-d35bb.appspot.com/o/placeholders%2Fsmart-pillow.jpg?alt=media&token=5493b8c6-a6d1-410a-8c90-1c9f49e49a88",
+      "imageHint": "smart pillow"
     },
     {
-      "id": "project-placeholder-3",
-      "description": "A placeholder image for a project.",
-      "imageUrl": "https://images.unsplash.com/photo-1615146198235-769c1c3d3ae4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxpb3QlMjBkZXZpY2V8ZW58MHx8fHwxNzYwNzY4NzEwfDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "iot device"
+      "id": "ocean-guardian",
+      "description": "Top-down view of the electronic components for a water-cleaning robot.",
+      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/studio-9111926019-d35bb.appspot.com/o/placeholders%2Focean-guardian.jpg?alt=media&token=86e24686-2a67-422a-89a1-432d56a237f8",
+      "imageHint": "aquatic drone"
     },
     {
-      "id": "project-placeholder-4",
-      "description": "A placeholder image for a project.",
-      "imageUrl": "https://images.unsplash.com/photo-1738748140319-b07cd28c41d2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxkcm9uZSUyMHRlY2hub2xvZ3l8ZW58MHx8fHwxNzYwNzQxMzM3fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "drone technology"
+      "id": "auto-speed-controller",
+      "description": "A physical prototype of an RF-based auto speed controller for vehicles.",
+      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/studio-9111926019-d35bb.appspot.com/o/placeholders%2Fspeed-controller.jpg?alt=media&token=8f810c9c-5e4a-4d2b-9273-07b99a6b6c2c",
+      "imageHint": "vehicle technology"
     },
     {
-      "id": "project-placeholder-5",
-      "description": "A placeholder image for a project.",
-      "imageUrl": "https://images.unsplash.com/photo-1611505982706-9ebc79e5d3f1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHwzZCUyMHByaW50aW5nfGVufDB8fHx8MTc2MDc2ODcxMHww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "3d printing"
+      "id": "ecotherm",
+      "description": "A demonstration of the EcoTherm prototype charging a smartphone from waste heat.",
+      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/studio-9111926019-d35bb.appspot.com/o/placeholders%2Fecotherm.jpg?alt=media&token=1d743a69-6518-498c-945f-3317c91e1d0f",
+      "imageHint": "energy harvesting"
     },
     {
-      "id": "project-placeholder-6",
-      "description": "A placeholder image for a project.",
-      "imageUrl": "https://images.unsplash.com/photo-1593941707874-ef25b8b4a92b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxlbGVjdHJpYyUyMHZlaGljbGV8ZW58MHx8fHwxNzYwNzY4NzEwfDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "electric vehicle"
+      "id": "iv-drips-monitor",
+      "description": "A hardware setup for monitoring IV drip levels with a sensor.",
+      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/studio-9111926019-d35bb.appspot.com/o/placeholders%2Fiv-monitor.jpg?alt=media&token=5a7a7b8e-9a7c-473d-80f0-82d2c1c6e1e8",
+      "imageHint": "medical device"
     },
     {
-      "id": "team-faculty-1",
-      "description": "Placeholder image for a faculty member.",
-      "imageUrl": "https://images.unsplash.com/photo-1621982400152-883d350ac611?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxtYWxlJTIwcHJvZmVzc29yfGVufDB8fHx8MTc2MDc2ODcxMHww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "male professor"
+      "id": "freestyle-keyboard",
+      "description": "A breadboard prototype of a customizable keyboard.",
+      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/studio-9111926019-d35bb.appspot.com/o/placeholders%2Ffreestyle-keyboard.jpg?alt=media&token=4044a675-9922-4467-9150-13e54b68e986",
+      "imageHint": "custom keyboard"
     },
     {
-      "id": "team-faculty-2",
-      "description": "Placeholder image for a faculty member.",
-      "imageUrl": "https://images.unsplash.com/photo-1758685847747-597ce085906e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZmVtYWxlJTIwcHJvZmVzc29yfGVufDB8fHx8MTc2MDc2ODcxMHww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "female professor"
+      "id": "smart-street-light",
+      "description": "An Arduino-based prototype of a smart street light on a breadboard.",
+      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/studio-9111926019-d35bb.appspot.com/o/placeholders%2Fsmart-light.jpg?alt=media&token=3b8a3e74-0f2c-4712-a1b4-74d32a4e2197",
+      "imageHint": "smart city"
     },
     {
-      "id": "team-faculty-3",
-      "description": "Placeholder image for a faculty member.",
-      "imageUrl": "https://images.unsplash.com/photo-1758270704587-43339a801396?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxtYWxlJTIwcHJvZmVzc29yfGVufDB8fHx8MTc2MDc2ODcxMHww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "male professor"
-    },
-    {
-      "id": "team-faculty-4",
-      "description": "Placeholder image for a faculty member.",
-      "imageUrl": "https://images.unsplash.com/photo-1758685848602-09e52ef9c7d3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxmZW1hbGUlMjBwcm9mZXNzb3J8ZW58MHx8fHwxNzYwNzY4NzEwfDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "female professor"
-    },
-    {
-      "id": "team-lead-1",
-      "description": "Placeholder image for a student lead.",
-      "imageUrl": "https://images.unsplash.com/photo-1624918479892-3e5df2910410?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtYWxlJTIwc3R1ZGVudHxlbnwwfHx8fDE3NjA3NTI3OTN8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "male student"
-    },
-    {
-      "id": "team-lead-2",
-      "description": "Placeholder image for a student lead.",
-      "imageUrl": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxmZW1hbGUlMjBzdHVkZW50fGVufDB8fHx8MTc2MDc1Mjc5M3ww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "female student"
-    },
-    {
-      "id": "team-lead-3",
-      "description": "Placeholder image for a student lead.",
-      "imageUrl": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxmZW1hbGUlMjBzdHVkZW50fGVufDB8fHx8MTc2MDc1Mjc5M3ww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "female student"
-    },
-    {
-      "id": "team-lead-4",
-      "description": "Placeholder image for a student lead.",
-      "imageUrl": "https://images.unsplash.com/photo-1522529599102-193c0d76b5b6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxtYWxlJTIwc3R1ZGVudHxlbnwwfHx8fDE3NjA3NTI3OTN8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "male student"
-    },
-    {
-      "id": "team-lead-5",
-      "description": "Placeholder image for a student lead.",
-      "imageUrl": "https://images.unsplash.com/photo-1631131426242-0abfa7f209c2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bWFsZSUyMHN0dWRlbnR8ZW58MHx8fHwxNzYwNzUyNzkzfDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "male student"
-    },
-    {
-      "id": "team-lead-6",
-      "description": "Placeholder image for a student lead.",
-      "imageUrl": "https://images.unsplash.com/photo-1705753449583-90daa4d7ad91?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxmZW1hbGUlMjBzdHVkZW50fGVufDB8fHx8MTc2MDc1Mjc5M3ww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "female student"
+      "id": "anti-theft-vehicle",
+      "description": "A hardware prototype of an anti-theft system for vehicles on a breadboard.",
+      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/studio-9111926019-d35bb.appspot.com/o/placeholders%2Fanti-theft.jpg?alt=media&token=6a9f4d1e-8e5c-4d3a-8b8e-5b12361b17a1",
+      "imageHint": "vehicle security"
     },
     {
       "id": "author-avatar-1",
       "description": "Placeholder avatar for a project author.",
-      "imageUrl": "https://images.unsplash.com/photo-1750535135451-7c20e24b60c1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwZXJzb24lMjBhdmF0YXJ8ZW58MHx8fHwxNzYwNzMxODQ4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1630910561339-4e22c7150093?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxwZXJzb24lMjBhdmF0YXJ8ZW58MHx8fHwxNzYxNTY4OTA3fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "person avatar"
     },
     {
       "id": "author-avatar-2",
       "description": "Placeholder avatar for a project author.",
-      "imageUrl": "https://images.unsplash.com/photo-1750535135451-7c20e24b60c1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwZXJzb24lMjBhdmF0YXJ8ZW58MHx8fHwxNzYwNzMxODQ4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1623582854588-d60de57fa33f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxwZXJzb24lMjBhdmF0YXJ8ZW58MHx8fHwxNzYxNTY4OTA3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person avatar"
+    },
+    {
+      "id": "author-avatar-3",
+      "description": "Placeholder avatar for a project author.",
+      "imageUrl": "https://images.unsplash.com/photo-1701615004837-40d8573b6652?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxwZXJzb24lMjBhdmF0YXJ8ZW58MHx8fHwxNzYxNTY4OTA3fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "person avatar"
     }
   ]
