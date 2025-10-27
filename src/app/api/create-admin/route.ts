@@ -1,11 +1,12 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import * as admin from 'firebase-admin';
+import serviceAccount from '../../../../serviceAccountKey.json';
 
 // Initialize the Firebase Admin SDK
 if (!admin.apps.length) {
   admin.initializeApp({
-    credential: admin.credential.applicationDefault(),
+    credential: admin.credential.cert(serviceAccount),
   });
 }
 
@@ -42,6 +43,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ uid: userRecord.uid }, { status: 201 });
   } catch (error: any) {
     console.error('Error creating admin user:', error);
+    // Distinguish between client errors and server errors
+    if (error.code === 'auth/email-already-exists') {
+        return NextResponse.json({ error: 'This email is already registered as an admin.' }, { status: 409 });
+    }
     return NextResponse.json({ error: error.message || 'Failed to create admin user.' }, { status: 500 });
   }
 }
