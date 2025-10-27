@@ -16,10 +16,12 @@ import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Loader2 } from 'lucide-react';
 import Link from 'next/link';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
   year: z.coerce.number().min(1, 'Year is required').max(4, 'Year must be between 1 and 4'),
+  department: z.string().min(1, 'Department is required'),
   college: z.string().min(2, 'College name is required'),
   registrationNumber: z.string().min(5, 'Registration number is required'),
   phoneNumber: z.string().min(10, 'Phone number must be at least 10 digits'),
@@ -36,6 +38,8 @@ const formSchema = z.object({
 
 type RegisterFormValue = z.infer<typeof formSchema>;
 
+const departments = ["BME", "CIVIL", "CSE", "ECE", "EEE", "IT", "MECH", "AIDS", "CSBS"];
+
 export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
@@ -45,7 +49,7 @@ export default function RegisterPage() {
 
   const form = useForm<RegisterFormValue>({
     resolver: zodResolver(formSchema),
-    defaultValues: { name: '', year: undefined, college: '', registrationNumber: '', phoneNumber: '', email: '', password: '', confirmPassword: '', terms: false },
+    defaultValues: { name: '', year: undefined, department: '', college: '', registrationNumber: '', phoneNumber: '', email: '', password: '', confirmPassword: '', terms: false },
   });
 
   const onSubmit = async (data: RegisterFormValue) => {
@@ -71,10 +75,10 @@ export default function RegisterPage() {
             name: data.name,
             email: data.email,
             year: data.year,
+            department: data.department,
             college: data.college,
             registrationNumber: data.registrationNumber,
             phoneNumber: data.phoneNumber,
-            department: 'Not specified', // Add a default department
             isVerified: false,
             role: 'user',
         };
@@ -132,12 +136,28 @@ export default function RegisterPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <FormField control={form.control} name="name" render={({ field }) => ( <FormItem><FormLabel>Full Name</FormLabel><FormControl><Input placeholder="John Doe" {...field} /></FormControl><FormMessage /></FormItem> )} />
                 <FormField control={form.control} name="year" render={({ field }) => ( <FormItem><FormLabel>Year of Study</FormLabel><FormControl><Input type="number" placeholder="e.g., 3" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                <FormField control={form.control} name="department" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Department</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a department" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {departments.map(dep => <SelectItem key={dep} value={dep}>{dep}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )} />
                 <FormField control={form.control} name="college" render={({ field }) => ( <FormItem><FormLabel>College Name</FormLabel><FormControl><Input placeholder="PSVPEC" {...field} /></FormControl><FormMessage /></FormItem> )} />
                 <FormField control={form.control} name="registrationNumber" render={({ field }) => ( <FormItem><FormLabel>Registration No.</FormLabel><FormControl><Input placeholder="e.g., 311..." {...field} /></FormControl><FormMessage /></FormItem> )} />
                 <FormField control={form.control} name="phoneNumber" render={({ field }) => ( <FormItem><FormLabel>Phone Number</FormLabel><FormControl><Input placeholder="e.g., 9876543210" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                <FormField control={form.control} name="email" render={({ field }) => ( <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" placeholder="you@example.com" {...field} /></FormControl><FormMessage /></FormItem> )} />
               </div>
 
+               <FormField control={form.control} name="email" render={({ field }) => ( <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" placeholder="you@example.com" {...field} /></FormControl><FormMessage /></FormItem> )} />
                <FormField control={form.control} name="password" render={({ field }) => ( <FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl><FormMessage /></FormItem> )} />
                <FormField control={form.control} name="confirmPassword" render={({ field }) => ( <FormItem><FormLabel>Confirm Password</FormLabel><FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl><FormMessage /></FormItem> )} />
               
