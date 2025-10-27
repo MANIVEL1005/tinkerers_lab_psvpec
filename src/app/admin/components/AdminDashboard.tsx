@@ -1,3 +1,4 @@
+
 'use client';
 
 import { FileText, FlaskConical, Users, CheckCircle, XCircle, ListTodo, Bot, UserCheck } from 'lucide-react';
@@ -6,71 +7,53 @@ import { ProjectRequests } from './ProjectRequests';
 import { LabRequests } from './LabRequests';
 import { AssignTask } from './AssignTask';
 import { TaskList } from './TaskList';
-import { useFirestore, useCollection, useDoc, useMemoFirebase, useUser } from '@/firebase';
-import { collection, Timestamp, doc } from 'firebase/firestore';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, Timestamp } from 'firebase/firestore';
 import { useMemo } from 'react';
 import { subDays } from 'date-fns';
 import { Separator } from '@/components/ui/separator';
-import type { UserProfile } from '@/lib/types';
+import type { UserProfile, Project, LabAccessRequest, Task } from '@/lib/types';
+import { useAuthGuard } from '@/hooks/useAuthGuard';
+import { Loader2 } from 'lucide-react';
 
 export function AdminDashboard() {
+  const { user, isUserLoading, isAdmin, isCheckingAdmin } = useAuthGuard({ requireAdmin: true });
   const firestore = useFirestore();
-  const { user, isUserLoading } = useUser();
-  
-  const userDocRef = useMemoFirebase(() => {
-    if (!user || !firestore) return null;
-    return doc(firestore, 'users', user.uid);
-  }, [user, firestore]);
-  
-  const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userDocRef);
 
-  const isAdmin = userProfile?.role === 'admin';
-  const isCheckingAdmin = isUserLoading || (user && isProfileLoading);
-
-  // Firestore Queries - these will only run once isAdmin is true
-  const usersQuery = useMemo(() => {
-    if (isAdmin && firestore) {
-      return collection(firestore, 'users');
-    }
+  const usersQuery = useMemoFirebase(() => {
+    if (isAdmin && firestore) return collection(firestore, 'users');
     return null;
   }, [isAdmin, firestore]);
 
-  const projectsQuery = useMemo(() => {
-    if (isAdmin && firestore) {
-      return collection(firestore, 'projects');
-    }
+  const projectsQuery = useMemoFirebase(() => {
+    if (isAdmin && firestore) return collection(firestore, 'projects');
     return null;
   }, [isAdmin, firestore]);
 
-  const labRequestsQuery = useMemo(() => {
-    if (isAdmin && firestore) {
-      return collection(firestore, 'labAccessRequests');
-    }
-    return null;
-  }, [isAdmin, firestore]);
-  
-  const tasksQuery = useMemo(() => {
-    if (isAdmin && firestore) {
-      return collection(firestore, 'tasks');
-    }
+  const labRequestsQuery = useMemoFirebase(() => {
+    if (isAdmin && firestore) return collection(firestore, 'labAccessRequests');
     return null;
   }, [isAdmin, firestore]);
 
-  const { data: usersData, isLoading: usersLoading } = useCollection(usersQuery);
-  const { data: projectsData, isLoading: projectsLoading } = useCollection(projectsQuery);
-  const { data: labRequestsData, isLoading: labRequestsLoading } = useCollection(labRequestsQuery);
-  const { data: tasksData, isLoading: tasksLoading } = useCollection(tasksQuery);
+  const tasksQuery = useMemoFirebase(() => {
+    if (isAdmin && firestore) return collection(firestore, 'tasks');
+    return null;
+  }, [isAdmin, firestore]);
+
+  const { data: usersData, isLoading: usersLoading } = useCollection<UserProfile>(usersQuery);
+  const { data: projectsData, isLoading: projectsLoading } = useCollection<Project>(projectsQuery);
+  const { data: labRequestsData, isLoading: labRequestsLoading } = useCollection<LabAccessRequest>(labRequestsQuery);
+  const { data: tasksData, isLoading: tasksLoading } = useCollection<Task>(tasksQuery);
 
   const users = usersData ?? [];
   const projects = projectsData ?? [];
   const labRequests = labRequestsData ?? [];
   const tasks = tasksData ?? [];
 
-  // Memoized calculations for stats
   const pendingProjects = useMemo(() => projects.filter(p => p.status === 'pending'), [projects]);
   const approvedProjectsCount = useMemo(() => projects.filter(p => p.status === 'approved').length, [projects]);
   const rejectedProjectsCount = useMemo(() => projects.filter(p => p.status === 'rejected').length, [projects]);
-  
+
   const pendingLabRequests = useMemo(() => labRequests.filter(r => r.status === 'pending'), [labRequests]);
   const approvedLabRequestsCount = useMemo(() => labRequests.filter(r => r.status === 'approved').length, [labRequests]);
   const rejectedLabRequestsCount = useMemo(() => labRequests.filter(r => r.status === 'rejected').length, [labRequests]);
@@ -95,26 +78,13 @@ export function AdminDashboard() {
 
   if (isCheckingAdmin) {
     return (
-      <div className="space-y-8">
-        <div>
-          <h1 className="text-3xl font-bold">Admin Dashboard</h1>
-          <p className="text-muted-foreground">Verifying permissions...</p>
-        </div>
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-16 w-16 animate-spin text-primary" />
+        <p className="ml-4 text-muted-foreground">Verifying permissions...</p>
       </div>
     );
   }
 
-  if (!isAdmin) {
-    return (
-      <div className="space-y-8">
-        <div>
-          <h1 className="text-3xl font-bold">Access Denied</h1>
-          <p className="text-muted-foreground">You do not have permission to view this page.</p>
-        </div>
-      </div>
-    );
-  }
-  
   return (
     <div className="space-y-8">
       <div>
@@ -126,45 +96,47 @@ export function AdminDashboard() {
 
       <div className="space-y-8">
         <div className="space-y-2">
-          <h2 className="text-2xl font-bold flex items-center gap-2"><Bot /> User & Submission Management</h2>
-          <p className="text-muted-foreground">Manage user submissions and internal tasks.</p>
+            <h2 className="text-2xl font-bold flex items-center gap-2"><Bot /> Statistics View</h2>
+            <p className="text-muted-foreground">Key metrics for the Tinkerers Hub.</p>
         </div>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <StatCard title="Total Users" value={isLoading ? undefined : totalUsersCount} icon={<Users />} />
-          <StatCard title="Active Users" value={isLoading ? undefined : activeUsersCount} icon={<UserCheck />} />
-          <StatCard title="Pending Projects" value={isLoading ? undefined : pendingProjects.length} icon={<FileText />} />
-          <StatCard title="Pending Lab Access" value={isLoading ? undefined : pendingLabRequests.length} icon={<FlaskConical />} />
+            <StatCard title="Total Users" value={isLoading ? undefined : totalUsersCount} icon={<Users />} />
+            <StatCard title="Active Users" value={isLoading ? undefined : activeUsersCount} icon={<UserCheck />} />
+            <StatCard title="Pending Projects" value={isLoading ? undefined : pendingProjects.length} icon={<FileText />} />
+            <StatCard title="Pending Lab Access" value={isLoading ? undefined : pendingLabRequests.length} icon={<FlaskConical />} />
+        </div>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <StatCard title="Approved Projects" value={isLoading ? undefined : approvedProjectsCount} icon={<CheckCircle className="text-green-500" />} />
+            <StatCard title="Rejected Projects" value={isLoading ? undefined : rejectedProjectsCount} icon={<XCircle className="text-red-500" />} />
+            <StatCard title="Approved Lab Access" value={isLoading ? undefined : approvedLabRequestsCount} icon={<CheckCircle className="text-green-500" />} />
+            <StatCard title="Rejected Lab Access" value={isLoading ? undefined : rejectedLabRequestsCount} icon={<XCircle className="text-red-500" />} />
+        </div>
+         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <StatCard title="Assigned Tasks" value={isLoading ? undefined : totalTasks} icon={<ListTodo />} />
+            <StatCard title="Completed Tasks" value={isLoading ? undefined : completedTasksCount} icon={<CheckCircle className="text-green-500" />} />
+        </div>
+        
+        <Separator />
+        
+        <div className="space-y-8">
+            <h2 className="text-2xl font-bold flex items-center gap-2"><Bot /> Decision Making</h2>
+            <div className="grid gap-8 lg:grid-cols-2">
+                <ProjectRequests projects={isLoading ? [] : pendingProjects} />
+                <LabRequests requests={isLoading ? [] : pendingLabRequests} users={users} />
+            </div>
         </div>
 
-        <div className="grid gap-8 lg:grid-cols-2">
-          <div className="space-y-8">
-            <ProjectRequests projects={isLoading ? [] : pendingProjects} />
-            <div className="grid gap-4 grid-cols-2">
-              <StatCard title="Approved Projects" value={isLoading ? undefined : approvedProjectsCount} icon={<CheckCircle className="text-green-500" />} />
-              <StatCard title="Rejected Projects" value={isLoading ? undefined : rejectedProjectsCount} icon={<XCircle className="text-red-500"/>} />
-            </div>
-          </div>
-          <div className="space-y-8">
-            <LabRequests requests={isLoading ? [] : pendingLabRequests} users={users} />
-            <div className="grid gap-4 grid-cols-2">
-              <StatCard title="Approved Lab Access" value={isLoading ? undefined : approvedLabRequestsCount} icon={<CheckCircle className="text-green-500" />} />
-              <StatCard title="Rejected Lab Access" value={isLoading ? undefined : rejectedLabRequestsCount} icon={<XCircle className="text-red-500" />} />
-            </div>
-          </div>
-        </div>
+        <Separator />
             
         <div className="space-y-8">
-          <div className="grid gap-4 grid-cols-1 lg:grid-cols-2 items-start">
-            <AssignTask users={users} />
-            <div className="grid gap-4 grid-cols-2 h-fit">
-              <StatCard title="Assigned Tasks" value={isLoading ? undefined : totalTasks} icon={<ListTodo />} />
-              <StatCard title="Completed Tasks" value={isLoading ? undefined : completedTasksCount} icon={<CheckCircle className="text-green-500"/>} />
+            <h2 className="text-2xl font-bold flex items-center gap-2"><Bot /> Assign Task</h2>
+            <div className="grid gap-4 grid-cols-1 lg:grid-cols-2 items-start">
+              <AssignTask users={users} />
             </div>
-          </div>
-          <div className="grid gap-8 lg:grid-cols-2">
-            <TaskList title="Assigned Tasks" description="These tasks are currently in progress." tasks={isLoading ? [] : pendingTasks} users={users} />
-            <TaskList title="Completed Tasks (Last 3 Days)" description="Tasks completed recently." tasks={isLoading ? [] : completedTasks} users={users} />
-          </div>
+            <div className="grid gap-8 lg:grid-cols-2">
+              <TaskList title="Assigned Tasks" description="These tasks are currently in progress." tasks={isLoading ? [] : pendingTasks} users={users} />
+              <TaskList title="Completed Tasks (Last 3 Days)" description="Tasks completed recently." tasks={isLoading ? [] : completedTasks} users={users} />
+            </div>
         </div>
       </div>
     </div>

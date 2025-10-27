@@ -1,4 +1,5 @@
 
+
 export type ShowcaseProject = {
   id: string;
   title: string;
@@ -64,6 +65,7 @@ export type Task = {
     description: string;
     assignedTo: string;
     status: 'pending' | 'completed';
+    completedAt?: any;
 }
 
 export type UserProfile = {

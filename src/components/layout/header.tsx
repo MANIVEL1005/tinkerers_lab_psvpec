@@ -79,7 +79,6 @@ const Header = () => {
           const centerY = rect.top + rect.height / 2;
           const distX = mousePos.current.x - centerX;
           const distY = mousePos.current.y - centerY;
-          const dist = Math.hypot(distX, distY);
           
           const maxDist = 150;
           const intensity = Math.max(0, 1 - dist / maxDist);
@@ -112,7 +111,6 @@ const Header = () => {
   if (isAdmin) {
     allNavLinks.push({ href: "/admin", label: "Admin" });
   }
-
 
   return (
     <header
@@ -153,14 +151,19 @@ const Header = () => {
               <Link href={link.href} ref={el => navRefs.current[i] = el}>{link.label}</Link>
             </Button>
           ))}
-           {user ? (
+          { isUserLoading ? null : user ? (
             <>
               <Button asChild variant="ghost" className={cn(pathname === "/dashboard" ? "text-primary font-semibold" : "")}>
                 <Link href="/dashboard">Dashboard</Link>
               </Button>
               <Button variant="ghost" onClick={handleLogout}>Logout</Button>
             </>
-           ) : null }
+           ) : (
+            <>
+                <Button asChild variant="ghost"><Link href="/login">Login</Link></Button>
+                <Button asChild><Link href="/register">Register</Link></Button>
+            </>
+           )}
         </nav>
         <div className="flex flex-shrink-0 items-center justify-end">
             <Link href="https://psvpec.in/" target="_blank" rel="noopener noreferrer" className="block transition-transform hover:scale-110">
@@ -195,14 +198,19 @@ const Header = () => {
                       <Link href={link.href}>{link.label}</Link>
                     </Button>
                   ))}
-                   {user ? (
+                  { isUserLoading ? null : user ? (
                     <>
                       <Button asChild variant="ghost" className="text-lg justify-start" onClick={() => setMobileMenuOpen(false)}>
                         <Link href="/dashboard">Dashboard</Link>
                       </Button>
                       <Button variant="ghost" className="text-lg justify-start" onClick={() => { handleLogout(); setMobileMenuOpen(false); }}>Logout</Button>
                     </>
-                   ) : null}
+                  ) : (
+                    <>
+                        <Button asChild variant="ghost" className="text-lg justify-start" onClick={() => setMobileMenuOpen(false)}><Link href="/login">Login</Link></Button>
+                        <Button asChild className="text-lg justify-start" onClick={() => setMobileMenuOpen(false)}><Link href="/register">Register</Link></Button>
+                    </>
+                  )}
                 </nav>
               </div>
             </SheetContent>
