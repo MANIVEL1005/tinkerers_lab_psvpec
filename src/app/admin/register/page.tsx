@@ -35,38 +35,11 @@ export default function AdminRegisterPage() {
   const onSubmit = async (data: RegisterFormValue) => {
     setIsLoading(true);
 
-    const allowedEmails = ['abinamani123@gmail.com', 'tl@psvpec.in'];
-    const adminSecretKey = process.env.NEXT_PUBLIC_ADMIN_SECRET_KEY || 'PSVPEC@2025';
-
-    if (!allowedEmails.includes(data.email)) {
-      toast({
-        title: 'Unauthorized Email',
-        description: 'This email is not authorized for admin registration.',
-        variant: 'destructive',
-      });
-      setIsLoading(false);
-      return;
-    }
-
-    if (data.secretKey !== adminSecretKey) {
-      toast({
-        title: 'Invalid Admin Key',
-        description: 'The provided secret key is incorrect.',
-        variant: 'destructive',
-      });
-      setIsLoading(false);
-      return;
-    }
-
     try {
       const response = await fetch('/api/create-admin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: data.name,
-          email: data.email,
-          password: data.password
-        }),
+        body: JSON.stringify(data),
       });
 
       const result = await response.json();
