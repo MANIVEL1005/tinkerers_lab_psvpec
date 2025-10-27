@@ -1,8 +1,14 @@
+import 'dotenv/config';
+
+if (!process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID) {
+    throw new Error('NEXT_PUBLIC_FIREBASE_PROJECT_ID is not set');
+}
+
 export const firebaseConfig = {
-  "projectId": "studio-9111926019-d35bb",
-  "appId": "1:701177191941:web:f1fdd67ab7c131c88a066c",
-  "apiKey": "AIzaSyD1m1EP0CcB3BeK7vgPmRn-L1FVlNLfgcM",
-  "authDomain": "studio-9111926019-d35bb.firebaseapp.com",
-  "measurementId": "",
-  "messagingSenderId": "701177191941"
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
 };
