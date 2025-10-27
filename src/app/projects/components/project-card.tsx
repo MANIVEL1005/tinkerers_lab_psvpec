@@ -20,6 +20,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
               alt={project.title}
               fill
               className="object-cover"
+              data-ai-hint={project.imageHint}
             />
           </div>
         </CardHeader>
@@ -44,3 +45,5 @@ export function ProjectCard({ project }: ProjectCardProps) {
     </Link>
   );
 }
+
+    

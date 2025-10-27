@@ -8,18 +8,26 @@ import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from 'firebase/firestore';
 import type { ShowcaseProject } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
+import { newShowcaseProjects } from "@/lib/new-project-data";
 
 export default function ProjectDetailsPage({ params }: { params: { id: string } }) {
   const firestore = useFirestore();
   
+  const projectFromStatic = newShowcaseProjects.find(p => p.id === params.id);
+
   const projectDocRef = useMemoFirebase(() => {
-      if (!firestore || !params.id) return null;
+      if (!firestore || !params.id || projectFromStatic) return null;
       return doc(firestore, 'showcaseProjects', params.id);
-  }, [firestore, params.id]);
+  }, [firestore, params.id, projectFromStatic]);
 
-  const { data: project, isLoading } = useDoc<ShowcaseProject>(projectDocRef);
+  const { data: projectFromDB, isLoading } = useDoc<ShowcaseProject>(projectDocRef);
 
-  if (isLoading) {
+  const project = projectFromStatic || projectFromDB;
+  
+  const isPageLoading = !projectFromStatic && isLoading;
+
+
+  if (isPageLoading) {
     return (
         <div className="container mx-auto px-4 py-12">
             <div className="max-w-4xl mx-auto">
@@ -72,6 +80,7 @@ export default function ProjectDetailsPage({ params }: { params: { id: string } 
             alt={project.title}
             fill
             className="object-cover"
+            data-ai-hint={project.imageHint}
           />
         </div>
 
@@ -97,5 +106,7 @@ export default function ProjectDetailsPage({ params }: { params: { id: string } 
     </div>
   );
 }
+
+    
 
     

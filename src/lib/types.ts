@@ -6,6 +6,7 @@ export type ShowcaseProject = {
   description: string;
   longDescription: string;
   imageUrl: string;
+  imageHint: string;
   technologies: string[];
   author: {
     name: string;
@@ -80,5 +81,7 @@ export type UserProfile = {
     phoneNumber?: string;
     registrationNumber?: string;
 }
+
+    
 
     

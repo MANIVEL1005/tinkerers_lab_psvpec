@@ -93,55 +93,55 @@
     {
       "id": "safe-step-wearables",
       "description": "A hardware prototype for fall detection on a breadboard.",
-      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/studio-9111926019-d35bb.appspot.com/o/placeholders%2Fsafe-step.jpg?alt=media&token=c8a7b5e5-3b91-45d6-8433-478f7318c47f",
+      "imageUrl": "https://images.unsplash.com/photo-1729102126528-c5faced7829a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHx3ZWFyYWJsZSUyMHNlbnNvcnxlbnwwfHx8fDE3NjE1OTQ0NDB8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "wearable sensor"
     },
     {
       "id": "smart-pillows",
       "description": "A wired prototype of a smart pillow with a fan and breadboard.",
-      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/studio-9111926019-d35bb.appspot.com/o/placeholders%2Fsmart-pillow.jpg?alt=media&token=5493b8c6-a6d1-410a-8c90-1c9f49e49a88",
+      "imageUrl": "https://images.unsplash.com/photo-1654801837473-302a16e1b96d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxzbWFydCUyMHBpbGxvd3xlbnwwfHx8fDE3NjE1OTQ0NDB8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "smart pillow"
     },
     {
       "id": "ocean-guardian",
       "description": "Top-down view of the electronic components for a water-cleaning robot.",
-      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/studio-9111926019-d35bb.appspot.com/o/placeholders%2Focean-guardian.jpg?alt=media&token=86e24686-2a67-422a-89a1-432d56a237f8",
+      "imageUrl": "https://images.unsplash.com/photo-1593259996644-cd5f39d5e536?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxhcXVhdGljJTIwZHJvbmV8ZW58MHx8fHwxNzYxNTk0NDQwfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "aquatic drone"
     },
     {
       "id": "auto-speed-controller",
       "description": "A physical prototype of an RF-based auto speed controller for vehicles.",
-      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/studio-9111926019-d35bb.appspot.com/o/placeholders%2Fspeed-controller.jpg?alt=media&token=8f810c9c-5e4a-4d2b-9273-07b99a6b6c2c",
+      "imageUrl": "https://images.unsplash.com/photo-1650699060603-5636741760d6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHx2ZWhpY2xlJTIwdGVjaG5vbG9neXxlbnwwfHx8fDE3NjE1OTQ0NDB8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "vehicle technology"
     },
     {
       "id": "ecotherm",
       "description": "A demonstration of the EcoTherm prototype charging a smartphone from waste heat.",
-      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/studio-9111926019-d35bb.appspot.com/o/placeholders%2Fecotherm.jpg?alt=media&token=1d743a69-6518-498c-945f-3317c91e1d0f",
+      "imageUrl": "https://images.unsplash.com/photo-1572355420535-ada846434129?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZW5lcmd5JTIwaGFydmVzdGluZ3xlbnwwfHx8fDE3NjE1OTQ0NDB8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "energy harvesting"
     },
     {
       "id": "iv-drips-monitor",
       "description": "A hardware setup for monitoring IV drip levels with a sensor.",
-      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/studio-9111926019-d35bb.appspot.com/o/placeholders%2Fiv-monitor.jpg?alt=media&token=5a7a7b8e-9a7c-473d-80f0-82d2c1c6e1e8",
+      "imageUrl": "https://images.unsplash.com/photo-1578496480240-32d3e0c04525?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxtZWRpY2FsJTIwZGV2aWNlfGVufDB8fHx8MTc2MTU5NDQ0MHww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "medical device"
     },
     {
       "id": "freestyle-keyboard",
       "description": "A breadboard prototype of a customizable keyboard.",
-      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/studio-9111926019-d35bb.appspot.com/o/placeholders%2Ffreestyle-keyboard.jpg?alt=media&token=4044a675-9922-4467-9150-13e54b68e986",
+      "imageUrl": "https://images.unsplash.com/photo-1660680380969-d9727d4544f2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxjdXN0b20lMjBrZXlib2FyZHxlbnwwfHx8fDE3NjE1OTQ0NDB8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "custom keyboard"
     },
     {
       "id": "smart-street-light",
       "description": "An Arduino-based prototype of a smart street light on a breadboard.",
-      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/studio-9111926019-d35bb.appspot.com/o/placeholders%2Fsmart-light.jpg?alt=media&token=3b8a3e74-0f2c-4712-a1b4-74d32a4e2197",
+      "imageUrl": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxzbWFydCUyMGNpdHl8ZW58MHx8fHwxNzYxNTU3MzUzfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "smart city"
     },
     {
       "id": "anti-theft-vehicle",
       "description": "A hardware prototype of an anti-theft system for vehicles on a breadboard.",
-      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/studio-9111926019-d35bb.appspot.com/o/placeholders%2Fanti-theft.jpg?alt=media&token=6a9f4d1e-8e5c-4d3a-8b8e-5b12361b17a1",
+      "imageUrl": "https://images.unsplash.com/photo-1583297200042-fcb5ed62d0e6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHx2ZWhpY2xlJTIwc2VjdXJpdHl8ZW58MHx8fHwxNzYxNTk0NDQwfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "vehicle security"
     },
     {
