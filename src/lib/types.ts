@@ -26,7 +26,7 @@ export type ShowcaseWorkshop = {
   id: string;
   title: string;
   description: string;
-  category: 'Fabrication' | 'Electronics' | 'Software';
+  category: 'Fabrication' | 'Electronics' | 'Software' | 'Creative';
   instructor: string;
 };
 
@@ -81,7 +81,3 @@ export type UserProfile = {
     phoneNumber?: string;
     registrationNumber?: string;
 }
-
-    
-
-    

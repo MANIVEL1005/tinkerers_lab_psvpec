@@ -79,7 +79,7 @@
       "properties": {
         "title": { "type": "string" },
         "description": { "type": "string" },
-        "category": { "type": "string", "enum": ["Fabrication", "Electronics", "Software"] },
+        "category": { "type": "string", "enum": ["Fabrication", "Electronics", "Software", "Creative"] },
         "instructor": { "type": "string" }
       },
       "required": ["title", "description", "category", "instructor"]
@@ -145,6 +145,20 @@
           "description": "Dive into modern web development with React and Next.js. Learn how to build fast, scalable web applications.",
           "category": "Software",
           "instructor": "Dr.T.Surulivel rajan"
+        },
+        {
+          "id": "workshop-4",
+          "title": "Advanced IoT with ESP32",
+          "description": "Take your IoT skills to the next level. This workshop covers advanced topics like BLE, Wi-Fi mesh networking, and deep sleep modes with the ESP32.",
+          "category": "Electronics",
+          "instructor": "Dr.X.Mercilin Raajini M.E.,Ph.D."
+        },
+        {
+          "id": "workshop-5",
+          "title": "Digital Content Creation: Design & Video Editing",
+          "description": "Learn the fundamentals of graphic design using Canva and get an introduction to video editing. Perfect for creating stunning project presentations and social media content.",
+          "category": "Creative",
+          "instructor": "Mr.G.Ramadoss"
         }
       ]
     },

@@ -10,7 +10,7 @@ import type { ShowcaseWorkshop } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 
 
-const categories = ["All", "Fabrication", "Electronics", "Software"];
+const categories = ["All", "Fabrication", "Electronics", "Software", "Creative"];
 
 export default function WorkshopsPage() {
     const firestore = useFirestore();
@@ -45,7 +45,7 @@ export default function WorkshopsPage() {
         {isLoading ? (
             <div>
                 <div className="flex justify-center mb-8">
-                    <Skeleton className="h-10 w-96" />
+                    <Skeleton className="h-10 w-[500px]" />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {[...Array(3)].map((_, i) => (
@@ -57,7 +57,7 @@ export default function WorkshopsPage() {
             </div>
         ) : (
             <Tabs defaultValue="All" className="w-full">
-                <TabsList className="grid w-full max-w-md mx-auto grid-cols-4 mb-8">
+                <TabsList className="grid w-full max-w-lg mx-auto grid-cols-5 mb-8">
                 {categories.map((category) => (
                     <TabsTrigger key={category} value={category}>{category}</TabsTrigger>
                 ))}
@@ -90,5 +90,3 @@ export default function WorkshopsPage() {
     </div>
   );
 }
-
-    
