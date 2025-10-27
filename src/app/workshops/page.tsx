@@ -1,26 +1,18 @@
-
 'use client';
 
 import { useMemo } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { WorkshopCard } from "./components/workshop-card";
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection } from 'firebase/firestore';
 import type { ShowcaseWorkshop } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
+import workshopData from '@/../docs/backend.json';
 
 
 const categories = ["All", "Fabrication", "Electronics", "Software", "Creative"];
 
 export default function WorkshopsPage() {
-    const firestore = useFirestore();
-
-    const workshopsQuery = useMemoFirebase(() => {
-        if (!firestore) return null;
-        return collection(firestore, 'showcaseWorkshops');
-    }, [firestore]);
-
-    const { data: workshops, isLoading } = useCollection<ShowcaseWorkshop>(workshopsQuery);
+    const workshops = workshopData.firestore['/showcaseWorkshops/{workshopId}'].data as ShowcaseWorkshop[];
+    const isLoading = false; // Data is now loaded statically
 
     const workshopsByCategory = useMemo(() => {
         if (!workshops) return {};
