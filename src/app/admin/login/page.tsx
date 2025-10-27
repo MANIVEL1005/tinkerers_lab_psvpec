@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -112,6 +111,11 @@ export default function AdminLoginPage() {
             No admin account?{' '}
             <Link href="/admin/register" className="underline">
               Register here
+            </Link>
+          </div>
+           <div className="mt-2 text-center text-sm">
+            <Link href="/login" className="text-muted-foreground hover:underline">
+              User Login
             </Link>
           </div>
         </CardContent>

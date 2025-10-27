@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useAuthGuard } from '@/hooks/useAuthGuard';
@@ -7,7 +6,7 @@ import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 export default function AdminPage() {
-  const { user, isUserLoading, isAdmin, isCheckingAdmin } = useAuthGuard({ requireAdmin: true });
+  const { user, isUserLoading, isAdmin, isCheckingAdmin } = useAuthGuard({ requireAdmin: true, redirectUnauthenticated: '/admin/login' });
   const router = useRouter();
 
   if (isUserLoading || isCheckingAdmin) {
@@ -19,7 +18,8 @@ export default function AdminPage() {
   }
 
   if (!user) {
-    router.push('/login');
+    // This case should be handled by the guard, but as a fallback.
+    router.push('/admin/login');
     return null;
   }
   

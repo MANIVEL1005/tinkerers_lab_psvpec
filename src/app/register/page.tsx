@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -7,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAuth, useFirestore, errorEmitter, FirestorePermissionError } from '@/firebase';
-import { createUserWithEmailAndPassword, sendEmailVerification, updateProfile } from 'firebase/auth';
+import { createUserWithEmailAndPassword, sendEmailVerification, updateProfile, signOut } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -75,6 +74,7 @@ export default function RegisterPage() {
             college: data.college,
             registrationNumber: data.registrationNumber,
             phoneNumber: data.phoneNumber,
+            department: 'Not specified', // Add a default department
             isVerified: false,
             role: 'user',
         };
@@ -90,7 +90,7 @@ export default function RegisterPage() {
         });
         
         // Sign out the user until they verify their email
-        await auth.signOut();
+        await signOut(auth);
         
         router.push('/login');
 
