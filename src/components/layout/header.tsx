@@ -160,16 +160,7 @@ const Header = () => {
               </Button>
               <Button variant="ghost" onClick={handleLogout}>Logout</Button>
             </>
-           ) : (
-            <>
-              <Button asChild variant="ghost" className={cn(pathname === "/login" ? "text-primary font-semibold" : "")}>
-                <Link href="/login">Login</Link>
-              </Button>
-              <Button asChild className={cn(pathname === "/register" ? "bg-primary/80" : "")}>
-                <Link href="/register">Register</Link>
-              </Button>
-            </>
-          )}
+           ) : null }
         </nav>
         <div className="flex flex-shrink-0 items-center justify-end">
             <Link href="https://psvpec.in/" target="_blank" rel="noopener noreferrer" className="block transition-transform hover:scale-110">
@@ -211,16 +202,7 @@ const Header = () => {
                       </Button>
                       <Button variant="ghost" className="text-lg justify-start" onClick={() => { handleLogout(); setMobileMenuOpen(false); }}>Logout</Button>
                     </>
-                   ) : (
-                    <>
-                      <Button asChild variant="ghost" className="text-lg justify-start" onClick={() => setMobileMenuOpen(false)}>
-                        <Link href="/login">Login</Link>
-                      </Button>
-                      <Button asChild className="text-lg justify-start" onClick={() => setMobileMenuOpen(false)}>
-                        <Link href="/register">Register</Link>
-                      </Button>
-                    </>
-                   )}
+                   ) : null}
                 </nav>
               </div>
             </SheetContent>
