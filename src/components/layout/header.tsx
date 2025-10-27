@@ -79,6 +79,7 @@ const Header = () => {
           const centerY = rect.top + rect.height / 2;
           const distX = mousePos.current.x - centerX;
           const distY = mousePos.current.y - centerY;
+          const dist = Math.hypot(distX, distY);
           
           const maxDist = 150;
           const intensity = Math.max(0, 1 - dist / maxDist);
