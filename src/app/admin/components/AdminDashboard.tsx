@@ -27,11 +27,34 @@ export function AdminDashboard() {
   const isAdmin = userProfile?.role === 'admin';
   const isCheckingAdmin = isUserLoading || (user && isProfileLoading);
 
-  // Firestore Queries
-  const usersQuery = useMemoFirebase(() => isAdmin && firestore ? collection(firestore, 'users') : null, [isAdmin, firestore]);
-  const projectsQuery = useMemoFirebase(() => isAdmin && firestore ? collection(firestore, 'projects') : null, [isAdmin, firestore]);
-  const labRequestsQuery = useMemoFirebase(() => isAdmin && firestore ? collection(firestore, 'labAccessRequests') : null, [isAdmin, firestore]);
-  const tasksQuery = useMemoFirebase(() => isAdmin && firestore ? collection(firestore, 'tasks') : null, [isAdmin, firestore]);
+  // Firestore Queries - these will only run once isAdmin is true
+  const usersQuery = useMemo(() => {
+    if (isAdmin && firestore) {
+      return collection(firestore, 'users');
+    }
+    return null;
+  }, [isAdmin, firestore]);
+
+  const projectsQuery = useMemo(() => {
+    if (isAdmin && firestore) {
+      return collection(firestore, 'projects');
+    }
+    return null;
+  }, [isAdmin, firestore]);
+
+  const labRequestsQuery = useMemo(() => {
+    if (isAdmin && firestore) {
+      return collection(firestore, 'labAccessRequests');
+    }
+    return null;
+  }, [isAdmin, firestore]);
+  
+  const tasksQuery = useMemo(() => {
+    if (isAdmin && firestore) {
+      return collection(firestore, 'tasks');
+    }
+    return null;
+  }, [isAdmin, firestore]);
 
   const { data: usersData, isLoading: usersLoading } = useCollection(usersQuery);
   const { data: projectsData, isLoading: projectsLoading } = useCollection(projectsQuery);
