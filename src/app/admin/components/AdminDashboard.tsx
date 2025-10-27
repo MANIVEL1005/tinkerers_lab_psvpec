@@ -7,7 +7,7 @@ import { ProjectRequests } from './ProjectRequests';
 import { LabRequests } from './LabRequests';
 import { AssignTask } from './AssignTask';
 import { TaskList } from './TaskList';
-import { useFirestore, useCollection } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, Timestamp } from 'firebase/firestore';
 import { useMemo } from 'react';
 import { subDays } from 'date-fns';
@@ -20,18 +20,15 @@ export function AdminDashboard() {
   const { isCheckingAdmin } = useAuthGuard({ requireAdmin: true });
   const firestore = useFirestore();
 
-  const { data: usersData, isLoading: usersLoading } = useCollection<UserProfile>(
-    firestore ? collection(firestore, 'users') : null
-  );
-  const { data: projectsData, isLoading: projectsLoading } = useCollection<Project>(
-    firestore ? collection(firestore, 'projects') : null
-  );
-  const { data: labRequestsData, isLoading: labRequestsLoading } = useCollection<LabAccessRequest>(
-    firestore ? collection(firestore, 'labAccessRequests') : null
-  );
-  const { data: tasksData, isLoading: tasksLoading } = useCollection<Task>(
-    firestore ? collection(firestore, 'tasks') : null
-  );
+  const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
+  const projectsCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'projects') : null, [firestore]);
+  const labRequestsCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'labAccessRequests') : null, [firestore]);
+  const tasksCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'tasks') : null, [firestore]);
+
+  const { data: usersData, isLoading: usersLoading } = useCollection<UserProfile>(usersCollectionRef);
+  const { data: projectsData, isLoading: projectsLoading } = useCollection<Project>(projectsCollectionRef);
+  const { data: labRequestsData, isLoading: labRequestsLoading } = useCollection<LabAccessRequest>(labRequestsCollectionRef);
+  const { data: tasksData, isLoading: tasksLoading } = useCollection<Task>(tasksCollectionRef);
 
   const users = usersData ?? [];
   const projects = projectsData ?? [];
