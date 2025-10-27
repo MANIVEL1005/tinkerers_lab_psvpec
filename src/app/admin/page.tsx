@@ -28,8 +28,8 @@ export default function AdminPage() {
   
   const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userDocRef);
 
-  // State to track if the initial auth check is complete
   const [authChecked, setAuthChecked] = useState(false);
+  const [isAllowed, setIsAllowed] = useState(false);
 
   useEffect(() => {
     // Wait until Firebase auth state is resolved
@@ -39,6 +39,7 @@ export default function AdminPage() {
 
     // If no user is logged in, redirect to the admin login page
     if (!user) {
+      setAuthChecked(true);
       router.push('/admin/login?from=/admin');
       return;
     }
@@ -48,8 +49,11 @@ export default function AdminPage() {
         return;
     }
 
-    // After profile is loaded, check the role
-    if (userProfile?.role !== 'admin') {
+    // After auth and profile are loaded, perform the checks
+    setAuthChecked(true);
+    if (userProfile?.role === 'admin') {
+      setIsAllowed(true);
+    } else {
       // If the user is not an admin, show an error and redirect
       toast({
         title: 'Access Denied',
@@ -57,15 +61,12 @@ export default function AdminPage() {
         variant: 'destructive',
       });
       router.push('/dashboard'); // Redirect non-admins to their own dashboard
-    } else {
-      // If user is an admin, grant access
-      setAuthChecked(true);
     }
     
   }, [user, isUserLoading, userProfile, isProfileLoading, router, toast]);
 
   // Show a loading indicator while checking authentication and profile
-  if (!authChecked || isUserLoading || isProfileLoading) {
+  if (!authChecked) {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
@@ -75,7 +76,7 @@ export default function AdminPage() {
   }
 
   // If the user is a confirmed admin, render the dashboard
-  if (userProfile?.role === 'admin') {
+  if (isAllowed) {
     return (
       <div className="container mx-auto px-4 py-12">
         <Suspense fallback={
@@ -90,7 +91,7 @@ export default function AdminPage() {
     );
   }
 
-  // Fallback for non-admins, shown briefly before redirect
+  // Fallback for non-admins or while redirecting
   return (
     <div className="flex h-screen items-center justify-center">
       <p className="text-muted-foreground">Access Denied. Redirecting...</p>
