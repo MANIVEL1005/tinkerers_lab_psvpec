@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo } from "react";
@@ -9,6 +8,7 @@ import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection } from 'firebase/firestore';
 import type { ShowcaseProject } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
+import { newShowcaseProjects } from "@/lib/new-project-data";
 
 export default function ProjectsPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -20,25 +20,28 @@ export default function ProjectsPage() {
     return collection(firestore, 'showcaseProjects');
   }, [firestore]);
 
-  const { data: projects, isLoading } = useCollection<ShowcaseProject>(projectsQuery);
+  const { data: firestoreProjects, isLoading } = useCollection<ShowcaseProject>(projectsQuery);
+
+  const combinedProjects = useMemo(() => {
+    const existingProjects = firestoreProjects || [];
+    return [...newShowcaseProjects, ...existingProjects];
+  }, [firestoreProjects]);
 
   const allTechnologies = useMemo(() => {
-    if (!projects) return [];
     const techSet = new Set<string>();
-    projects.forEach((p) => p.technologies.forEach((t) => techSet.add(t)));
+    combinedProjects.forEach((p) => p.technologies.forEach((t) => techSet.add(t)));
     return Array.from(techSet).sort();
-  }, [projects]);
+  }, [combinedProjects]);
 
   const filteredProjects = useMemo(() => {
-    if (!projects) return [];
-    return projects.filter((project) => {
+    return combinedProjects.filter((project) => {
       const searchMatch =
         project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         project.description.toLowerCase().includes(searchQuery.toLowerCase());
       const techMatch = techFilter ? project.technologies.includes(techFilter) : true;
       return searchMatch && techMatch;
     });
-  }, [projects, searchQuery, techFilter]);
+  }, [combinedProjects, searchQuery, techFilter]);
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -57,7 +60,7 @@ export default function ProjectsPage() {
 
       {isLoading && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[...Array(6)].map((_, i) => (
+            {[...Array(9)].map((_, i) => (
                 <div key={i} className="space-y-4">
                     <Skeleton className="h-56 w-full" />
                     <Skeleton className="h-6 w-3/4" />
@@ -100,5 +103,3 @@ export default function ProjectsPage() {
     </div>
   );
 }
-
-    
