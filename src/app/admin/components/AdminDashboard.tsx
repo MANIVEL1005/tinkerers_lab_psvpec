@@ -11,8 +11,6 @@ import { collection, query, where, Timestamp, doc } from 'firebase/firestore';
 import { useMemo, useState, useEffect } from 'react';
 import { subDays } from 'date-fns';
 import { Separator } from '@/components/ui/separator';
-import { ShowcaseProjectManager } from './ShowcaseProjectManager';
-import { ShowcaseWorkshopManager } from './ShowcaseWorkshopManager';
 import type { UserProfile } from '@/lib/types';
 
 export function AdminDashboard() {
@@ -144,23 +142,6 @@ export function AdminDashboard() {
             <TaskList title="Assigned Tasks" description="These tasks are currently in progress." tasks={isLoading ? [] : pendingTasks} users={users} />
             <TaskList title="Completed Tasks (Last 3 Days)" description="Tasks completed recently." tasks={isLoading ? [] : completedTasks} users={users} />
           </div>
-        </div>
-      </div>
-      
-      <Separator />
-
-      <div className="space-y-8">
-        <div className="space-y-2">
-          <h2 className="text-2xl font-bold flex items-center gap-2"><Presentation /> Website Content Management</h2>
-          <p className="text-muted-foreground">Manage the public-facing projects and workshops on the website.</p>
-        </div>
-
-        <div className="grid gap-8 lg:grid-cols-1">
-          <ShowcaseProjectManager />
-        </div>
-
-        <div className="grid gap-8 lg:grid-cols-1">
-          <ShowcaseWorkshopManager />
         </div>
       </div>
     </div>
