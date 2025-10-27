@@ -125,9 +125,6 @@ const seedDatabase = async () => {
 
   if (newProjects.length === 0) {
     console.log('All projects from the seed file already exist in the database.');
-    // In a script context, you might want to exit if there's nothing to do.
-    // In a long-running server, you'd just return.
-    if (typeof process !== 'undefined') process.exit(0);
     return;
   }
 
@@ -148,15 +145,8 @@ const seedDatabase = async () => {
 
 
   console.log('Database seeding finished.');
-  // The script will hang if we don't exit explicitly
-  if (typeof process !== 'undefined') {
-    process.exit(0);
-  }
 };
 
 seedDatabase().catch(e => {
   console.error('An unexpected error occurred during seeding:', e);
-   if (typeof process !== 'undefined') {
-    process.exit(1);
-  }
 });
