@@ -1,14 +1,14 @@
 'use client';
 
-import { FileText, FlaskConical, Users, ThumbsUp, CheckCircle, XCircle, ListTodo, Presentation, Bot, UserCheck, UserX } from 'lucide-react';
+import { FileText, FlaskConical, Users, CheckCircle, XCircle, ListTodo, Bot, UserCheck } from 'lucide-react';
 import { StatCard } from './StatCard';
 import { ProjectRequests } from './ProjectRequests';
 import { LabRequests } from './LabRequests';
 import { AssignTask } from './AssignTask';
 import { TaskList } from './TaskList';
 import { useFirestore, useCollection, useDoc, useMemoFirebase, useUser } from '@/firebase';
-import { collection, query, where, Timestamp, doc } from 'firebase/firestore';
-import { useMemo, useState, useEffect } from 'react';
+import { collection, Timestamp, doc } from 'firebase/firestore';
+import { useMemo } from 'react';
 import { subDays } from 'date-fns';
 import { Separator } from '@/components/ui/separator';
 import type { UserProfile } from '@/lib/types';
