@@ -13,14 +13,15 @@ const adminRegisterSchema = z.object({
 });
 
 // Initialize Firebase Admin SDK
-try {
-    if (!admin.apps.length) {
-        admin.initializeApp({
-            credential: admin.credential.cert(serviceAccount),
-        });
-    }
-} catch (error: any) {
+// This is the correct way to initialize in a serverless environment.
+if (!admin.apps.length) {
+  try {
+    admin.initializeApp({
+      credential: admin.credential.cert(serviceAccount as admin.ServiceAccount),
+    });
+  } catch (error: any) {
     console.error('Firebase Admin Initialization Error:', error.message);
+  }
 }
 
 
