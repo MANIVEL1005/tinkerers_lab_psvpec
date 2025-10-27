@@ -6,7 +6,7 @@ export const newShowcaseProjects: ShowcaseProject[] = [
     title: 'SAFE STEP WEARABLES',
     description: 'A fall detection device using an ESP32 and MPU6050 tracks movement to detect falls and sends real-time alerts via the Blynk IoT platform.',
     longDescription: 'To design and implement a smart wearable system that detects falls in elderly individuals using motion sensors and sends immediate alerts to caregivers via mobile notifications. It can be worn on the waist, belt, or as a pendant.',
-    imageUrl: 'https://picsum.photos/seed/safestep/600/400',
+    imageUrl: 'https://m.media-amazon.com/images/I/610g20Jmm3L._AC_SL1500_.jpg',
     imageHint: 'wearable sensor',
     technologies: ['ESP32', 'MPU6050', 'Blynk IoT', 'Wearable Tech'],
     author: {
@@ -19,7 +19,7 @@ export const newShowcaseProjects: ShowcaseProject[] = [
     title: 'SMART PILLOWS',
     description: 'A smart pillow using a Peltier module and ESP32 automatically heats or cools based on sensed temperature, with a real-time temperature display.',
     longDescription: 'A smart pillow using a TEC1-12706 Peltier module and ESP32 adjusts its temperature (cooling/heating) based on user preference or body/ambient temperature. It features relay-controlled polarity, MOSFET power management, DC fan cooling, and is battery-powered and compact.',
-    imageUrl: 'https://picsum.photos/seed/smartpillow/600/400',
+    imageUrl: 'https://tse1.mm.bing.net/th/id/OIP.T3dh5GJfe_z-p8k6jhic0AHaHa?pid=Api&P=0&h=180',
     imageHint: 'smart pillow',
     technologies: ['ESP32', 'Peltier Module', 'MOSFET', 'IoT'],
     author: {
@@ -32,7 +32,7 @@ export const newShowcaseProjects: ShowcaseProject[] = [
     title: 'OCEAN GUARDIAN',
     description: 'An autonomous floating robot that collects surface waste using a conveyor or skimmer and monitors water quality in real-time.',
     longDescription: 'To design and deploy an autonomous, robotic system that detects and collects waste like plastic from water bodies, while continuously monitoring water quality parameters to help restore aquatic ecosystems.',
-    imageUrl: 'https://picsum.photos/seed/oceanrobot/600/400',
+    imageUrl: 'https://cdn.shopify.com/s/files/1/0284/8430/4956/products/OceanGuardian_Boat01_2000x.jpg?v=1601526970',
     imageHint: 'aquatic drone',
     technologies: ['Robotics', 'Water Quality Sensors', 'IoT', 'Automation'],
     author: {
@@ -45,7 +45,7 @@ export const newShowcaseProjects: ShowcaseProject[] = [
     title: 'AUTO SPEED CONTROLLER BASED ON RF',
     description: 'An onboard system that automatically adjusts the vehicle\'s speed to match limits received from roadside RF transmitters.',
     longDescription: 'To develop an automated, real-time speed control system that wirelessly communicates speed limits from roadside infrastructure to vehicles, enabling automatic speed adjustment and enhancing road safety.',
-    imageUrl: 'https://picsum.photos/seed/vehicletech/600/400',
+    imageUrl: 'https://chrisclaxton.me.uk/user/pages/02.blog/06.arduino-based-rf-controller-for-diy-home-automation/rf-controller-hardware.jpg',
     imageHint: 'vehicle technology',
     technologies: ['RF Communication', 'Vehicle Control', 'Embedded Systems'],
     author: {
@@ -58,7 +58,7 @@ export const newShowcaseProjects: ShowcaseProject[] = [
     title: 'ECOTHERM',
     description: 'A portable system that uses thermoelectric generator (TEG) modules to convert waste heat from various sources into usable electricity.',
     longDescription: 'A system using thermoelectric generator (TEG) modules to convert waste heat from sources like stoves, compressors, and exhausts into useful electricity, reducing energy loss and environmental impact.',
-    imageUrl: 'https://picsum.photos/seed/energyharvest/600/400',
+    imageUrl: 'https://ecotherm.com/wp-content/uploads/2022/03/1640692818954-1024x576.jpeg',
     imageHint: 'energy harvesting',
     technologies: ['Thermoelectric Generator', 'Energy Harvesting', 'DC-DC Boost Converter'],
     author: {
@@ -71,7 +71,7 @@ export const newShowcaseProjects: ShowcaseProject[] = [
     title: 'IV DRIPS MONITOR',
     description: 'A real-time IV monitoring system that uses a non-contact sensor to detect low fluid levels and alerts hospital staff.',
     longDescription: 'To create a real-time IV monitoring system that automates the process and alerts hospital staff when fluid levels are low. This helps nurses manage multiple patients efficiently and ensures timely refilling of IV drips.',
-    imageUrl: 'https://picsum.photos/seed/medicaldevice/600/400',
+    imageUrl: 'https://transcell.com/wp-content/uploads/IV-Drip.png',
     imageHint: 'medical device',
     technologies: ['Arduino', 'Non-contact Sensor', 'Medical Devices', 'IoT'],
     author: {
@@ -84,7 +84,7 @@ export const newShowcaseProjects: ShowcaseProject[] = [
     title: 'FREE STYLE KEYBOARD',
     description: 'A modular, customizable keyboard with key remapping, touch controls, LED backlighting, and multi-platform connectivity.',
     longDescription: 'To develop a customizable, smart keyboard with programmable keys, an ergonomic design, and interactive features to enhance typing, gaming, and accessibility. It features key remapping, ergonomic design, and more.',
-    imageUrl: 'https://picsum.photos/seed/customkeyboard/600/400',
+    imageUrl: 'https://kinesis-ergo.com/wp-content/uploads/kb600-angled-l-2007x1024-1400x1049.jpg',
     imageHint: 'custom keyboard',
     technologies: ['Custom Keyboard', 'Ergonomic Design', 'LED Backlighting', 'Microcontroller'],
     author: {
@@ -97,7 +97,7 @@ export const newShowcaseProjects: ShowcaseProject[] = [
     title: 'SMART STREET LIGHT',
     description: 'An energy-efficient smart street light system that turns ON/OFF based on environmental light and motion detection using LDR and PIR sensors.',
     longDescription: 'To design and implement an energy-efficient smart street lighting system that automatically turns ON/OFF based on environmental light levels and motion detection, conserving electricity and increasing safety. It turns lights ON at night only when movement is detected.',
-    imageUrl: 'https://picsum.photos/seed/smartcity/600/400',
+    imageUrl: 'https://tvilight.com/wp-content/uploads/2022/08/What-is-a-Smart-Street-Light.jpg',
     imageHint: 'smart city',
     technologies: ['Arduino', 'LDR Sensor', 'PIR Sensor', 'Smart City'],
     author: {
@@ -110,7 +110,7 @@ export const newShowcaseProjects: ShowcaseProject[] = [
     title: 'ANTI THEFT VEHICLE',
     description: 'Named VEHIGUARD, this IoT-based vehicle safety system for bikes features GPS tracking, tilt detection, and real-time alerts.',
     longDescription: 'To design an integrated vehicle monitoring and emergency response system for two-wheelers that enhances real-time safety, location tracking, and emergency alerts using GPS, tilt, and ERD sensors. It has a mobile/web interface for monitoring.',
-    imageUrl: 'https://picsum.photos/seed/vehiclesecurity/600/400',
+    imageUrl: 'https://www.just-auto.com/wp-content/uploads/sites/30/2022/12/IoT_Vehicle-anti-theft-systems-9dc9dfbc16824a28219d048d32046ce5.jpg',
     imageHint: 'vehicle security',
     technologies: ['GPS', 'IoT', 'Vehicle Security', 'Mobile App'],
     author: {
@@ -119,5 +119,3 @@ export const newShowcaseProjects: ShowcaseProject[] = [
     },
   },
 ];
-
-    
