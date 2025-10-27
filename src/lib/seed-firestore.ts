@@ -1,12 +1,14 @@
 
-import { initializeApp } from 'firebase/app';
+import { initializeApp, getApps } from 'firebase/app';
 import { getFirestore, collection, addDoc, getDocs, query } from 'firebase/firestore';
 import { firebaseConfig } from '../firebase/config';
 import { PlaceHolderImages } from './placeholder-images';
 
 // Initialize Firebase
-const firebaseApp = initializeApp(firebaseConfig);
-const db = getFirestore(firebaseApp);
+if (!getApps().length) {
+    initializeApp(firebaseConfig);
+}
+const db = getFirestore();
 
 const projects = [
   {
@@ -117,48 +119,44 @@ const seedDatabase = async () => {
   // Check if projects already exist to avoid duplicates
   const q = query(projectsCollection);
   const querySnapshot = await getDocs(q);
-  if (!querySnapshot.empty) {
-      console.log('Database already contains projects. Aborting seed.');
-      // Compare existing projects with new projects
-      const existingTitles = new Set(querySnapshot.docs.map(doc => doc.data().title));
-      const newProjects = projects.filter(p => !existingTitles.has(p.title));
 
-      if (newProjects.length === 0) {
-        console.log('All projects from the seed file already exist in the database.');
-        return;
+  const existingTitles = new Set(querySnapshot.docs.map(doc => doc.data().title));
+  const newProjects = projects.filter(p => !existingTitles.has(p.title));
+
+  if (newProjects.length === 0) {
+    console.log('All projects from the seed file already exist in the database.');
+    // In a script context, you might want to exit if there's nothing to do.
+    // In a long-running server, you'd just return.
+    if (typeof process !== 'undefined') process.exit(0);
+    return;
+  }
+
+  console.log(`Adding ${newProjects.length} new projects to the database.`);
+  for (const project of newProjects) {
+    try {
+      if (!project.imageUrl) {
+        console.warn(`  -> Skipping project "${project.title}" due to missing image URL.`);
+        continue;
       }
-
-      console.log(`Adding ${newProjects.length} new projects to the database.`);
-      for (const project of newProjects) {
-        try {
-          // @ts-ignore
-          const docRef = await addDoc(projectsCollection, project);
-          console.log(`  -> Added project "${project.title}" with ID: ${docRef.id}`);
-        } catch (e) {
-          console.error(`  -> Error adding project "${project.title}": `, e);
-        }
-      }
-
-  } else {
-    // If collection is empty, add all projects
-    console.log('No existing projects found. Seeding all projects.');
-    for (const project of projects) {
-        try {
-        // @ts-ignore
-        const docRef = await addDoc(projectsCollection, project);
-        console.log(`  -> Added project "${project.title}" with ID: ${docRef.id}`);
-        } catch (e) {
-        console.error(`  -> Error adding project "${project.title}": `, e);
-        }
+      // @ts-ignore
+      const docRef = await addDoc(projectsCollection, project);
+      console.log(`  -> Added project "${project.title}" with ID: ${docRef.id}`);
+    } catch (e) {
+      console.error(`  -> Error adding project "${project.title}": `, e);
     }
   }
 
+
   console.log('Database seeding finished.');
   // The script will hang if we don't exit explicitly
-  process.exit(0);
+  if (typeof process !== 'undefined') {
+    process.exit(0);
+  }
 };
 
 seedDatabase().catch(e => {
   console.error('An unexpected error occurred during seeding:', e);
-  process.exit(1);
+   if (typeof process !== 'undefined') {
+    process.exit(1);
+  }
 });
