@@ -35,6 +35,16 @@ export default function LoginPage() {
 
   const onSubmit = async (data: LoginFormValue) => {
     setIsLoading(true);
+    if (!auth) {
+        toast({
+            title: "Login Failed",
+            description: "Authentication service not available.",
+            variant: "destructive"
+        });
+        setIsLoading(false);
+        return;
+    }
+    
     try {
       const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
       

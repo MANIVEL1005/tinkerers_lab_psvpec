@@ -3,8 +3,19 @@ import { NextResponse } from 'next/server';
 import admin from 'firebase-admin';
 import { z } from 'zod';
 
-// Import the service account key
-import serviceAccount from '../../../../serviceAccountKey.json';
+// Correctly type the service account
+interface ServiceAccount {
+  projectId?: string;
+  privateKey?: string;
+  clientEmail?: string;
+}
+
+// Check if the required environment variables are set.
+const serviceAccount: ServiceAccount = {
+  projectId: process.env.FIREBASE_PROJECT_ID,
+  privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
+  clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+};
 
 const adminRegisterSchema = z.object({
   name: z.string(),
@@ -16,9 +27,14 @@ const adminRegisterSchema = z.object({
 // This is the correct way to initialize in a serverless environment.
 if (!admin.apps.length) {
   try {
-    admin.initializeApp({
-      credential: admin.credential.cert(serviceAccount as admin.ServiceAccount),
-    });
+    // Ensure all parts of the service account are present before initializing
+    if (serviceAccount.projectId && serviceAccount.privateKey && serviceAccount.clientEmail) {
+        admin.initializeApp({
+          credential: admin.credential.cert(serviceAccount),
+        });
+    } else {
+        console.error('Firebase Admin Initialization Error: Missing service account credentials in environment variables.');
+    }
   } catch (error: any) {
     console.error('Firebase Admin Initialization Error:', error.message);
   }
@@ -26,6 +42,11 @@ if (!admin.apps.length) {
 
 
 export async function POST(request: Request) {
+  // Check if admin app is initialized
+  if (!admin.apps.length) {
+    return NextResponse.json({ error: 'Firebase Admin SDK not initialized.' }, { status: 500 });
+  }
+
   try {
     const body = await request.json();
     const { name, email, password } = adminRegisterSchema.parse(body);
