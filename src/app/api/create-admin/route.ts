@@ -10,13 +10,27 @@ interface ServiceAccount {
   clientEmail?: string;
 }
 
-// Check if the required environment variables are set.
-// The private key needs to have its newlines properly escaped in the environment variable.
 const serviceAccount: ServiceAccount = {
   projectId: process.env.FIREBASE_PROJECT_ID,
   privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
   clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
 };
+
+// Initialize Firebase Admin SDK if not already initialized
+if (!admin.apps.length) {
+  try {
+    if (serviceAccount.projectId && serviceAccount.privateKey && serviceAccount.clientEmail) {
+      admin.initializeApp({
+        credential: admin.credential.cert(serviceAccount),
+      });
+      console.log('Firebase Admin SDK initialized successfully.');
+    } else {
+      console.error('Firebase Admin Initialization Error: Missing service account credentials in environment variables.');
+    }
+  } catch (error: any) {
+    console.error('Firebase Admin Initialization Error:', error.message);
+  }
+}
 
 const adminRegisterSchema = z.object({
   name: z.string(),
@@ -24,28 +38,11 @@ const adminRegisterSchema = z.object({
   password: z.string().min(6),
 });
 
-// Initialize Firebase Admin SDK
-// This is the correct way to initialize in a serverless environment.
-if (!admin.apps.length) {
-  try {
-    // Ensure all parts of the service account are present before initializing
-    if (serviceAccount.projectId && serviceAccount.privateKey && serviceAccount.clientEmail) {
-        admin.initializeApp({
-          credential: admin.credential.cert(serviceAccount),
-        });
-    } else {
-        console.error('Firebase Admin Initialization Error: Missing service account credentials in environment variables.');
-    }
-  } catch (error: any) {
-    console.error('Firebase Admin Initialization Error:', error.message);
-  }
-}
-
-
 export async function POST(request: Request) {
   // Check if admin app is initialized
-  if (!admin.apps.length) {
-    return NextResponse.json({ error: 'Firebase Admin SDK not initialized.' }, { status: 500 });
+  if (!admin.apps.length || !admin.apps[0]) {
+    console.error("API Error: Firebase Admin SDK is not initialized.");
+    return NextResponse.json({ error: 'Firebase Admin SDK not initialized. Please check server logs for details.' }, { status: 500 });
   }
 
   try {

@@ -36,7 +36,7 @@ export default function AdminRegisterPage() {
     setIsLoading(true);
 
     const allowedEmails = ['abinamani123@gmail.com', 'tl@psvpec.in'];
-    const adminSecretKey = 'PSVPEC@2025';
+    const adminSecretKey = process.env.NEXT_PUBLIC_ADMIN_SECRET_KEY || 'PSVPEC@2025';
 
     if (!allowedEmails.includes(data.email)) {
       toast({
