@@ -123,7 +123,30 @@
     },
     "/showcaseWorkshops/{workshopId}": {
       "schema": { "$ref": "#/entities/ShowcaseWorkshop" },
-      "description": "Stores workshops to be showcased on the public website."
+      "description": "Stores workshops to be showcased on the public website.",
+      "data": [
+        {
+          "id": "workshop-1",
+          "title": "Introduction to Arduino & Embedded Systems",
+          "description": "Learn the basics of microcontrollers, sensors, and actuators with the popular Arduino platform. Perfect for beginners in electronics.",
+          "category": "Electronics",
+          "instructor": "Dr.X.Mercilin Raajini M.E.,Ph.D."
+        },
+        {
+          "id": "workshop-2",
+          "title": "3D Modeling and Printing for Beginners",
+          "description": "An introductory course on creating 3D models using Fusion 360 and bringing them to life with our 3D printers.",
+          "category": "Fabrication",
+          "instructor": "Mr.P.Vijayaraghavan"
+        },
+        {
+          "id": "workshop-3",
+          "title": "Building Web Apps with Next.js",
+          "description": "Dive into modern web development with React and Next.js. Learn how to build fast, scalable web applications.",
+          "category": "Software",
+          "instructor": "Dr.T.Surulivel rajan"
+        }
+      ]
     },
     "/messages/{messageId}": {
       "schema": { "$ref": "#/entities/Message" },
