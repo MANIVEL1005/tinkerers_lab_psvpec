@@ -38,9 +38,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# genkit
-.genkit/
-.genkit-cache/
-
-# service account key
+# firebase
 serviceAccountKey.json
