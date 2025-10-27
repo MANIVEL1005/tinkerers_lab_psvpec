@@ -7,7 +7,7 @@ import { ProjectRequests } from './ProjectRequests';
 import { LabRequests } from './LabRequests';
 import { AssignTask } from './AssignTask';
 import { TaskList } from './TaskList';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection } from '@/firebase';
 import { collection, Timestamp } from 'firebase/firestore';
 import { useMemo } from 'react';
 import { subDays } from 'date-fns';
@@ -17,33 +17,21 @@ import { useAuthGuard } from '@/hooks/useAuthGuard';
 import { Loader2 } from 'lucide-react';
 
 export function AdminDashboard() {
-  const { user, isUserLoading, isAdmin, isCheckingAdmin } = useAuthGuard({ requireAdmin: true });
+  const { isCheckingAdmin } = useAuthGuard({ requireAdmin: true });
   const firestore = useFirestore();
 
-  const usersQuery = useMemoFirebase(() => {
-    if (isAdmin && firestore) return collection(firestore, 'users');
-    return null;
-  }, [isAdmin, firestore]);
-
-  const projectsQuery = useMemoFirebase(() => {
-    if (isAdmin && firestore) return collection(firestore, 'projects');
-    return null;
-  }, [isAdmin, firestore]);
-
-  const labRequestsQuery = useMemoFirebase(() => {
-    if (isAdmin && firestore) return collection(firestore, 'labAccessRequests');
-    return null;
-  }, [isAdmin, firestore]);
-
-  const tasksQuery = useMemoFirebase(() => {
-    if (isAdmin && firestore) return collection(firestore, 'tasks');
-    return null;
-  }, [isAdmin, firestore]);
-
-  const { data: usersData, isLoading: usersLoading } = useCollection<UserProfile>(usersQuery);
-  const { data: projectsData, isLoading: projectsLoading } = useCollection<Project>(projectsQuery);
-  const { data: labRequestsData, isLoading: labRequestsLoading } = useCollection<LabAccessRequest>(labRequestsQuery);
-  const { data: tasksData, isLoading: tasksLoading } = useCollection<Task>(tasksQuery);
+  const { data: usersData, isLoading: usersLoading } = useCollection<UserProfile>(
+    firestore ? collection(firestore, 'users') : null
+  );
+  const { data: projectsData, isLoading: projectsLoading } = useCollection<Project>(
+    firestore ? collection(firestore, 'projects') : null
+  );
+  const { data: labRequestsData, isLoading: labRequestsLoading } = useCollection<LabAccessRequest>(
+    firestore ? collection(firestore, 'labAccessRequests') : null
+  );
+  const { data: tasksData, isLoading: tasksLoading } = useCollection<Task>(
+    firestore ? collection(firestore, 'tasks') : null
+  );
 
   const users = usersData ?? [];
   const projects = projectsData ?? [];
@@ -74,7 +62,7 @@ export function AdminDashboard() {
   const activeUsersCount = useMemo(() => users.filter(u => u.isVerified).length, [users]);
   const totalUsersCount = users.length;
   
-  const isLoading = isCheckingAdmin || (isAdmin && (usersLoading || projectsLoading || labRequestsLoading || tasksLoading));
+  const isLoading = isCheckingAdmin || usersLoading || projectsLoading || labRequestsLoading || tasksLoading;
 
   if (isCheckingAdmin) {
     return (

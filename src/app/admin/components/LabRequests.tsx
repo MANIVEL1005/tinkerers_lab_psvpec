@@ -61,11 +61,6 @@ export function LabRequests({ requests, users }: LabRequestsProps) {
                 requestResourceData: updateData,
             });
             errorEmitter.emit('permission-error', permissionError);
-            toast({
-                title: 'Update Failed',
-                description: 'Could not update the request status. Please try again.',
-                variant: 'destructive',
-            });
         })
         .finally(() => {
             setLoading(prev => ({...prev, [id]: false}));

@@ -49,11 +49,6 @@ export function ProjectRequests({ projects }: ProjectRequestsProps) {
           requestResourceData: updateData,
         });
         errorEmitter.emit('permission-error', permissionError);
-        toast({
-            title: 'Update Failed',
-            description: 'Could not update the project status. Please try again.',
-            variant: 'destructive',
-        });
       })
       .finally(() => {
         setLoading(prev => ({ ...prev, [id]: false }));

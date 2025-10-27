@@ -98,12 +98,12 @@ export function AssignTask({ users }: AssignTaskProps) {
         <CardDescription>Assign a new task to a specific user. They will be notified via email.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <Select value={selectedUserId} onValueChange={setSelectedUserId}>
+        <Select value={selectedUserId} onValueChange={setSelectedUserId} disabled={!users || users.length === 0}>
           <SelectTrigger>
             <SelectValue placeholder="Select a user..." />
           </SelectTrigger>
           <SelectContent>
-            {users ? users.map(user => (
+            {users && users.length > 0 ? users.map(user => (
               <SelectItem key={user.id} value={user.id}>{user.name} ({user.email})</SelectItem>
             )) : <SelectItem value="loading" disabled>Loading users...</SelectItem>}
           </SelectContent>
@@ -124,5 +124,3 @@ export function AssignTask({ users }: AssignTaskProps) {
     </Card>
   );
 }
-
-    

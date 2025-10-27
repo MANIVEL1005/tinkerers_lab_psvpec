@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -35,6 +36,16 @@ export default function AdminLoginPage() {
 
   const onSubmit = async (data: LoginFormValue) => {
     setIsLoading(true);
+    if (!auth) {
+      toast({
+        title: 'Login Failed',
+        description: 'Authentication service is not available.',
+        variant: 'destructive',
+      });
+      setIsLoading(false);
+      return;
+    }
+    
     try {
       const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
       const idTokenResult = await userCredential.user.getIdTokenResult();

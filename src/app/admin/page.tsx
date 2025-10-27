@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useAuthGuard } from '@/hooks/useAuthGuard';
@@ -6,24 +7,20 @@ import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 export default function AdminPage() {
-  const { user, isUserLoading, isAdmin, isCheckingAdmin } = useAuthGuard({ requireAdmin: true, redirectUnauthenticated: '/admin/login' });
-  const router = useRouter();
+  const { user, isAdmin, isCheckingAdmin } = useAuthGuard({ requireAdmin: true, redirectUnauthenticated: '/admin/login' });
 
-  if (isUserLoading || isCheckingAdmin) {
+  if (isCheckingAdmin) {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
+        <p className="ml-4 text-muted-foreground">Verifying permissions...</p>
       </div>
     );
   }
 
-  if (!user) {
-    // This case should be handled by the guard, but as a fallback.
-    router.push('/admin/login');
-    return null;
-  }
-  
-  if (!isAdmin) {
+  // After checks, if the user is not an admin, show access denied.
+  // The guard handles the redirect for unauthenticated users.
+  if (!user || !isAdmin) {
     return (
         <div className="container mx-auto px-4 py-12 text-center">
             <h1 className="text-3xl font-bold">Access Denied</h1>
