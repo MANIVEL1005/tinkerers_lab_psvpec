@@ -37,10 +37,10 @@ export default function AdminPage() {
       return; 
     }
 
-    // If no user is logged in, redirect to the admin login page
+    // If no user is logged in, redirect to the main login page
     if (!user) {
       setAuthChecked(true);
-      router.push('/admin/login?from=/admin');
+      router.push('/login?from=/admin');
       return;
     }
     

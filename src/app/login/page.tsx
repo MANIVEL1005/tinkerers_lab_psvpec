@@ -213,15 +213,6 @@ export default function LoginPage() {
                   </p>
               </form>
             </Form>
-             <p className="mt-6 text-center text-xs text-muted-foreground">
-              Are you an admin?{' '}
-              <Link
-                href="/admin/login"
-                className="font-medium text-primary/80 underline-offset-4 hover:underline hover:text-primary"
-              >
-                Admin Login
-              </Link>
-            </p>
           </CardContent>
         </Card>
     </div>
