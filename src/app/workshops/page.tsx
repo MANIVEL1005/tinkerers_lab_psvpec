@@ -5,7 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { WorkshopCard } from "./components/workshop-card";
 import type { ShowcaseWorkshop } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
-import workshopData from '@/../docs/backend.json';
+import workshopData from '../../../docs/backend.json';
 
 
 const categories = ["All", "Fabrication", "Electronics", "Software", "Creative"];
