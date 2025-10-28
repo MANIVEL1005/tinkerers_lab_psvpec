@@ -10,27 +10,39 @@ const adminRegisterSchema = z.object({
   secretKey: z.string().min(1, 'Secret key is required'),
 });
 
+// This is the robust, correct way to initialize the Admin SDK in a serverless environment
 function initializeFirebaseAdmin() {
   if (admin.apps.length > 0) {
     return admin.app();
   }
 
-  const serviceAccountString = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
+  // Check for the existence of all required environment variables
+  const requiredEnvVars = [
+    'FIREBASE_CLIENT_EMAIL',
+    'FIREBASE_PRIVATE_KEY',
+    'NEXT_PUBLIC_FIREBASE_PROJECT_ID',
+  ];
+  const missingVars = requiredEnvVars.filter(v => !process.env[v]);
 
-  if (!serviceAccountString) {
-    console.error('Firebase Admin SDK Error: FIREBASE_SERVICE_ACCOUNT_KEY environment variable is not set.');
-    throw new Error('Server configuration error: Firebase credentials are not set.');
+  if (missingVars.length > 0) {
+    console.error(`Firebase Admin SDK Initialization Error: Missing environment variables: ${missingVars.join(', ')}`);
+    throw new Error('Server configuration error: Firebase credentials are not fully set.');
   }
 
-  try {
-    const serviceAccount = JSON.parse(serviceAccountString);
+  // The private key needs to have its newlines restored.
+  const privateKey = (process.env.FIREBASE_PRIVATE_KEY as string).replace(/\\n/g, '\n');
 
+  try {
     return admin.initializeApp({
-      credential: admin.credential.cert(serviceAccount),
-      databaseURL: `https://${serviceAccount.project_id}.firebaseio.com`,
+      credential: admin.credential.cert({
+        projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+        clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+        privateKey: privateKey,
+      }),
+      databaseURL: `https://${process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID}.firebaseio.com`,
     });
   } catch (error: any) {
-    console.error('Firebase Admin SDK Initialization Error: Failed to parse service account key or initialize app.', error.message);
+    console.error('Firebase Admin SDK Initialization Error: Failed to initialize app.', error.message);
     throw new Error('Failed to initialize Firebase Admin SDK. Check server logs for details.');
   }
 }
