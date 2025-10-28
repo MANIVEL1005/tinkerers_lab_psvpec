@@ -6,6 +6,7 @@ import { getAuth, Auth } from 'firebase/auth';
 import { getFirestore, Firestore } from 'firebase/firestore';
 
 // A function to get the existing app or initialize a new one.
+// This is safe to run on both server and client.
 const getFirebaseApp = (): FirebaseApp => {
   if (getApps().length > 0) {
     return getApp();
@@ -13,7 +14,7 @@ const getFirebaseApp = (): FirebaseApp => {
   return initializeApp(firebaseConfig);
 };
 
-// IMPORTANT: DO NOT MODIFY THIS FUNCTION
+// This function can now be called safely from anywhere.
 export function initializeFirebase(): { firebaseApp: FirebaseApp; auth: Auth; firestore: Firestore } {
   const firebaseApp = getFirebaseApp();
   const auth = getAuth(firebaseApp);

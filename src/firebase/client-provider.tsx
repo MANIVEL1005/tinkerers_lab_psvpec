@@ -9,7 +9,7 @@ interface FirebaseClientProviderProps {
 }
 
 export function FirebaseClientProvider({ children }: FirebaseClientProviderProps) {
-  // The useMemo hook ensures that initializeFirebase is called only once.
+  // The useMemo hook ensures that initializeFirebase is called only once on the client.
   const { firebaseApp, auth, firestore } = useMemo(() => initializeFirebase(), []);
 
   return (

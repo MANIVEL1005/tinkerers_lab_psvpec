@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-import { useUser, useAuth } from "@/firebase";
+import { useUser, useAuth, useFirebase } from "@/firebase";
 import { signOut } from "firebase/auth";
 import { useToast } from "@/hooks/use-toast";
 
@@ -24,8 +24,7 @@ const navLinks = [
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
-  const { user, isUserLoading } = useUser();
-  const auth = useAuth();
+  const { areServicesAvailable, user, isUserLoading, auth } = useFirebase();
   const router = useRouter();
   const { toast } = useToast();
   const [isAdmin, setIsAdmin] = useState(false);
@@ -151,7 +150,7 @@ const Header = () => {
               <Link href={link.href} ref={el => navRefs.current[i] = el}>{link.label}</Link>
             </Button>
           ))}
-          { isUserLoading ? null : user ? (
+          { areServicesAvailable && (isUserLoading ? null : user ? (
             <>
               <Button asChild variant="ghost" className={cn(pathname === "/dashboard" ? "text-primary font-semibold" : "")}>
                 <Link href="/dashboard">Dashboard</Link>
@@ -163,7 +162,7 @@ const Header = () => {
                 <Button asChild variant="ghost"><Link href="/login">Login</Link></Button>
                 <Button asChild><Link href="/register">Register</Link></Button>
             </>
-           )}
+           ))}
         </nav>
         <div className="flex flex-shrink-0 items-center justify-end">
             <Link href="https://psvpec.in/" target="_blank" rel="noopener noreferrer" className="block transition-transform hover:scale-110">
@@ -198,7 +197,7 @@ const Header = () => {
                       <Link href={link.href}>{link.label}</Link>
                     </Button>
                   ))}
-                  { isUserLoading ? null : user ? (
+                  { areServicesAvailable && (isUserLoading ? null : user ? (
                     <>
                       <Button asChild variant="ghost" className="text-lg justify-start" onClick={() => setMobileMenuOpen(false)}>
                         <Link href="/dashboard">Dashboard</Link>
@@ -210,7 +209,7 @@ const Header = () => {
                         <Button asChild variant="ghost" className="text-lg justify-start" onClick={() => setMobileMenuOpen(false)}><Link href="/login">Login</Link></Button>
                         <Button asChild className="text-lg justify-start" onClick={() => setMobileMenuOpen(false)}><Link href="/register">Register</Link></Button>
                     </>
-                  )}
+                  ))}
                 </nav>
               </div>
             </SheetContent>
