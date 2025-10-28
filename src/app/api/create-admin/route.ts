@@ -3,15 +3,8 @@ import { NextResponse } from 'next/server';
 import admin from 'firebase-admin';
 import { z } from 'zod';
 
-// Load environment variables directly from .env file
-require('dotenv').config();
-
-// Correctly type the service account
-interface ServiceAccount {
-  projectId?: string;
-  privateKey?: string;
-  clientEmail?: string;
-}
+// Load environment variables for server-side
+import 'dotenv/config';
 
 const adminRegisterSchema = z.object({
   name: z.string().min(2, 'Name is too short'),
@@ -21,29 +14,32 @@ const adminRegisterSchema = z.object({
 });
 
 function initializeFirebaseAdmin() {
-    if (admin.apps.length > 0) {
-        return admin.app();
-    }
+  // Check if the app is already initialized to prevent re-initialization
+  if (admin.apps.length > 0) {
+    return admin.app();
+  }
 
-    const serviceAccount: ServiceAccount = {
-        projectId: process.env.FIREBASE_PROJECT_ID,
-        privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
-        clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-    };
+  // The service account key is expected to be in a single environment variable,
+  // especially in serverless environments like Vercel or Firebase App Hosting.
+  const serviceAccountString = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
 
-    if (!serviceAccount.projectId || !serviceAccount.privateKey || !serviceAccount.clientEmail) {
-        console.error('Firebase Admin SDK credentials are not fully set in environment variables.');
-        throw new Error('Firebase Admin SDK credentials are not set in environment variables.');
-    }
-    
-    try {
-        return admin.initializeApp({
-            credential: admin.credential.cert(serviceAccount),
-        });
-    } catch (error: any) {
-        console.error('Firebase Admin Initialization Error:', error.message);
-        throw new Error('Failed to initialize Firebase Admin SDK. Check server logs.');
-    }
+  if (!serviceAccountString) {
+    console.error('Firebase Admin SDK Error: FIREBASE_SERVICE_ACCOUNT_KEY environment variable is not set.');
+    throw new Error('Server configuration error: Firebase credentials are not set.');
+  }
+
+  try {
+    const serviceAccount = JSON.parse(serviceAccountString);
+
+    // Initialize the app with credentials and the database URL, which is often required.
+    return admin.initializeApp({
+      credential: admin.credential.cert(serviceAccount),
+      databaseURL: `https://${serviceAccount.project_id}.firebaseio.com`,
+    });
+  } catch (error: any) {
+    console.error('Firebase Admin SDK Initialization Error: Failed to parse service account key or initialize app.', error.message);
+    throw new Error('Failed to initialize Firebase Admin SDK. Check server logs for details.');
+  }
 }
 
 
@@ -95,7 +91,7 @@ export async function POST(request: Request) {
     let errorMessage = 'An unexpected error occurred.';
     if (error.code === 'auth/email-already-exists') {
         errorMessage = 'An admin with this email already exists.';
-    } else if (error.message.includes('Firebase Admin SDK credentials')) {
+    } else if (error.message.includes('Firebase credentials')) {
         errorMessage = 'Server configuration error: Could not initialize admin services.';
     } else if (error.message) {
         errorMessage = error.message;
