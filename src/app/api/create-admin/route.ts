@@ -46,12 +46,7 @@ function initializeFirebaseAdmin() {
 export async function POST(request: Request) {
   try {
     initializeFirebaseAdmin();
-  } catch (e: any) {
-    console.error("API Initialization Error:", e.message);
-    return NextResponse.json({ error: e.message }, { status: 500 });
-  }
-  
-  try {
+    
     const body = await request.json();
     const parsedData = adminRegisterSchema.safeParse(body);
 
@@ -103,3 +98,4 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: errorMessage }, { status: 500 });
   }
 }
+

@@ -11,8 +11,6 @@ import {
   CollectionReference,
   getDocs,
 } from 'firebase/firestore';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
 
 /** Utility type to add an 'id' field to a given type T. */
 export type WithId<T> = T & { id: string };
@@ -67,7 +65,6 @@ export function useCollection<T = any>(
             setError(null);
         })
         .catch(err => {
-            // Handle error similarly to onSnapshot's error callback
             console.error("Error refetching collection:", err);
             setError(err);
         })
@@ -99,25 +96,10 @@ export function useCollection<T = any>(
         setIsLoading(false);
       },
       (error: FirestoreError) => {
-        let path: string;
-
-        if (memoizedTargetRefOrQuery.type === 'collection') {
-          path = (memoizedTargetRefOrQuery as CollectionReference).path;
-        } else {
-          path = (memoizedTargetRefOrQuery as Query)._query.path.toString();
-        }
-
-        const contextualError = new FirestorePermissionError({
-          operation: 'list',
-          path,
-        });
-
-        setError(contextualError);
+        console.error("Firestore (useCollection) Error:", error);
+        setError(error);
         setData(null);
         setIsLoading(false);
-
-        // trigger global error propagation
-        errorEmitter.emit('permission-error', contextualError);
       }
     );
 

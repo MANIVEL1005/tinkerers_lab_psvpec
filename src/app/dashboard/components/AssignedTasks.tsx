@@ -28,7 +28,7 @@ export function AssignedTasks({ userId }: { userId: string }) {
         return query(collection(firestore, 'tasks'), where('assignedTo', '==', userId));
     }, [firestore, userId]);
 
-    const { data: tasks, isLoading } = useCollection<Task>(tasksQuery);
+    const { data: tasks, isLoading, refetch } = useCollection<Task>(tasksQuery);
 
     const handleStatusChange = (taskId: string, currentStatus: 'pending' | 'completed') => {
         if (!firestore) return;
@@ -47,6 +47,7 @@ export function AssignedTasks({ userId }: { userId: string }) {
                     title: "Task Status Updated",
                     description: `Task marked as ${newStatus}.`,
                 });
+                refetch();
             })
             .catch(serverError => {
                 const permissionError = new FirestorePermissionError({

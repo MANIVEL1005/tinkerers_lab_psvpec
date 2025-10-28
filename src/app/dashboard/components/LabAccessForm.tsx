@@ -11,7 +11,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Textarea } from '@/components/ui/textarea';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useFirestore, errorEmitter, FirestorePermissionError } from '@/firebase';
+import { useFirestore } from '@/firebase';
 import { addDoc, collection } from 'firebase/firestore';
 
 
@@ -50,15 +50,9 @@ export function LabAccessForm({ userId }: { userId: string }) {
         form.reset();
       })
       .catch((error) => {
-        const permissionError = new FirestorePermissionError({
-            path: 'labAccessRequests',
-            operation: 'create',
-            requestResourceData: requestData,
-        });
-        errorEmitter.emit('permission-error', permissionError);
         toast({
             title: 'Submission Failed',
-            description: 'An error occurred while submitting your request. Please try again.',
+            description: error.message || 'An error occurred while submitting your request. Please try again.',
             variant: 'destructive',
         });
       })
