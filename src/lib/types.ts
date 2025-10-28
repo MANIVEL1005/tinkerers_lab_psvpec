@@ -1,4 +1,5 @@
 
+
 export type ShowcaseProject = {
   id: string;
   title: string;
@@ -76,4 +77,8 @@ export type UserProfile = {
     role: 'user' | 'admin';
     isVerified: boolean;
     createdAt?: any;
+    year?: string;
+    collegeName?: string;
+    registrationNo?: string;
+    phoneNumber?: string;
 }

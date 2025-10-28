@@ -27,6 +27,8 @@ export function ProfileCard({ userId }: { userId: string }) {
                 <Skeleton className="h-6 w-full" />
                 <Skeleton className="h-6 w-full" />
                 <Skeleton className="h-6 w-full" />
+                <Skeleton className="h-6 w-full" />
+                <Skeleton className="h-6 w-full" />
             </CardContent>
         </Card>
     )
@@ -50,7 +52,7 @@ export function ProfileCard({ userId }: { userId: string }) {
         <CardDescription>Your personal information. Contact an admin to update.</CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
             <div className="space-y-1">
                 <p className="font-medium text-muted-foreground">Name</p>
                 <p>{userProfile.name}</p>
@@ -58,6 +60,22 @@ export function ProfileCard({ userId }: { userId: string }) {
             <div className="space-y-1">
                 <p className="font-medium text-muted-foreground">Email</p>
                 <p>{userProfile.email}</p>
+            </div>
+            <div className="space-y-1">
+                <p className="font-medium text-muted-foreground">Year</p>
+                <p>{userProfile.year || 'N/A'}</p>
+            </div>
+             <div className="space-y-1">
+                <p className="font-medium text-muted-foreground">College Name</p>
+                <p>{userProfile.collegeName || 'N/A'}</p>
+            </div>
+             <div className="space-y-1">
+                <p className="font-medium text-muted-foreground">Registration No.</p>
+                <p>{userProfile.registrationNo || 'N/A'}</p>
+            </div>
+             <div className="space-y-1">
+                <p className="font-medium text-muted-foreground">Phone Number</p>
+                <p>{userProfile.phoneNumber || 'N/A'}</p>
             </div>
             <div className="space-y-1">
                 <p className="font-medium text-muted-foreground">Role</p>

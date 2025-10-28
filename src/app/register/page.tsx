@@ -19,6 +19,10 @@ import Link from 'next/link';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
+  year: z.string().min(1, 'Year is required'),
+  collegeName: z.string().min(2, 'College name is required'),
+  registrationNo: z.string().min(1, 'Registration number is required'),
+  phoneNumber: z.string().min(10, 'Phone number must be at least 10 digits'),
   email: z.string().email('Invalid email address'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
   confirmPassword: z.string(),
@@ -41,7 +45,17 @@ export default function RegisterPage() {
 
   const form = useForm<RegisterFormValue>({
     resolver: zodResolver(formSchema),
-    defaultValues: { name: '', email: '', password: '', confirmPassword: '', terms: false },
+    defaultValues: { 
+        name: '', 
+        year: '',
+        collegeName: '',
+        registrationNo: '',
+        phoneNumber: '',
+        email: '', 
+        password: '', 
+        confirmPassword: '', 
+        terms: false 
+    },
   });
 
   const onSubmit = async (data: RegisterFormValue) => {
@@ -64,10 +78,15 @@ export default function RegisterPage() {
         // 3. Create user profile in Firestore
         const userDocRef = doc(firestore, 'users', user.uid);
         const userProfile = {
+            uid: user.uid,
             name: data.name,
             email: data.email,
             isVerified: false,
             role: 'user',
+            year: data.year,
+            collegeName: data.collegeName,
+            registrationNo: data.registrationNo,
+            phoneNumber: data.phoneNumber,
         };
         
         await setDoc(userDocRef, userProfile);
@@ -119,8 +138,12 @@ export default function RegisterPage() {
         </CardHeader>
         <CardContent>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <FormField control={form.control} name="name" render={({ field }) => ( <FormItem><FormLabel>Full Name</FormLabel><FormControl><Input placeholder="John Doe" {...field} /></FormControl><FormMessage /></FormItem> )} />
+              <FormField control={form.control} name="year" render={({ field }) => ( <FormItem><FormLabel>Year</FormLabel><FormControl><Input placeholder="e.g., 3rd Year" {...field} /></FormControl><FormMessage /></FormItem> )} />
+              <FormField control={form.control} name="collegeName" render={({ field }) => ( <FormItem><FormLabel>College Name</FormLabel><FormControl><Input placeholder="e.g., Prince Shri Venkateshwara Padmavathy Engineering College" {...field} /></FormControl><FormMessage /></FormItem> )} />
+              <FormField control={form.control} name="registrationNo" render={({ field }) => ( <FormItem><FormLabel>Registration No.</FormLabel><FormControl><Input placeholder="Your college registration number" {...field} /></FormControl><FormMessage /></FormItem> )} />
+              <FormField control={form.control} name="phoneNumber" render={({ field }) => ( <FormItem><FormLabel>Phone Number</FormLabel><FormControl><Input type="tel" placeholder="Your phone number" {...field} /></FormControl><FormMessage /></FormItem> )} />
               <FormField control={form.control} name="email" render={({ field }) => ( <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" placeholder="you@example.com" {...field} /></FormControl><FormMessage /></FormItem> )} />
               <FormField control={form.control} name="password" render={({ field }) => ( <FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl><FormMessage /></FormItem> )} />
               <FormField control={form.control} name="confirmPassword" render={({ field }) => ( <FormItem><FormLabel>Confirm Password</FormLabel><FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl><FormMessage /></FormItem> )} />
