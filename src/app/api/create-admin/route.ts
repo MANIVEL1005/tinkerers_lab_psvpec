@@ -1,4 +1,3 @@
-
 import { NextResponse } from 'next/server';
 import admin from 'firebase-admin';
 import { z } from 'zod';
@@ -10,40 +9,37 @@ const adminRegisterSchema = z.object({
   secretKey: z.string().min(1, 'Secret key is required'),
 });
 
-// This is the robust, correct way to initialize the Admin SDK in a serverless environment
 function initializeFirebaseAdmin() {
   if (admin.apps.length > 0) {
     return admin.app();
   }
 
-  // The service account JSON is expected to be in an environment variable.
-  // This is a more robust method than using multiple separate env vars.
-  const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  // The service account is constructed from individual environment variables
+  // This is a more reliable method in some serverless environments
+  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
+  // Private key needs to have newline characters correctly formatted
+  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
 
-  if (!serviceAccountJson) {
-    console.error('Firebase Admin SDK Initialization Error: The FIREBASE_SERVICE_ACCOUNT_JSON environment variable is not set.');
-    throw new Error('Server configuration error: Firebase Admin credentials are not set. Please set the FIREBASE_SERVICE_ACCOUNT_JSON environment variable.');
+  if (!projectId || !clientEmail || !privateKey) {
+    console.error('Firebase Admin SDK Initialization Error: Required environment variables (NEXT_PUBLIC_FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY) are not set.');
+    throw new Error('Server configuration error: Firebase Admin credentials are not set completely. Please check environment variables.');
   }
 
   try {
-    const serviceAccount = JSON.parse(serviceAccountJson);
-    
-    // The databaseURL is required for the Admin SDK to function correctly.
-    const projectId = serviceAccount.project_id || process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
-    if (!projectId) {
-       throw new Error("Project ID is missing in service account JSON and NEXT_PUBLIC_FIREBASE_PROJECT_ID env var.")
-    }
-
     return admin.initializeApp({
-      credential: admin.credential.cert(serviceAccount),
+      credential: admin.credential.cert({
+        projectId,
+        clientEmail,
+        privateKey,
+      }),
       databaseURL: `https://${projectId}.firebaseio.com`,
     });
   } catch (error: any) {
-    console.error('Firebase Admin SDK Initialization Error: Failed to parse service account JSON or initialize app.', error.message);
+    console.error('Firebase Admin SDK Initialization Error: Failed to initialize app.', error.message);
     throw new Error('Failed to initialize Firebase Admin SDK. Check server logs for details.');
   }
 }
-
 
 export async function POST(request: Request) {
   try {
@@ -83,16 +79,13 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ uid: userRecord.uid, message: 'Admin user created successfully' });
 
-  } catch (error: any)
-{
+  } catch (error: any) {
     console.error('Admin Creation Error:', error);
     
     let errorMessage = 'An unexpected error occurred.';
     if (error.code === 'auth/email-already-exists') {
         errorMessage = 'An admin with this email already exists.';
     } else if (error.message.includes('Firebase Admin credentials')) {
-        errorMessage = 'Server configuration error: Could not initialize admin services. Ensure FIREBASE_SERVICE_ACCOUNT_JSON is set correctly.';
-    } else if (error.message) {
         errorMessage = error.message;
     }
 
