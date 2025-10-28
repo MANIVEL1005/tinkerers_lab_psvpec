@@ -106,7 +106,8 @@ const nextConfig = {
         pathname: '/**',
       },
       {
-        protocol: 'https',
+        protocol: 'https'
+        ,
         hostname: 'transcell.com',
         port: '',
         pathname: '/**',
