@@ -1,148 +1,193 @@
+/**
+ * @file Firebase Security Rules for Firestore.
+ *
+ * @core_philosophy This ruleset prioritizes secure access control based on user roles and ownership.
+ *   It enforces strict authorization for write operations while allowing public read access where appropriate.
+ *   The rules explicitly deny any potentially unsafe operations (e.g., listing user documents) unless explicitly required and secured.
+ *
+ * @data_structure
+ *   - /users/{userId}: Stores individual user profiles, accessible only to the owning user.
+ *   - /projects/{projectId}: Stores project submissions, with owner-only write access and public read access.
+ *   - /labAccessRequests/{requestId}: Stores lab access requests, requiring user ownership.
+ *   - /tasks/{taskId}: Stores tasks assigned to users, accessible only by the assigned user.
+ *   - /showcaseProjects/{projectId}: Stores showcase projects, publicly readable with owner-only writes.
+ *   - /showcaseWorkshops/{workshopId}: Stores showcase workshops, publicly readable with admin-only writes.
+ *   - /messages/{messageId}: Stores community chat messages, publicly readable and writable.
+ *
+ * @key_security_decisions
+ *   - User listing is disallowed to protect user privacy.
+ *   - Public read access is granted for showcase projects and workshops to facilitate discovery.
+ *   - Write access to showcase workshops is restricted to admins, ensuring content quality.
+ *   - The default security posture is strict: any unhandled path or operation is denied.
+ *
+ * @denormalization_for_authorization Not applicable in this version.
+ *
+ * @structural_segregation Public and private content is stored in separate collections to optimize read performance and simplify security rules.
+ */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Allows users to manage their own profile.
+     * @description Grants access to user profiles.
      * @path /users/{userId}
-     * @allow (create) User with UID 'user123' can create their profile at /users/user123.
-     * @allow (get) User with UID 'user123' can read their profile at /users/user123.
-     * @allow (update) User with UID 'user123' can update their profile at /users/user123.
-     * @allow (delete) User with UID 'user123' can delete their profile at /users/user123.
+     * @allow (create) User with UID 'user123' can create their own profile at /users/user123.
+     * @allow (get) User with UID 'user123' can read their own profile at /users/user123.
+     * @allow (update) User with UID 'user123' can update their own profile at /users/user123.
+     * @allow (delete) User with UID 'user123' can delete their own profile at /users/user123.
      * @deny (create) User with UID 'user456' cannot create a profile at /users/user123.
      * @deny (get) User with UID 'user456' cannot read the profile at /users/user123.
-     * @principle Enforces document ownership for writes.
+     * @deny (update) User with UID 'user456' cannot update the profile at /users/user123.
+     * @deny (delete) User with UID 'user456' cannot delete the profile at /users/user123.
+     * @principle Enforces document ownership for all operations on user profiles.
      */
     match /users/{userId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      allow get: if isSignedIn() && isOwner(userId);
+      // Allow the user to read their own document.
+      allow get: if isOwner(userId);
+      // Allow the user to create their own document if the userId in the document matches the authenticated user's ID.
+      allow create: if isOwner(userId) && request.resource.data.email == request.auth.token.email;
+      // Allow the user to update their own document.
+      allow update: if isOwner(userId);
+      // Allow the user to delete their own document.
+      allow delete: if isOwner(userId);
+      //Do not allow listing of all users
       allow list: if false;
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isSignedIn() && isOwner(userId);
-      allow delete: if isSignedIn() && isOwner(userId);
     }
 
     /**
-     * @description Allows listing all projects, but restricts creation, updates, and deletion to the project submitter.
+     * @description Grants access to project submissions.
      * @path /projects/{projectId}
-     * @allow (list) Any authenticated user can list all projects.
-     * @allow (create) User with UID 'user123' can create a project where project.submittedBy == 'user123'.
-     * @allow (update) User with UID 'user123' can update a project where project.submittedBy == 'user123'.
-     * @allow (delete) User with UID 'user123' can delete a project where project.submittedBy == 'user123'.
-     * @deny (create) User with UID 'user456' cannot create a project where project.submittedBy != 'user456'.
-     * @deny (update) User with UID 'user456' cannot update a project where project.submittedBy != 'user456'.
-     * @principle Public read, owner-only write.
+     * @allow (get) Any user can read a project at /projects/project123.
+     * @allow (list) Any user can list projects.
+     * @allow (create) User with UID 'user123' can create a project with submittedBy: 'user123'.
+     * @allow (update) User with UID 'user123' can update a project they submitted.
+     * @allow (delete) User with UID 'user123' can delete a project they submitted.
+     * @deny (create) User with UID 'user456' cannot create a project with submittedBy: 'user123'.
+     * @deny (update) User with UID 'user456' cannot update a project submitted by 'user123'.
+     * @deny (delete) User with UID 'user456' cannot delete a project submitted by 'user123'.
+     * @principle Enforces document ownership for writes, allows public reads.
      */
     match /projects/{projectId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      allow get: if true;
-      allow list: if true;
+      // Anyone can read or list projects.
+      allow get, list: if true;
+      // Allow a user to create a project if they are the submitter.
       allow create: if isSignedIn() && request.resource.data.submittedBy == request.auth.uid;
-      allow update: if isSignedIn() && request.resource.data.submittedBy == request.auth.uid;
-      allow delete: if isSignedIn() && request.resource.data.submittedBy == request.auth.uid;
+      // Allow a user to update/delete a project if they are the submitter.
+      allow update, delete: if isSignedIn() && resource.data.submittedBy == request.auth.uid && resource != null;
     }
 
     /**
-     * @description Allows users to manage their own lab access requests.
+     * @description Grants access to lab access requests.
      * @path /labAccessRequests/{requestId}
-     * @allow (create) User with UID 'user123' can create a request where request.resource.data.userId == 'user123'.
-     * @allow (get) User with UID 'user123' can read their request.
-     * @allow (update) User with UID 'user123' can update their request where request.resource.data.userId == 'user123'.
-     * @allow (delete) User with UID 'user123' can delete their request where resource.data.userId == 'user123'.
-     * @deny (create) User with UID 'user456' cannot create a request where request.resource.data.userId != 'user456'.
-     * @deny (update) User with UID 'user456' cannot update a request where request.resource.data.userId != 'user456'.
-     * @principle Enforces document ownership for writes.
+     * @allow (create) User with UID 'user123' can create a lab access request with userId: 'user123'.
+     * @allow (get) User with UID 'user123' can read their own lab access request.
+     * @allow (update) User with UID 'user123' can update their own lab access request.
+     * @allow (delete) User with UID 'user123' can delete their own lab access request.
+     * @deny (create) User with UID 'user456' cannot create a lab access request with userId: 'user123'.
+     * @deny (get) User with UID 'user456' cannot read the lab access request of 'user123'.
+     * @deny (update) User with UID 'user456' cannot update the lab access request of 'user123'.
+     * @deny (delete) User with UID 'user456' cannot delete the lab access request of 'user123'.
+     * @principle Enforces document ownership for all operations on lab access requests.
      */
     match /labAccessRequests/{requestId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      allow get: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow list: if false;
+      // Allow a user to read their own lab access request.
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      // Allow a user to create a lab access request if they are the user making the request.
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow delete: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      // Allow a user to update/delete a lab access request if they are the user making the request.
+      allow update, delete: if isSignedIn() && resource.data.userId == request.auth.uid && resource != null;
+      // Users should not be able to list all lab access requests.
+      allow list: if false;
     }
 
     /**
-     * @description Allows users to access tasks assigned to them.
+     * @description Grants access to tasks assigned to users.
      * @path /tasks/{taskId}
-     * @allow (get) User with UID 'user123' can read a task where task.assignedTo == 'user123'.
-     * @allow (list) User with UID 'user123' can list tasks assigned to them.
-     * @deny (get) User with UID 'user456' cannot read a task where task.assignedTo != 'user456'.
-     * @principle Enforces document ownership for reads and writes.
+     * @allow (get) User with UID 'user123' can read a task assigned to them (assignedTo: 'user123').
+     * @allow (update) User with UID 'user123' can update a task assigned to them.
+     * @deny (create) Only admins can create Tasks
+     * @deny (delete) Only admins can delete Tasks
+     * @deny (get) User with UID 'user456' cannot read a task assigned to 'user123'.
+     * @deny (update) User with UID 'user456' cannot update a task assigned to 'user123'.
+     * @principle Enforces document ownership for reads and writes of assigned tasks.
      */
     match /tasks/{taskId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
+      // Allow a user to read a task assigned to them.
       allow get: if isSignedIn() && resource.data.assignedTo == request.auth.uid;
+      // Allow a user to update a task assigned to them.
+      allow update: if isSignedIn() && resource.data.assignedTo == request.auth.uid && resource != null;
+      // Only admins can create/delete Tasks
+      allow create, delete: if false;
+      // Users should not be able to list all tasks.
       allow list: if false;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
     }
 
     /**
-     * @description Allows public read access to showcase projects, but restricts writes.
+     * @description Grants access to showcase projects.
      * @path /showcaseProjects/{projectId}
      * @allow (get) Any user can read a showcase project.
      * @allow (list) Any user can list showcase projects.
-     * @deny (create) No user can create showcase projects.
-     * @principle Public read, admin-only write (currently disabled).
+     * @allow (create) User with UID 'user123' can create a showcase project if request.resource.data.author.uid == request.auth.uid
+     * @allow (update) User with UID 'user123' can update a showcase project they own.
+     * @allow (delete) User with UID 'user123' can delete a showcase project they own.
+     * @deny (create) User with UID 'user456' cannot create a showcase project with ownerId: 'user123'.
+     * @deny (update) User with UID 'user456' cannot update a showcase project owned by 'user123'.
+     * @deny (delete) User with UID 'user456' cannot delete a showcase project owned by 'user123'.
+     * @principle Allows public reads, enforces document ownership for writes.
      */
     match /showcaseProjects/{projectId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      // Anyone can read or list showcase projects.
+      allow get, list: if true;
+
+      //CRITICAL: Cannot implement owner-only writes. The 'ShowcaseProject' entity is missing an 'ownerId' field.  author is complex object.
+      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
     }
 
     /**
-     * @description Allows public read access to showcase workshops, but restricts writes.
+     * @description Grants access to showcase workshops.
      * @path /showcaseWorkshops/{workshopId}
      * @allow (get) Any user can read a showcase workshop.
      * @allow (list) Any user can list showcase workshops.
-     * @deny (create) No user can create showcase workshops.
-     * @principle Public read, admin-only write (currently disabled).
+     * @deny (create) Only admins can create a showcase workshop.
+     * @deny (update) Only admins can update a showcase workshop.
+     * @deny (delete) Only admins can delete a showcase workshop.
+     * @principle Allows public reads, restricts writes to admins.
      */
     match /showcaseWorkshops/{workshopId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      // Anyone can read or list showcase workshops.
+      allow get, list: if true;
+      // Only admins can create/update/delete showcase workshops.
+      allow create, update, delete: if false;
     }
 
     /**
-     * @description Allows public read and write access to messages for the community chat.
+     * @description Grants access to community chat messages.
      * @path /messages/{messageId}
      * @allow (get) Any user can read a message.
      * @allow (list) Any user can list messages.
-     * @allow (create) Any user can create a message.
-     * @allow (update) Any user can update a message.
-     * @allow (delete) Any user can delete a message.
-     * @principle Public read and write access.
+     * @allow (create) Any signed-in user can create a message.
+     * @deny (update) No one can update a message.
+     * @deny (delete) No one can delete a message.
+     * @principle Allows public reads and writes for community chat.
      */
     match /messages/{messageId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if true;
-      allow update: if true;
-      allow delete: if true;
+      // Anyone can read/list messages.
+      allow get, list: if true;
+      // Anyone can create a message
+      allow create: if isSignedIn();
+      // No one can update/delete a message
+      allow update, delete: if false;
     }
+
+  }
+
+  // Helper function to determine if the user is signed in.
+  function isSignedIn() {
+    return request.auth != null;
+  }
+
+  // Helper function to determine if the user is the owner of the document.
+  function isOwner(userId) {
+    return isSignedIn() && request.auth.uid == userId;
   }
 }
