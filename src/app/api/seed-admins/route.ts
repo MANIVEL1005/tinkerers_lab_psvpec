@@ -51,6 +51,8 @@ function initializeFirebaseAdmin() {
 /**
  * API route handler for GET requests to seed admin users.
  * This is a one-time setup script.
+ * IMPORTANT: The users for the emails below must already exist in Firebase Authentication.
+ * This script only grants them privileges; it does not create them.
  */
 export async function GET(request: Request) {
   try {
@@ -65,17 +67,12 @@ export async function GET(request: Request) {
         results.push({ email, status: 'SUCCESS', message: `Admin claim set for ${user.uid}` });
       } catch (error: any) {
         if (error.code === 'auth/user-not-found') {
-          // If user does not exist, we can't set a claim.
-          // The user needs to be created in Firebase Auth first (e.g., by signing up normally).
-          results.push({ email, status: 'ERROR', message: 'User not found in Firebase Authentication. Please create the user first.' });
+          results.push({ email, status: 'ERROR', message: 'User not found in Firebase Authentication. Please create the user first (e.g., by signing them up via the app or console) before running this script.' });
         } else {
           results.push({ email, status: 'ERROR', message: `Failed to set claim: ${error.message}` });
         }
       }
     }
-
-    // Refresh tokens for any logged-in users to apply claims immediately.
-    // This part is more for real-time applications but is good practice.
     
     return NextResponse.json({
       message: 'Admin seeding process completed. Please check the results.',
@@ -87,3 +84,4 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
+

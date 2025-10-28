@@ -47,6 +47,8 @@ export default function AdminLoginPage() {
     
     try {
       const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
+      // Force a refresh of the ID token to get the latest custom claims.
+      await userCredential.user.getIdToken(true);
       const idTokenResult = await userCredential.user.getIdTokenResult();
       
       if (idTokenResult.claims.admin) {

@@ -4,11 +4,11 @@
 import { useAuthGuard } from '@/hooks/useAuthGuard';
 import { AdminDashboard } from './components/AdminDashboard';
 import { Loader2 } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 
 export default function AdminPage() {
   const { user, isAdmin, isCheckingAdmin } = useAuthGuard({ requireAdmin: true, redirectUnauthenticated: '/admin/login' });
 
+  // Show a loading spinner while the initial auth check AND admin status check are running.
   if (isCheckingAdmin) {
     return (
       <div className="flex h-screen items-center justify-center">
@@ -18,20 +18,21 @@ export default function AdminPage() {
     );
   }
 
-  // After checks, if the user is not an admin, show access denied.
-  // The guard handles the redirect for unauthenticated users.
-  if (!user || !isAdmin) {
+  // After all checks are complete, if the user is an admin, show the dashboard.
+  if (user && isAdmin) {
     return (
-        <div className="container mx-auto px-4 py-12 text-center">
-            <h1 className="text-3xl font-bold">Access Denied</h1>
-            <p className="text-muted-foreground mt-4">You do not have permission to view this page.</p>
-        </div>
+      <div className="container mx-auto px-4 py-12">
+          <AdminDashboard />
+      </div>
     );
   }
-
+  
+  // If the checks are done and the user is not an authorized admin, show access denied.
+  // The guard handles redirecting unauthenticated users.
   return (
-    <div className="container mx-auto px-4 py-12">
-        <AdminDashboard />
-    </div>
+      <div className="container mx-auto px-4 py-12 text-center">
+          <h1 className="text-3xl font-bold">Access Denied</h1>
+          <p className="text-muted-foreground mt-4">You do not have permission to view this page.</p>
+      </div>
   );
 }
