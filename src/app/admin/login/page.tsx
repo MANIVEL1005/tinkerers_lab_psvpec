@@ -104,7 +104,7 @@ export default function AdminLoginPage() {
               <FormField
                 control={form.control}
                 name="password"
-                render={({ field })_ => (
+                render={({ field }) => (
                   <FormItem>
                     <FormLabel>Password</FormLabel>
                     <FormControl>
