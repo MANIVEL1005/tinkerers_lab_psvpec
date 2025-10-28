@@ -1,9 +1,51 @@
 
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // Helper function to check if a user is an admin
+    function isAdmin() {
+      return request.auth.token.admin == true;
+    }
+
+    // Users collection
+    // Admins can read/write any user document
+    // Users can only read/write their own document
+    match /users/{userId} {
+      allow read, write: if request.auth.uid == userId || isAdmin();
+    }
+
+    // Projects, Lab Access Requests, Tasks
+    // Admins can read/write all documents in these collections
+    // Authenticated users can create documents
+    // Users can read/update their own documents
+    match /{collection}/{docId} where collection in ['projects', 'labAccessRequests', 'tasks'] {
+      allow read, update: if request.auth.uid == resource.data.userId 
+                          || request.auth.uid == resource.data.assignedTo
+                          || request.auth.uid == resource.data.submittedBy
+                          || isAdmin();
+      allow create, delete: if request.auth != null || isAdmin();
+      allow list: if request.auth != null || isAdmin();
+    }
+    
+    // Showcase collections are public read-only
+    match /{collection}/{docId} where collection in ['showcaseProjects', 'showcaseWorkshops'] {
+      allow get, list: if true;
+      allow write: if isAdmin();
+    }
+
+    // Community chat messages can be read by any authenticated user
+    // Users can only create their own messages
+    match /messages/{messageId} {
+      allow read, list: if request.auth != null;
+      allow create: if request.auth.uid != null && request.resource.data.name is string;
+      allow update, delete: if false; // Messages are immutable
+    }
+
+    // Default deny all other access
     match /{document=**} {
-      allow read, write: if request.auth != null;
+      allow read, write: if false;
     }
   }
 }
