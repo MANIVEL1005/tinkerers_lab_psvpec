@@ -1,6 +1,7 @@
 
 'use client';
 
+import { useMemo } from 'react';
 import { FileText, FlaskConical, Users, CheckCircle, XCircle, ListTodo, Bot, UserCheck } from 'lucide-react';
 import { StatCard } from './StatCard';
 import { ProjectRequests } from './ProjectRequests';
