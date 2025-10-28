@@ -1,15 +1,28 @@
 
 'use client';
 
-import { useAuthGuard } from '@/hooks/useAuthGuard';
 import { AdminDashboard } from './components/AdminDashboard';
 import { Loader2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 export default function AdminPage() {
-  const { user, isAdmin, isCheckingAdmin } = useAuthGuard({ requireAdmin: true, redirectUnauthenticated: '/admin/login' });
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isChecking, setIsChecking] = useState(true);
+  const router = useRouter();
 
-  // Show a loading spinner while the initial auth check AND admin status check are running.
-  if (isCheckingAdmin) {
+  useEffect(() => {
+    // This check runs only on the client-side
+    const adminStatus = localStorage.getItem('isAdminLoggedIn');
+    if (adminStatus === 'true') {
+      setIsLoggedIn(true);
+    } else {
+      router.push('/admin/login');
+    }
+    setIsChecking(false);
+  }, [router]);
+
+  if (isChecking) {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
@@ -18,8 +31,7 @@ export default function AdminPage() {
     );
   }
 
-  // After all checks are complete, if the user is an admin, show the dashboard.
-  if (user && isAdmin) {
+  if (isLoggedIn) {
     return (
       <div className="container mx-auto px-4 py-12">
           <AdminDashboard />
@@ -27,12 +39,11 @@ export default function AdminPage() {
     );
   }
   
-  // If the checks are done and the user is not an authorized admin, show access denied.
-  // The guard handles redirecting unauthenticated users.
+  // This will be shown briefly before redirecting if not logged in.
   return (
       <div className="container mx-auto px-4 py-12 text-center">
-          <h1 className="text-3xl font-bold">Access Denied</h1>
-          <p className="text-muted-foreground mt-4">You do not have permission to view this page.</p>
+          <h1 className="text-3xl font-bold">Redirecting...</h1>
+          <p className="text-muted-foreground mt-4">You must be an authorized admin to view this page.</p>
       </div>
   );
 }

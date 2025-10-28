@@ -6,10 +6,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Check, X, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useFirestore } from '@/firebase';
-import { doc, updateDoc } from 'firebase/firestore';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { UserProfile } from '@/lib/types';
 
@@ -30,38 +26,26 @@ interface LabRequestsProps {
 export function LabRequests({ requests, usersMap, onUpdate }: LabRequestsProps) {
   const [loading, setLoading] = useState<Record<string, boolean>>({});
   const { toast } = useToast();
-  const firestore = useFirestore();
 
   const getUserForRequest = (userId: string) => {
     return usersMap.get(userId);
   }
 
-  const handleUpdateStatus = (id: string, status: 'approved' | 'rejected') => {
-    if (!firestore) return;
-
+  const handleUpdateStatus = async (id: string, status: 'approved' | 'rejected') => {
     setLoading(prev => ({...prev, [id]: true}));
-    const requestDocRef = doc(firestore, 'labAccessRequests', id);
-    const updateData = { status };
     
-    updateDoc(requestDocRef, updateData)
-        .then(() => {
-            toast({
-                title: `Request ${status}`,
-                description: `The lab access request has been ${status}.`
-            });
-            onUpdate();
-        })
-        .catch(serverError => {
-            const permissionError = new FirestorePermissionError({
-                path: requestDocRef.path,
-                operation: 'update',
-                requestResourceData: updateData,
-            });
-            errorEmitter.emit('permission-error', permissionError);
-        })
-        .finally(() => {
-            setLoading(prev => ({...prev, [id]: false}));
-        });
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    console.log(`Lab Request ${id} status updated to ${status} (Static)`);
+
+    toast({
+        title: `Request ${status} (Static)`,
+        description: `The lab access request has been ${status}.`
+    });
+
+    onUpdate();
+    setLoading(prev => ({...prev, [id]: false}));
   };
 
   return (

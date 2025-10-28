@@ -6,8 +6,6 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useAuth } from '@/firebase';
-import { signInWithEmailAndPassword } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -23,10 +21,15 @@ const formSchema = z.object({
 
 type LoginFormValue = z.infer<typeof formSchema>;
 
+// Hardcoded admin credentials
+const ADMIN_USERS = {
+  'abinamani123@gmail.com': 'Psvpec@2025',
+  'tl@psvpec.in': 'Psvpec@2025',
+};
+
 export default function AdminLoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
-  const auth = useAuth();
   const { toast } = useToast();
 
   const form = useForm<LoginFormValue>({
@@ -34,48 +37,30 @@ export default function AdminLoginPage() {
     defaultValues: { email: '', password: '' },
   });
 
-  const onSubmit = async (data: LoginFormValue) => {
+  const onSubmit = (data: LoginFormValue) => {
     setIsLoading(true);
-    if (!auth) {
-      toast({
-        title: 'Login Failed',
-        description: 'Authentication service is not available.',
-        variant: 'destructive',
-      });
-      setIsLoading(false);
-      return;
-    }
-    
-    try {
-      const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
-      // Force a refresh of the ID token to get the latest custom claims.
-      await userCredential.user.getIdToken(true);
-      const idTokenResult = await userCredential.user.getIdTokenResult();
-      
-      if (idTokenResult.claims.admin) {
+
+    const expectedPassword = ADMIN_USERS[data.email.toLowerCase() as keyof typeof ADMIN_USERS];
+
+    // Simulate network delay
+    setTimeout(() => {
+      if (expectedPassword && data.password === expectedPassword) {
         toast({
           title: 'Login Successful',
           description: 'Redirecting to admin dashboard...',
         });
+        // Use localStorage for static admin session
+        localStorage.setItem('isAdminLoggedIn', 'true');
         router.push('/admin');
       } else {
-        await auth.signOut();
         toast({
           title: 'Access Denied',
-          description: 'This account does not have admin privileges.',
+          description: 'Invalid credentials or not an authorized admin.',
           variant: 'destructive',
         });
+        setIsLoading(false);
       }
-    } catch (error: any) {
-      console.error(error);
-      toast({
-        title: 'Login Failed',
-        description: error.message || 'An unexpected error occurred.',
-        variant: 'destructive',
-      });
-    } finally {
-      setIsLoading(false);
-    }
+    }, 1000);
   };
 
   return (

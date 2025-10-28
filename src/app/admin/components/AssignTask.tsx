@@ -8,10 +8,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useFirestore } from '@/firebase';
-import { addDoc, collection } from 'firebase/firestore';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
 import { sendTaskEmail } from '@/ai/flows/send-task-email';
 
 interface User {
@@ -30,11 +26,10 @@ export function AssignTask({ users, onTaskAssigned }: AssignTaskProps) {
   const [selectedUserId, setSelectedUserId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
-  const firestore = useFirestore();
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const selectedUser = users?.find(u => u.id === selectedUserId);
-    if (!firestore || !description || !selectedUser) {
+    if (!description || !selectedUser) {
         toast({
             title: "Incomplete Information",
             description: "Please select a user and provide a task description.",
@@ -45,53 +40,43 @@ export function AssignTask({ users, onTaskAssigned }: AssignTaskProps) {
     
     setIsLoading(true);
 
-    const taskData = {
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    console.log("Task Assigned (Static):", {
         description,
         assignedTo: selectedUser.id,
         status: 'pending'
-    };
-    const tasksCollectionRef = collection(firestore, 'tasks');
-    
-    addDoc(tasksCollectionRef, taskData).then(() => {
-        toast({
-            title: "Task Assigned!",
-            description: "The task has been successfully assigned to the user."
-        });
-
-        onTaskAssigned();
-
-        // Send email after task is successfully assigned
-        sendTaskEmail({
-            email: selectedUser.email,
-            taskDescription: description,
-        }).then(() => {
-            toast({
-                title: "Email Sent!",
-                description: `An email notification has been sent to ${selectedUser.name}.`
-            });
-        }).catch((emailError) => {
-            console.error("Failed to send email:", emailError);
-            toast({
-              title: "Email Failed",
-              description: "Task was assigned, but the email notification could not be sent.",
-              variant: "destructive",
-            });
-        });
-
-        setDescription('');
-        setSelectedUserId('');
-
-    }).catch(serverError => {
-        const permissionError = new FirestorePermissionError({
-            path: tasksCollectionRef.path,
-            operation: 'create',
-            requestResourceData: taskData,
-        });
-        errorEmitter.emit('permission-error', permissionError);
-        // The global error handler will show the error, no need for a toast here.
-    }).finally(() => {
-        setIsLoading(false);
     });
+
+    toast({
+        title: "Task Assigned! (Static)",
+        description: "The task has been successfully assigned to the user."
+    });
+
+    onTaskAssigned();
+
+    // Send email after task is successfully assigned
+    sendTaskEmail({
+        email: selectedUser.email,
+        taskDescription: description,
+    }).then(() => {
+        toast({
+            title: "Email Sent!",
+            description: `An email notification has been sent to ${selectedUser.name}.`
+        });
+    }).catch((emailError) => {
+        console.error("Failed to send email:", emailError);
+        toast({
+          title: "Email Failed",
+          description: "Task was assigned, but the email notification could not be sent.",
+          variant: "destructive",
+        });
+    });
+
+    setDescription('');
+    setSelectedUserId('');
+    setIsLoading(false);
   };
 
   return (
