@@ -3,9 +3,6 @@ import { NextResponse } from 'next/server';
 import admin from 'firebase-admin';
 import { z } from 'zod';
 
-// Load environment variables for server-side
-import 'dotenv/config';
-
 const adminRegisterSchema = z.object({
   name: z.string().min(2, 'Name is too short'),
   email: z.string().email('Invalid email address'),
@@ -14,13 +11,10 @@ const adminRegisterSchema = z.object({
 });
 
 function initializeFirebaseAdmin() {
-  // Check if the app is already initialized to prevent re-initialization
   if (admin.apps.length > 0) {
     return admin.app();
   }
 
-  // The service account key is expected to be in a single environment variable,
-  // especially in serverless environments like Vercel or Firebase App Hosting.
   const serviceAccountString = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
 
   if (!serviceAccountString) {
@@ -31,7 +25,6 @@ function initializeFirebaseAdmin() {
   try {
     const serviceAccount = JSON.parse(serviceAccountString);
 
-    // Initialize the app with credentials and the database URL, which is often required.
     return admin.initializeApp({
       credential: admin.credential.cert(serviceAccount),
       databaseURL: `https://${serviceAccount.project_id}.firebaseio.com`,
@@ -62,18 +55,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'The provided secret key is incorrect.' }, { status: 403 });
     }
 
-    // 1. Create user in Firebase Auth
     const userRecord = await admin.auth().createUser({
       email,
       password,
       displayName: name,
-      emailVerified: true, // Admins are verified by default
+      emailVerified: true,
     });
 
-    // 2. Set custom claim to identify user as an admin
     await admin.auth().setCustomUserClaims(userRecord.uid, { admin: true });
 
-    // 3. Create user profile in Firestore
     const db = admin.firestore();
     await db.collection('users').doc(userRecord.uid).set({
       name,
@@ -100,3 +90,4 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: errorMessage }, { status: 500 });
   }
 }
+
