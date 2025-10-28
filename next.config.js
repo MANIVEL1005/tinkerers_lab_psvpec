@@ -1,5 +1,4 @@
 
-require('dotenv').config();
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -93,7 +92,8 @@ const nextConfig = {
         pathname: '/**',
       },
       {
-        protocol: 'https',
+        protocol: 'https'
+        ,
         hostname: 'chrisclaxton.me.uk',
         port: '',
         pathname: '/**',

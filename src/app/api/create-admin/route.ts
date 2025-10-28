@@ -3,6 +3,9 @@ import { NextResponse } from 'next/server';
 import admin from 'firebase-admin';
 import { z } from 'zod';
 
+// Load environment variables directly from .env file
+require('dotenv').config();
+
 // Correctly type the service account
 interface ServiceAccount {
   projectId?: string;
