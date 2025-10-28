@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "User": {
@@ -7,15 +8,10 @@
       "properties": {
         "name": { "type": "string", "description": "The user's full name." },
         "email": { "type": "string", "format": "email", "description": "The user's email address." },
-        "department": { "type": "string", "description": "The user's academic department." },
-        "year": { "type": "number", "description": "The user's year of study." },
-        "college": { "type": "string", "description": "The user's college." },
-        "phoneNumber": { "type": "string", "description": "The user's phone number." },
-        "registrationNumber": { "type": "string", "description": "The user's college registration number." },
         "isVerified": { "type": "boolean", "description": "Whether the user has verified their email address." },
         "role": { "type": "string", "description": "The role of the user.", "enum": ["user", "admin"] }
       },
-      "required": ["name", "email", "department", "year", "college", "isVerified", "role"]
+      "required": ["name", "email", "isVerified", "role"]
     },
     "Project": {
       "title": "Project",

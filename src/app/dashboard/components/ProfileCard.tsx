@@ -5,17 +5,7 @@ import { doc } from 'firebase/firestore';
 import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-
-interface UserProfile {
-    name: string;
-    email: string;
-    department: string;
-    year: number;
-    college: string;
-    phoneNumber: string;
-    registrationNumber: string;
-    role: 'user' | 'admin';
-}
+import type { UserProfile } from '@/lib/types';
 
 export function ProfileCard({ userId }: { userId: string }) {
   const firestore = useFirestore();
@@ -57,7 +47,7 @@ export function ProfileCard({ userId }: { userId: string }) {
     <Card>
       <CardHeader>
         <CardTitle>My Profile</CardTitle>
-        <CardDescription>Your personal and academic information. Contact an admin to update.</CardDescription>
+        <CardDescription>Your personal information. Contact an admin to update.</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
@@ -70,26 +60,6 @@ export function ProfileCard({ userId }: { userId: string }) {
                 <p>{userProfile.email}</p>
             </div>
             <div className="space-y-1">
-                <p className="font-medium text-muted-foreground">Department</p>
-                <p>{userProfile.department}</p>
-            </div>
-            <div className="space-y-1">
-                <p className="font-medium text-muted-foreground">Year</p>
-                <p>{userProfile.year}</p>
-            </div>
-            <div className="space-y-1">
-                <p className="font-medium text-muted-foreground">College</p>
-                <p>{userProfile.college}</p>
-            </div>
-             <div className="space-y-1">
-                <p className="font-medium text-muted-foreground">Phone Number</p>
-                <p>{userProfile.phoneNumber}</p>
-            </div>
-             <div className="space-y-1">
-                <p className="font-medium text-muted-foreground">Registration No.</p>
-                <p>{userProfile.registrationNumber}</p>
-            </div>
-             <div className="space-y-1">
                 <p className="font-medium text-muted-foreground">Role</p>
                 <p className="capitalize">{userProfile.role}</p>
             </div>

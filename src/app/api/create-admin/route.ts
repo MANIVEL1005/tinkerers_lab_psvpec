@@ -61,12 +61,7 @@ export async function POST(request: Request) {
     
     const { name, email, password, secretKey } = parsedData.data;
 
-    const allowedEmails = ['abinamani123@gmail.com', 'tl@psvpec.in'];
     const adminSecretKey = process.env.NEXT_PUBLIC_ADMIN_SECRET_KEY || 'PSVPEC@2025';
-
-    if (!allowedEmails.includes(email)) {
-      return NextResponse.json({ error: 'This email is not authorized for admin registration.' }, { status: 403 });
-    }
 
     if (secretKey !== adminSecretKey) {
       return NextResponse.json({ error: 'The provided secret key is incorrect.' }, { status: 403 });
@@ -90,16 +85,12 @@ export async function POST(request: Request) {
       email,
       isVerified: true,
       role: 'admin',
-      department: 'Administration',
-      year: 0,
-      college: 'PSVPEC',
-      registrationNumber: 'N/A',
-      phoneNumber: 'N/A',
     });
 
     return NextResponse.json({ uid: userRecord.uid, message: 'Admin user created successfully' });
 
-  } catch (error: any) {
+  } catch (error: any)
+{
     console.error('Admin Creation Error:', error);
     
     let errorMessage = 'An unexpected error occurred.';
