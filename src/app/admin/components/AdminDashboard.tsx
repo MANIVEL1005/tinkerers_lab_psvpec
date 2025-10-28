@@ -2,7 +2,8 @@
 'use client';
 
 import { useMemo } from 'react';
-import { FileText, FlaskConical, Users, CheckCircle, XCircle, ListTodo, Bot, UserCheck } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { FileText, FlaskConical, Users, CheckCircle, XCircle, ListTodo, Bot, UserCheck, LogOut } from 'lucide-react';
 import { StatCard } from './StatCard';
 import { ProjectRequests } from './ProjectRequests';
 import { LabRequests } from './LabRequests';
@@ -12,10 +13,12 @@ import { Separator } from '@/components/ui/separator';
 import type { UserProfile, Project, LabAccessRequest, Task } from '@/lib/types';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
+import { Button } from '@/components/ui/button';
 
 
 export function AdminDashboard() {
     const firestore = useFirestore();
+    const router = useRouter();
 
     const usersQuery = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
     const projectsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'projects') : null, [firestore]);
@@ -52,13 +55,24 @@ export function AdminDashboard() {
         refetchTasks();
     };
 
+    const handleAdminLogout = () => {
+        localStorage.removeItem('isAdminLoggedIn');
+        router.push('/admin/login');
+    };
+
     const isLoading = loadingUsers || loadingProjects || loadingLabRequests || loadingTasks;
 
     return (
         <div className="space-y-8">
-            <div>
-                <h1 className="text-3xl font-bold">Admin Dashboard</h1>
-                <p className="text-muted-foreground">Oversee and manage all hub activities from a single place.</p>
+            <div className="flex justify-between items-center">
+                <div>
+                    <h1 className="text-3xl font-bold">Admin Dashboard</h1>
+                    <p className="text-muted-foreground">Oversee and manage all hub activities from a single place.</p>
+                </div>
+                <Button variant="outline" onClick={handleAdminLogout}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Logout
+                </Button>
             </div>
 
             <Separator />
