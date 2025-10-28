@@ -14,16 +14,21 @@ function initializeFirebaseAdmin() {
     return admin.app();
   }
 
-  // The service account is constructed from individual environment variables
-  // This is a more reliable method in some serverless environments
   const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
   const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-  // Private key needs to have newline characters correctly formatted
+  // This is the crucial part: In serverless environments, the private key from an env var
+  // often has its newlines escaped. We must replace them back to actual newlines.
   const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
 
   if (!projectId || !clientEmail || !privateKey) {
-    console.error('Firebase Admin SDK Initialization Error: Required environment variables (NEXT_PUBLIC_FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY) are not set.');
-    throw new Error('Server configuration error: Firebase Admin credentials are not set completely. Please check environment variables.');
+    let missingVars = [];
+    if (!projectId) missingVars.push('NEXT_PUBLIC_FIREBASE_PROJECT_ID');
+    if (!clientEmail) missingVars.push('FIREBASE_CLIENT_EMAIL');
+    if (!privateKey) missingVars.push('FIREBASE_PRIVATE_KEY');
+    
+    const errorMessage = `Firebase Admin SDK Initialization Error: The following required environment variables are not set: ${missingVars.join(', ')}. Please check your server configuration.`;
+    console.error(errorMessage);
+    throw new Error(errorMessage);
   }
 
   try {
@@ -37,7 +42,7 @@ function initializeFirebaseAdmin() {
     });
   } catch (error: any) {
     console.error('Firebase Admin SDK Initialization Error: Failed to initialize app.', error.message);
-    throw new Error('Failed to initialize Firebase Admin SDK. Check server logs for details.');
+    throw new Error('Failed to initialize Firebase Admin SDK. Check server logs for details. This is often due to an invalid private key format.');
   }
 }
 
@@ -82,11 +87,11 @@ export async function POST(request: Request) {
   } catch (error: any) {
     console.error('Admin Creation Error:', error);
     
-    let errorMessage = 'An unexpected error occurred.';
+    let errorMessage = 'An unexpected error occurred during admin creation.';
     if (error.code === 'auth/email-already-exists') {
         errorMessage = 'An admin with this email already exists.';
-    } else if (error.message.includes('Firebase Admin credentials')) {
-        errorMessage = error.message;
+    } else if (error.message.includes('Firebase Admin SDK Initialization Error')) {
+        errorMessage = error.message; // Use the more specific error from initialization
     }
 
     return NextResponse.json({ error: errorMessage }, { status: 500 });
