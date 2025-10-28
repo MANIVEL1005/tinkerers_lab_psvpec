@@ -21,9 +21,10 @@ interface Project {
 
 interface ProjectRequestsProps {
     projects: Project[] | null;
+    onUpdate: () => void;
 }
 
-export function ProjectRequests({ projects }: ProjectRequestsProps) {
+export function ProjectRequests({ projects, onUpdate }: ProjectRequestsProps) {
   const [loading, setLoading] = useState<Record<string, boolean>>({});
   const { toast } = useToast();
   const firestore = useFirestore();
@@ -41,6 +42,7 @@ export function ProjectRequests({ projects }: ProjectRequestsProps) {
             title: `Project ${status}`,
             description: `The project has been ${status}.`
         });
+        onUpdate();
       })
       .catch((serverError) => {
         const permissionError = new FirestorePermissionError({

@@ -9,7 +9,7 @@ import { AssignTask } from './AssignTask';
 import { TaskList } from './TaskList';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, Timestamp } from 'firebase/firestore';
-import { useMemo } from 'react';
+import { useMemo, useCallback } from 'react';
 import { subDays } from 'date-fns';
 import { Separator } from '@/components/ui/separator';
 import type { UserProfile, Project, LabAccessRequest, Task } from '@/lib/types';
@@ -25,15 +25,26 @@ export function AdminDashboard() {
   const labRequestsCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'labAccessRequests') : null, [firestore]);
   const tasksCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'tasks') : null, [firestore]);
 
-  const { data: usersData, isLoading: usersLoading } = useCollection<UserProfile>(usersCollectionRef);
-  const { data: projectsData, isLoading: projectsLoading } = useCollection<Project>(projectsCollectionRef);
-  const { data: labRequestsData, isLoading: labRequestsLoading } = useCollection<LabAccessRequest>(labRequestsCollectionRef);
-  const { data: tasksData, isLoading: tasksLoading } = useCollection<Task>(tasksCollectionRef);
+  const { data: usersData, isLoading: usersLoading, refetch: refetchUsers } = useCollection<UserProfile>(usersCollectionRef);
+  const { data: projectsData, isLoading: projectsLoading, refetch: refetchProjects } = useCollection<Project>(projectsCollectionRef);
+  const { data: labRequestsData, isLoading: labRequestsLoading, refetch: refetchLabRequests } = useCollection<LabAccessRequest>(labRequestsCollectionRef);
+  const { data: tasksData, isLoading: tasksLoading, refetch: refetchTasks } = useCollection<Task>(tasksCollectionRef);
+  
+  const handleDataUpdate = useCallback(() => {
+    refetchProjects();
+    refetchLabRequests();
+    refetchTasks();
+  }, [refetchProjects, refetchLabRequests, refetchTasks]);
+
 
   const users = usersData ?? [];
   const projects = projectsData ?? [];
   const labRequests = labRequestsData ?? [];
   const tasks = tasksData ?? [];
+
+  const usersMap = useMemo(() => {
+    return new Map(users.map(user => [user.id, user]));
+  }, [users]);
 
   const pendingProjects = useMemo(() => projects.filter(p => p.status === 'pending'), [projects]);
   const approvedProjectsCount = useMemo(() => projects.filter(p => p.status === 'approved').length, [projects]);
@@ -106,8 +117,8 @@ export function AdminDashboard() {
         <div className="space-y-8">
             <h2 className="text-2xl font-bold flex items-center gap-2"><Bot /> Decision Making</h2>
             <div className="grid gap-8 lg:grid-cols-2">
-                <ProjectRequests projects={isLoading ? [] : pendingProjects} />
-                <LabRequests requests={isLoading ? [] : pendingLabRequests} users={users} />
+                <ProjectRequests projects={isLoading ? [] : pendingProjects} onUpdate={handleDataUpdate} />
+                <LabRequests requests={isLoading ? [] : pendingLabRequests} usersMap={usersMap} onUpdate={handleDataUpdate} />
             </div>
         </div>
 
@@ -116,11 +127,11 @@ export function AdminDashboard() {
         <div className="space-y-8">
             <h2 className="text-2xl font-bold flex items-center gap-2"><Bot /> Assign Task</h2>
             <div className="grid gap-4 grid-cols-1 lg:grid-cols-2 items-start">
-              <AssignTask users={users} />
+              <AssignTask users={users} onTaskAssigned={handleDataUpdate} />
             </div>
             <div className="grid gap-8 lg:grid-cols-2">
-              <TaskList title="Assigned Tasks" description="These tasks are currently in progress." tasks={isLoading ? [] : pendingTasks} users={users} />
-              <TaskList title="Completed Tasks (Last 3 Days)" description="Tasks completed recently." tasks={isLoading ? [] : completedTasks} users={users} />
+              <TaskList title="Assigned Tasks" description="These tasks are currently in progress." tasks={isLoading ? [] : pendingTasks} usersMap={usersMap} />
+              <TaskList title="Completed Tasks (Last 3 Days)" description="Tasks completed recently." tasks={isLoading ? [] : completedTasks} usersMap={usersMap} />
             </div>
         </div>
       </div>

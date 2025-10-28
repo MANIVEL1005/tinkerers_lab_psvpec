@@ -8,6 +8,8 @@ import { CheckCircle, ListTodo } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Timestamp } from 'firebase/firestore';
 import { format } from 'date-fns';
+import type { UserProfile } from '@/lib/types';
+
 
 interface Task {
     id: string;
@@ -17,17 +19,11 @@ interface Task {
     completedAt?: Timestamp | Date | string;
 }
 
-interface User {
-    id: string;
-    name: string;
-    email?: string;
-}
-
 interface TaskListProps {
     title: string;
     description: string;
     tasks: Task[] | null;
-    users: User[] | null;
+    usersMap: Map<string, UserProfile>;
 }
 
 const statusConfig = {
@@ -35,10 +31,10 @@ const statusConfig = {
     completed: { label: 'Completed', icon: <CheckCircle className="h-4 w-4" />, color: 'bg-green-500/20 text-green-500 border-green-500/30' },
 };
 
-export function TaskList({ title, description, tasks, users }: TaskListProps) {
+export function TaskList({ title, description, tasks, usersMap }: TaskListProps) {
 
   const getUserForTask = (userId: string) => {
-    return users?.find(user => user.id === userId);
+    return usersMap.get(userId);
   }
 
   const getFormattedDate = (date: Task['completedAt']) => {
@@ -47,7 +43,7 @@ export function TaskList({ title, description, tasks, users }: TaskListProps) {
     return format(d, 'PP'); // e.g., "Sep 28, 2023"
   }
 
-  const isLoading = !tasks || !users;
+  const isLoading = !tasks;
 
   return (
     <Card>
@@ -102,5 +98,3 @@ export function TaskList({ title, description, tasks, users }: TaskListProps) {
     </Card>
   );
 }
-
-    

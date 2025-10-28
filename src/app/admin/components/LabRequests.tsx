@@ -11,6 +11,7 @@ import { doc, updateDoc } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import type { UserProfile } from '@/lib/types';
 
 
 interface Request {
@@ -20,24 +21,19 @@ interface Request {
     status: 'pending' | 'approved' | 'rejected';
 }
 
-interface User {
-    id: string;
-    name: string;
-    email?: string;
-}
-
 interface LabRequestsProps {
     requests: Request[] | null;
-    users: User[] | null;
+    usersMap: Map<string, UserProfile>;
+    onUpdate: () => void;
 }
 
-export function LabRequests({ requests, users }: LabRequestsProps) {
+export function LabRequests({ requests, usersMap, onUpdate }: LabRequestsProps) {
   const [loading, setLoading] = useState<Record<string, boolean>>({});
   const { toast } = useToast();
   const firestore = useFirestore();
 
   const getUserForRequest = (userId: string) => {
-    return users?.find(user => user.id === userId);
+    return usersMap.get(userId);
   }
 
   const handleUpdateStatus = (id: string, status: 'approved' | 'rejected') => {
@@ -53,6 +49,7 @@ export function LabRequests({ requests, users }: LabRequestsProps) {
                 title: `Request ${status}`,
                 description: `The lab access request has been ${status}.`
             });
+            onUpdate();
         })
         .catch(serverError => {
             const permissionError = new FirestorePermissionError({

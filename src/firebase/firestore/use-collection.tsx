@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   Query,
   onSnapshot,
@@ -9,6 +9,7 @@ import {
   FirestoreError,
   QuerySnapshot,
   CollectionReference,
+  getDocs,
 } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
@@ -24,6 +25,7 @@ export interface UseCollectionResult<T> {
   data: WithId<T>[] | null; // Document data with ID, or null.
   isLoading: boolean;       // True if loading.
   error: FirestoreError | Error | null; // Error object, or null.
+  refetch: () => void; // Function to manually refetch data.
 }
 
 /**
@@ -47,8 +49,32 @@ export function useCollection<T = any>(
   type StateDataType = ResultItemType[] | null;
 
   const [data, setData] = useState<StateDataType>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(true); // Start loading initially
   const [error, setError] = useState<FirestoreError | Error | null>(null);
+
+  const refetch = useCallback(() => {
+    if (!memoizedTargetRefOrQuery) {
+        return;
+    }
+    setIsLoading(true);
+    getDocs(memoizedTargetRefOrQuery)
+        .then(snapshot => {
+            const results: ResultItemType[] = [];
+            for (const doc of snapshot.docs) {
+                results.push({ ...(doc.data() as T), id: doc.id });
+            }
+            setData(results);
+            setError(null);
+        })
+        .catch(err => {
+            // Handle error similarly to onSnapshot's error callback
+            console.error("Error refetching collection:", err);
+            setError(err);
+        })
+        .finally(() => {
+            setIsLoading(false);
+        });
+  }, [memoizedTargetRefOrQuery]);
 
   useEffect(() => {
     if (!memoizedTargetRefOrQuery) {
@@ -61,7 +87,6 @@ export function useCollection<T = any>(
     setIsLoading(true);
     setError(null);
 
-    // Directly use memoizedTargetRefOrQuery as it's assumed to be the final query
     const unsubscribe = onSnapshot(
       memoizedTargetRefOrQuery,
       (snapshot: QuerySnapshot<DocumentData>) => {
@@ -79,9 +104,6 @@ export function useCollection<T = any>(
         if (memoizedTargetRefOrQuery.type === 'collection') {
           path = (memoizedTargetRefOrQuery as CollectionReference).path;
         } else {
-          // Fallback for Query type
-          // This is a simplified approach. In a real-world scenario, you might need more complex logic
-          // to reconstruct the path from a query, but for most simple queries this should be sufficient.
           path = (memoizedTargetRefOrQuery as Query)._query.path.toString();
         }
 
@@ -100,7 +122,7 @@ export function useCollection<T = any>(
     );
 
     return () => unsubscribe();
-  }, [memoizedTargetRefOrQuery]); // Re-run if the target query/reference changes.
+  }, [memoizedTargetRefOrQuery]);
 
-  return { data, isLoading, error };
+  return { data, isLoading, error, refetch };
 }

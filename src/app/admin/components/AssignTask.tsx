@@ -22,9 +22,10 @@ interface User {
 
 interface AssignTaskProps {
     users: User[] | null;
+    onTaskAssigned: () => void;
 }
 
-export function AssignTask({ users }: AssignTaskProps) {
+export function AssignTask({ users, onTaskAssigned }: AssignTaskProps) {
   const [description, setDescription] = useState('');
   const [selectedUserId, setSelectedUserId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -56,6 +57,8 @@ export function AssignTask({ users }: AssignTaskProps) {
             title: "Task Assigned!",
             description: "The task has been successfully assigned to the user."
         });
+
+        onTaskAssigned();
 
         // Send email after task is successfully assigned
         sendTaskEmail({
