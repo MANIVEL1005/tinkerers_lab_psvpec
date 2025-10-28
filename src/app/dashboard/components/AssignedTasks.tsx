@@ -109,5 +109,3 @@ export function AssignedTasks({ userId }: { userId: string }) {
     </Card>
   );
 }
-
-    
