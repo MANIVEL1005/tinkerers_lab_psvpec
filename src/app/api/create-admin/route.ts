@@ -29,6 +29,7 @@ function initializeFirebaseAdmin() {
     };
 
     if (!serviceAccount.projectId || !serviceAccount.privateKey || !serviceAccount.clientEmail) {
+        console.error('Firebase Admin SDK credentials are not fully set in environment variables.');
         throw new Error('Firebase Admin SDK credentials are not set in environment variables.');
     }
     
@@ -91,6 +92,8 @@ export async function POST(request: Request) {
     let errorMessage = 'An unexpected error occurred.';
     if (error.code === 'auth/email-already-exists') {
         errorMessage = 'An admin with this email already exists.';
+    } else if (error.message.includes('Firebase Admin SDK credentials')) {
+        errorMessage = 'Server configuration error: Could not initialize admin services.';
     } else if (error.message) {
         errorMessage = error.message;
     }
@@ -98,4 +101,3 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: errorMessage }, { status: 500 });
   }
 }
-
