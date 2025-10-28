@@ -6,6 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Check, X, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useFirestore } from '@/firebase';
+import { doc, updateDoc } from 'firebase/firestore';
 
 interface Project {
     id: string;
@@ -23,21 +25,30 @@ interface ProjectRequestsProps {
 export function ProjectRequests({ projects, onUpdate }: ProjectRequestsProps) {
   const [loading, setLoading] = useState<Record<string, boolean>>({});
   const { toast } = useToast();
+  const firestore = useFirestore();
 
   const handleUpdateStatus = async (id: string, status: 'approved' | 'rejected') => {
+    if (!firestore) return;
     setLoading(prev => ({ ...prev, [id]: true }));
 
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    console.log(`Project ${id} status updated to ${status} (Static)`);
+    const projectRef = doc(firestore, 'projects', id);
 
-    toast({
-        title: `Project ${status} (Static)`,
-        description: `The project has been ${status}.`
-    });
+    try {
+        await updateDoc(projectRef, { status });
+        toast({
+            title: `Project ${status}`,
+            description: `The project has been successfully ${status}.`
+        });
+        onUpdate(); // Refreshes the data on the dashboard
+    } catch (error) {
+        console.error("Error updating project status: ", error);
+        toast({
+            title: "Update Failed",
+            description: "Could not update the project status. Please try again.",
+            variant: "destructive"
+        });
+    }
 
-    onUpdate();
     setLoading(prev => ({ ...prev, [id]: false }));
   };
 

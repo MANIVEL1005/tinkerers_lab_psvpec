@@ -8,6 +8,8 @@ import { Check, X, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { UserProfile } from '@/lib/types';
+import { useFirestore } from '@/firebase';
+import { doc, updateDoc } from 'firebase/firestore';
 
 
 interface Request {
@@ -26,25 +28,34 @@ interface LabRequestsProps {
 export function LabRequests({ requests, usersMap, onUpdate }: LabRequestsProps) {
   const [loading, setLoading] = useState<Record<string, boolean>>({});
   const { toast } = useToast();
+  const firestore = useFirestore();
 
   const getUserForRequest = (userId: string) => {
     return usersMap.get(userId);
   }
 
   const handleUpdateStatus = async (id: string, status: 'approved' | 'rejected') => {
+    if (!firestore) return;
     setLoading(prev => ({...prev, [id]: true}));
     
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    console.log(`Lab Request ${id} status updated to ${status} (Static)`);
+    const requestRef = doc(firestore, 'labAccessRequests', id);
 
-    toast({
-        title: `Request ${status} (Static)`,
-        description: `The lab access request has been ${status}.`
-    });
+    try {
+        await updateDoc(requestRef, { status });
+        toast({
+            title: `Request ${status}`,
+            description: `The lab access request has been ${status}.`
+        });
+        onUpdate();
+    } catch (error) {
+        console.error("Error updating lab access request: ", error);
+        toast({
+            title: "Update Failed",
+            description: "Could not update the request status. Please try again.",
+            variant: "destructive"
+        });
+    }
 
-    onUpdate();
     setLoading(prev => ({...prev, [id]: false}));
   };
 

@@ -9,15 +9,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { sendTaskEmail } from '@/ai/flows/send-task-email';
+import { useFirestore } from '@/firebase';
+import { addDoc, collection } from 'firebase/firestore';
+import type { UserProfile } from '@/lib/types';
 
-interface User {
-    id: string;
-    name: string;
-    email: string;
-}
 
 interface AssignTaskProps {
-    users: User[] | null;
+    users: UserProfile[] | null;
     onTaskAssigned: () => void;
 }
 
@@ -26,10 +24,11 @@ export function AssignTask({ users, onTaskAssigned }: AssignTaskProps) {
   const [selectedUserId, setSelectedUserId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const firestore = useFirestore();
 
   const handleSubmit = async () => {
     const selectedUser = users?.find(u => u.id === selectedUserId);
-    if (!description || !selectedUser) {
+    if (!description || !selectedUser || !firestore) {
         toast({
             title: "Incomplete Information",
             description: "Please select a user and provide a task description.",
@@ -39,43 +38,53 @@ export function AssignTask({ users, onTaskAssigned }: AssignTaskProps) {
     }
     
     setIsLoading(true);
-
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
     
-    console.log("Task Assigned (Static):", {
+    const taskData = {
         description,
         assignedTo: selectedUser.id,
         status: 'pending'
-    });
+    };
 
-    toast({
-        title: "Task Assigned! (Static)",
-        description: "The task has been successfully assigned to the user."
-    });
+    try {
+        await addDoc(collection(firestore, 'tasks'), taskData);
 
-    onTaskAssigned();
-
-    // Send email after task is successfully assigned
-    sendTaskEmail({
-        email: selectedUser.email,
-        taskDescription: description,
-    }).then(() => {
         toast({
-            title: "Email Sent!",
-            description: `An email notification has been sent to ${selectedUser.name}.`
+            title: "Task Assigned!",
+            description: "The task has been successfully assigned to the user."
         });
-    }).catch((emailError) => {
-        console.error("Failed to send email:", emailError);
-        toast({
-          title: "Email Failed",
-          description: "Task was assigned, but the email notification could not be sent.",
-          variant: "destructive",
-        });
-    });
 
-    setDescription('');
-    setSelectedUserId('');
+        onTaskAssigned();
+
+        // Send email after task is successfully assigned
+        sendTaskEmail({
+            email: selectedUser.email,
+            taskDescription: description,
+        }).then(() => {
+            toast({
+                title: "Email Sent!",
+                description: `An email notification has been sent to ${selectedUser.name}.`
+            });
+        }).catch((emailError) => {
+            console.error("Failed to send email:", emailError);
+            toast({
+              title: "Email Failed",
+              description: "Task was assigned, but the email notification could not be sent.",
+              variant: "destructive",
+            });
+        });
+
+        setDescription('');
+        setSelectedUserId('');
+
+    } catch (error) {
+        console.error("Error assigning task: ", error);
+        toast({
+            title: "Assignment Failed",
+            description: "Could not assign the task. Please try again.",
+            variant: "destructive"
+        });
+    }
+
     setIsLoading(false);
   };
 
