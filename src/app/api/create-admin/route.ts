@@ -20,32 +20,34 @@ function initializeFirebaseAdmin() {
     return admin.app();
   }
 
-  const encodedServiceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_BASE64;
   const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
+  // This is the crucial part: correctly formatting the private key from a single-line env var.
+  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
 
-  if (!encodedServiceAccount) {
-    const errorMessage = 'Firebase Admin SDK Initialization Error: The FIREBASE_SERVICE_ACCOUNT_BASE64 environment variable is not set. Please encode your service account JSON to Base64 and set it.';
+  if (!projectId || !clientEmail || !privateKey) {
+    const missingVars = [];
+    if (!projectId) missingVars.push('NEXT_PUBLIC_FIREBASE_PROJECT_ID');
+    if (!clientEmail) missingVars.push('FIREBASE_CLIENT_EMAIL');
+    if (!privateKey) missingVars.push('FIREBASE_PRIVATE_KEY');
+    
+    const errorMessage = `Firebase Admin SDK Initialization Error: The following required environment variables are not set: ${missingVars.join(', ')}. Please check your server configuration.`;
     console.error(errorMessage);
     throw new Error(errorMessage);
   }
 
-  if (!projectId) {
-      const errorMessage = 'Firebase Admin SDK Initialization Error: The NEXT_PUBLIC_FIREBASE_PROJECT_ID environment variable is not set.';
-      console.error(errorMessage);
-      throw new Error(errorMessage);
-  }
-
   try {
-    const serviceAccountJson = Buffer.from(encodedServiceAccount, 'base64').toString('utf8');
-    const serviceAccount = JSON.parse(serviceAccountJson);
-
     return admin.initializeApp({
-      credential: admin.credential.cert(serviceAccount),
+      credential: admin.credential.cert({
+        projectId,
+        clientEmail,
+        privateKey,
+      }),
       databaseURL: `https://${projectId}.firebaseio.com`,
     });
   } catch (error: any) {
-    console.error('Firebase Admin SDK Initialization Error: Failed to parse or use the Base64-encoded service account key.', error.message);
-    throw new Error('Failed to initialize Firebase Admin SDK. Check if FIREBASE_SERVICE_ACCOUNT_BASE64 is a valid, non-empty Base64 string.');
+    console.error('Firebase Admin SDK Initialization Error: Failed to initialize app.', error.message);
+    throw new Error('Failed to initialize Firebase Admin SDK. Check server logs for details. This is often due to an invalid private key format.');
   }
 }
 
