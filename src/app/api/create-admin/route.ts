@@ -2,6 +2,7 @@
 import { NextResponse } from 'next/server';
 import admin from 'firebase-admin';
 import { z } from 'zod';
+import 'dotenv/config';
 
 // Schema for validating the incoming registration request
 const adminRegisterSchema = z.object({
@@ -19,47 +20,39 @@ const ALLOWED_ADMIN_EMAILS = [
 
 /**
  * Initializes the Firebase Admin SDK, ensuring it's only done once.
- * It pulls credentials directly from environment variables.
+ * It uses a Base64 encoded service account key for reliability in serverless environments.
  */
 function initializeFirebaseAdmin() {
-  // If the app is already initialized, return the existing instance to avoid errors.
   if (admin.apps.length > 0) {
     return admin.app();
   }
 
-  // Pull credentials from environment variables.
+  const encodedServiceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_BASE64;
   const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
-  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-  // This is the critical step: Correctly format the private key by replacing
-  // escaped newlines with actual newline characters.
-  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
 
-  // Check if all required environment variables are present and provide a clear error if not.
-  if (!projectId || !clientEmail || !privateKey) {
-    const missingVars = [];
-    if (!projectId) missingVars.push('NEXT_PUBLIC_FIREBASE_PROJECT_ID');
-    if (!clientEmail) missingVars.push('FIREBASE_CLIENT_EMAIL');
-    if (!privateKey) missingVars.push('FIREBASE_PRIVATE_KEY');
-    
-    const errorMessage = `Firebase Admin SDK Initialization Error: The following required environment variables are not set: ${missingVars.join(', ')}. Please check your server configuration.`;
+  if (!encodedServiceAccount) {
+    const errorMessage = 'Firebase Admin SDK Initialization Error: The FIREBASE_SERVICE_ACCOUNT_BASE64 environment variable is not set. Please encode your service account JSON to Base64 and set it.';
     console.error(errorMessage);
     throw new Error(errorMessage);
   }
 
-  // Try to initialize the app with the credentials.
+  if (!projectId) {
+      const errorMessage = 'Firebase Admin SDK Initialization Error: The NEXT_PUBLIC_FIREBASE_PROJECT_ID environment variable is not set.';
+      console.error(errorMessage);
+      throw new Error(errorMessage);
+  }
+
   try {
+    const serviceAccountJson = Buffer.from(encodedServiceAccount, 'base64').toString('utf8');
+    const serviceAccount = JSON.parse(serviceAccountJson);
+
     return admin.initializeApp({
-      credential: admin.credential.cert({
-        projectId,
-        clientEmail,
-        privateKey,
-      }),
-      // The databaseURL is required for the Admin SDK to function correctly.
+      credential: admin.credential.cert(serviceAccount),
       databaseURL: `https://${projectId}.firebaseio.com`,
     });
   } catch (error: any) {
-    console.error('Firebase Admin SDK Initialization Error: Failed to initialize app.', error.message);
-    throw new Error('Failed to initialize Firebase Admin SDK. This is often due to an invalid private key format. Check server logs for details.');
+    console.error('Firebase Admin SDK Initialization Error: Failed to parse or use the Base64-encoded service account key.', error.message);
+    throw new Error('Failed to initialize Firebase Admin SDK. Check if FIREBASE_SERVICE_ACCOUNT_BASE64 is a valid, non-empty Base64 string.');
   }
 }
 
