@@ -70,8 +70,10 @@ export type Task = {
 
 export type UserProfile = {
     id: string;
+    uid: string;
     name: string;
     email: string;
     role: 'user' | 'admin';
     isVerified: boolean;
+    createdAt?: any;
 }
